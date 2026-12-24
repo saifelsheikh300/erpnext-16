@@ -1,0 +1,67 @@
+name: h69
+on:
+  push:
+    paths:
+      - '.github/workflows/h69.yml'
+permissions:
+  contents: write
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: install
+        run: |
+          set -x
+          INSTALL_HR=0 bash install-bench-ubuntu.sh > /tmp/install.log 2>&1
+          echo "INSTALL_RC=$?"
+          cd "$HOME/frappe/frappe-bench"
+          bench --site site1.local set-admin-password Demo12345 || true
+          cat > /tmp/mkcompany.py <<'PY'
+import frappe
+
+def run():
+    if frappe.get_all("Company", limit=1):
+        print("COMPANY_EXISTS")
+        return
+    d = frappe.get_doc({"doctype": "Company", "company_name": "Demo Co", "country": "Egypt",
+                        "default_currency": "EGP", "chart_of_accounts": "Standard"})
+    d.insert(ignore_permissions=True)
+    frappe.db.commit()
+    frappe.db.set_default("desktop:home_page", "workspace")
+    frappe.db.set_single_value("System Settings", "setup_complete", 1)
+    for a in frappe.get_all("Installed Application", pluck="name"):
+        frappe.db.set_value("Installed Application", a, "is_setup_complete", 1, update_modified=False)
+    frappe.db.commit()
+    print("COMPANY_OK " + d.name)
+PY
+          PYTHONPATH=/tmp bench --site site1.local execute mkcompany.run 2>&1 | tail -5
+          bench --site site1.local clear-cache || true
+          APPS="$(bench --site site1.local list-apps 2>&1 | tail -15)"
+          PAGE="$(bench --site site1.local execute frappe.db.exists --args '["Page","restore_backups"]' 2>&1 | tail -1)"
+          CF="$(bench --site site1.local execute frappe.db.exists --args '["Custom Field","User-custom_theme_variant"]' 2>&1 | tail -1)"
+          DIST="$(ls sites/assets/eo_bridge/dist/js/ 2>/dev/null | grep -i sidebar || echo none)"
+          {
+            echo '## v16 install'
+            echo '```'
+            echo "--- apps ---"
+            echo "$APPS"
+            echo "page_restore_backups=[$PAGE]"
+            echo "cf_theme_variant=[$CF]"
+            echo "dist_bundle=$DIST"
+            echo "--- restore_app context ---"
+            grep -n -B2 -A10 -i "restore_app" /tmp/install.log | tail -30
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: tunnel
+        run: |
+          set -x
+          curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://localhost:8000 --no-autoupdate > /tmp/tunnel.log 2>&1 &
+          sleep 25
+          URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1)
+          echo "TUNNEL_URL=$URL"
+      - name: keepalive
+        run: sleep 2400
