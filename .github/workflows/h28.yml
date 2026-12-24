@@ -1,0 +1,28 @@
+name: h28
+on:
+  push:
+    paths:
+      - '.github/workflows/h28.yml'
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          git config user.name saif-bot
+          git config user.email saifelsheikh300@users.noreply.github.com
+          R=https://raw.githubusercontent.com/saifelsheikh300/erpnext-15/main
+          mkdir -p docs
+          for f in update-erpnext.sh check-autostart.sh check-autostart.ps1 autostart-vbox.ps1 doctor.sh; do curl -fsSL "$R/$f" -o "$f"; done
+          curl -fsSL "$R/docs/autostart.md" -o docs/autostart.md
+          echo 'c3JjPW9wZW4oJy5naXRodWIvd29ya2Zsb3dzL3YxNi1jaS55bWwnKS5yZWFkKCkKc3JjPXNyYy5yZXBsYWNlKCckVy9yZXN0b3JlLWFwcC9yZXN0b3JlX2FwcCcsJyRXL3Jlc3RvcmUtYXBwJykKc3JjPXNyYy5yZXBsYWNlKCd0YWlsIC1uIDE4ICIkbG9nIicsJ3RhaWwgLW4gMjUgIiRsb2ciOyBncmVwIC1tMyAtRSAiRXJyb3J8ZXJyb3I6IiAiJGxvZyIgfCBoZWFkIC0zJykKc3JjPXNyYy5yZXBsYWNlKCduYW1lOiB2MTYtY2lcbicsJ25hbWU6IHYxNi1jaTNcbicsMSkKc3JjPXNyYy5yZXBsYWNlKCcgIHdvcmtmbG93X2Rpc3BhdGNoOlxuJywnICB3b3JrZmxvd19kaXNwYXRjaDpcbiAgcHVzaDpcbiAgICBwYXRoczpcbiAgICAgIC0gIi5naXRodWIvd29ya2Zsb3dzL3YxNi1jaTMueW1sIlxuJywxKQpvcGVuKCcuZ2l0aHViL3dvcmtmbG93cy92MTYtY2kzLnltbCcsJ3cnKS53cml0ZShzcmMpCnByaW50KCdXUk9URScsIGxlbihzcmMpKQo=' | base64 -d > /tmp/mk.py
+          python3 /tmp/mk.py
+          head -12 .github/workflows/v16-ci3.yml
+          grep -n "restore-app\|grep -m3" .github/workflows/v16-ci3.yml || true
+          ls -l doctor.sh update-erpnext.sh check-autostart.sh docs/autostart.md
+          git add -A
+          git commit -m "port doctor/autostart/update files + v16-ci3 harness"
+          git push origin HEAD:main
