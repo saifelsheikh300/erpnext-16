@@ -1,7 +1,11 @@
 **الريبو:** <https://github.com/saifelsheikh300/erpnext>
 
-# ويندوز: تثبيت ERPNext v15 على WSL
+# ويندوز: تثبيت ERPNext v16 على WSL
 
+
+> **فرق v16 عن v15 في التثبيت:** نفس الأمر، بس المثبت بيجيب **Node 24** و**Python 3.14** تلقائيًا
+> (ERPNext v16 بيرفض Python أقل من 3.14). المتطلبات: أوبونتو 24.04، رام 8 جيجا (16 مريحة)،
+> 40 جيجا مساحة. لو عندك نسخة v15 شغالة، ده ريبو تاني (`erpnext-16`) ومش بيلمس بياناتها.
 الملف ده للويندوز 10 و11 بس: تثبيت WSL وأوبونتو، وبعدها ERPNext بالسكريبت.
 
 **لو إنت على لينكس، افتح [linux.md](linux.md) بدلًا من ده. ولو عايز تمسح حاجة، [uninstall.md](uninstall.md).**
@@ -92,7 +96,7 @@ wsl --install -d Ubuntu-24.04
 
 **مفيش أمر في الخطوة دي.** افتح اللينك ده في كروم على ويندوز:
 
-- **السكربت:** <https://github.com/saifelsheikh300/erpnext/blob/main/install-erpnext-wsl.sh> واضغط زر التنزيل (⤓) اللي فوق يمين الملف.
+- **السكربت:** <https://github.com/saifelsheikh300/erpnext-16/blob/main/install-erpnext-wsl.sh> واضغط زر التنزيل (⤓) اللي فوق يمين الملف.
 
 السكربت ملف واحد مستقل، وبيحتوي ملفات التخصيصات المطلوبة. مش محتاج تنزّل ZIP للريبو.
 
@@ -129,7 +133,7 @@ bash ~/install-erpnext-wsl.sh
 **التركيب وبعده الفحص تلقائيًا:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/install-erpnext-wsl.sh -o ~/install-erpnext-wsl.sh && { bash ~/install-erpnext-wsl.sh; bash ~/src/erpnext-main/customizations/doctor.sh; }
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-erpnext-wsl.sh -o ~/install-erpnext-wsl.sh && { bash ~/install-erpnext-wsl.sh; bash ~/src/erpnext-main/customizations/doctor.sh; }
 ```
 
 الفاصلة المنقوطة (`;`) مقصودة: **الفحص بيشتغل حتى لو المثبّت رجع بخطأ**.
@@ -137,7 +141,7 @@ curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/instal
 **لو التركيب وقف في النص أو اتقطع** (بينزّل الملف تاني ويشغّل المثبّت لوحده):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/install-erpnext-wsl.sh -o ~/install-erpnext-wsl.sh && bash ~/install-erpnext-wsl.sh
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-erpnext-wsl.sh -o ~/install-erpnext-wsl.sh && bash ~/install-erpnext-wsl.sh
 ```
 
 **الفحص والإصلاح في أي وقت بعد كده** (مسار doctor على WSL مختلف عن أوبونتو العادي):
@@ -241,7 +245,7 @@ bash ~/install-erpnext-wsl.sh
 
 ```bash
 sudo journalctl -u erpnext -n 30 --no-pager
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/fix-services.sh | bash
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/fix-services.sh | bash
 ```
 
 **أمر التحقق:** `systemctl is-active erpnext-redis erpnext erpnext-worker erpnext-scheduler` أربع `active`.
@@ -423,7 +427,7 @@ bench --site site1.local migrate
 لو عايز تبدأ من الأول وتمسح كل اللي المثبت عمله — خدمات systemd، قواعد البيانات المعلقة، مجلد bench، المصادر، وإعداد التشغيل التلقائي:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/reset-erpnext.sh -o /tmp/reset.sh && bash /tmp/reset.sh
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/reset-erpnext.sh -o /tmp/reset.sh && bash /tmp/reset.sh
 ```
 
 - بيطبع كل اللي هيتحذف الأول، وبيسألك تأكيد (`yes`) قبل ما يمسح.

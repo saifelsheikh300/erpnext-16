@@ -1,6 +1,6 @@
 **الريبو:** <https://github.com/saifelsheikh300/erpnext>
 
-# ERPNext v15: من أين تبدأ
+# ERPNext v16: من أين تبدأ
 
 الصفحة دي بتقولك تفتح أنهي ملف، ومفيش خطوات تثبيت جواها.
 
@@ -29,15 +29,15 @@
 
 ```bash
 # يصلّح خدمات systemd و redis من غير إعادة تثبيت
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/fix-services.sh | bash
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/fix-services.sh | bash
 
 # يرجّع نسخة احتياطية من ~/backups
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/restore-backup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/restore-backup.sh | bash
 ```
 
 ## اللي هينزل في الآخر
 
-ERPNext v15 شغال على `http://localhost:8000`، وتطبيق `easyorders_bridge` مركّب عليه، والموقع بيقوم لوحده كل ما تفتح الجهاز. النسخ الاحتياطي بيتظبط من جوه البرنامج (Backup Settings).
+ERPNext v16 شغال على `http://localhost:8000`، وتطبيق `easyorders_bridge` مركّب عليه، والموقع بيقوم لوحده كل ما تفتح الجهاز. النسخ الاحتياطي بيتظبط من جوه البرنامج (Backup Settings).
 
 **الطريق المعتاد:** أوبونتو الأول، وبعدها المثبّت بأمر واحد. ولو المثبّت فشل، الخطوات اليدوية كلها في [manual.md](manual.md)، وبتشتغل على ويندوز ولينكس.
 
@@ -50,7 +50,7 @@ ERPNext v15 شغال على `http://localhost:8000`، وتطبيق `easyorders_b
 | 2 | الخدمات: MariaDB و Redis و cron | المحطة ٣ |
 | 3 | الباسوردات | المحطة ٤ |
 | 4 | ضبط root بتاع MariaDB | المحطة ٤ |
-| 5 | node 18 و yarn | المحطة ٥ |
+| 5 | node 24 و yarn | المحطة ٥ |
 | 6 | uv و bench | المحطة ٦ |
 | 7 | تنزيل frappe و erpnext | المحطة ٧ |
 | 8 | bench init | المحطة ٨ |
@@ -128,7 +128,7 @@ ERPNext v15 شغال على `http://localhost:8000`، وتطبيق `easyorders_b
 
 ```bash
 # الخدمة واقفة أو بترجع تقع
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/fix-services.sh | bash
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/fix-services.sh | bash
 
 # شوف اللوج
 sudo journalctl -u erpnext -n 30 --no-pager
@@ -147,7 +147,7 @@ curl -I http://localhost:8000
 لو عايز تبدأ من الأول وتمسح كل اللي المثبت عمله — خدمات systemd، قواعد البيانات المعلقة، مجلد bench، المصادر، وإعداد التشغيل التلقائي:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/reset-erpnext.sh -o /tmp/reset.sh && bash /tmp/reset.sh
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/reset-erpnext.sh -o /tmp/reset.sh && bash /tmp/reset.sh
 ```
 
 - بيطبع كل اللي هيتحذف الأول، وبيسألك تأكيد (`yes`) قبل ما يمسح.

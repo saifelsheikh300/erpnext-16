@@ -1,7 +1,11 @@
 **الريبو:** <https://github.com/saifelsheikh300/erpnext>
 
-# لينكس: تثبيت ERPNext v15 على أوبونتو
+# لينكس: تثبيت ERPNext v16 على أوبونتو
 
+
+> **فرق v16 عن v15 في التثبيت:** نفس الأمر، بس المثبت بيجيب **Node 24** و**Python 3.14** تلقائيًا
+> (ERPNext v16 بيرفض Python أقل من 3.14). المتطلبات: أوبونتو 24.04، رام 8 جيجا (16 مريحة)،
+> 40 جيجا مساحة. لو عندك نسخة v15 شغالة، ده ريبو تاني (`erpnext-16`) ومش بيلمس بياناتها.
 الملف ده للينكس: أوبونتو مباشرة على الجهاز.
 
 **لو إنت على ويندوز 10 أو 11، افتح [windows.md](windows.md). ولو على ويندوز ٧، افتح [windows7.md](windows7.md). ولو عايز تمسح حاجة، [uninstall.md](uninstall.md).**
@@ -21,7 +25,7 @@
 **الأمر:**
 
 ```bash
-curl -fsSL https://github.com/saifelsheikh300/erpnext/releases/download/installer-latest/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh
+curl -fsSL https://github.com/saifelsheikh300/erpnext-16/releases/download/installer-latest/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh
 ```
 
 **المفروض يحصل بعده:** مفيش أي رسالة، والملف حجمه **586,666 بايت**. للتأكد:
@@ -39,7 +43,7 @@ sha256sum ~/install-bench-ubuntu.sh
 **الأمر:**
 
 ```bash
-curl -fsSL https://github.com/saifelsheikh300/erpnext/releases/download/installer-latest/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && { bash ~/install-bench-ubuntu.sh; bash ~/doctor.sh; }
+curl -fsSL https://github.com/saifelsheikh300/erpnext-16/releases/download/installer-latest/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && { bash ~/install-bench-ubuntu.sh; bash ~/doctor.sh; }
 ```
 
 الفاصلة المنقوطة (`;`) مقصودة: **`doctor.sh` بيشتغل حتى لو المثبّت رجع بخطأ**، ويصلّح أي حاجة عطلت لوحده. وممكن يستنى لحد **٥ دقايق** لحد ما الخدمة تقوم — ده طبيعي.
@@ -57,7 +61,7 @@ Redis بتاع bench على 11000 و13000 بيشتغل تلقائي مع `bench 
 **لو التركيب وقف في النص أو اتقطع** — الأمر ده بينزّل الملف تاني ويشغّل المثبّت لوحده (بيكمّل من المحطة اللي وقف عندها):
 
 ```bash
-curl -fsSL https://github.com/saifelsheikh300/erpnext/releases/download/installer-latest/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && bash ~/install-bench-ubuntu.sh
+curl -fsSL https://github.com/saifelsheikh300/erpnext-16/releases/download/installer-latest/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && bash ~/install-bench-ubuntu.sh
 ```
 
 **ولو عايز تشغّل الفحص والإصلاح في أي وقت بعد كده:**
@@ -167,7 +171,7 @@ bash ~/install-bench-ubuntu.sh
 **الخدمة بتقع (رسالة `No such option '--host'`)، أو الموقع وقف بعد ريستارت، أو الخدمات (`erpnext` / `erpnext-worker` / `erpnext-scheduler`) مش قايمة، أو redis على `11000`/`13000` مش شغال** — أمر واحد بيصلّح كل ده من غير إعادة تثبيت:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/fix-services.sh | bash
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/fix-services.sh | bash
 ```
 
 بيكتب الخدمات تاني بنفس نسخة المثبّت الجديد: `erpnext-redis` (redis مستقل على `11000` و`13000`، `Type=forking` فمش بيموت مع إعادة تشغيل الموقع)، ثم `erpnext` بـ`bench serve --port 8000` من غير `--host`، ثم `erpnext-worker` و`erpnext-scheduler` بترتيب مضمون بـ`After=` و`Wants=`. وبيمسح الأول أي Drop-In قديم (`/etc/systemd/system/erpnext.service.d`) لأن الملف ده بيغلب ملف الوحدة. ويعمل `daemon-reload` و`enable --now`، ويطبع حالة كل خدمة وآخر ٢٠ سطر لوج لأي واحدة واقفة. آمن لو اتشغل أكتر من مرة، ومش بيلمس الداتابيز.
@@ -175,7 +179,7 @@ curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/fix-se
 **معاك نسخة احتياطية وعايز ترجّعها على جهاز جديد؟** حط الملفات في `~/backups` وشغّل:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/restore-backup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/restore-backup.sh | bash
 ```
 
 الخطوات كلها في [restore.md](restore.md).
@@ -193,7 +197,7 @@ curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/restor
 
 ```bash
 sudo journalctl -u erpnext -n 30 --no-pager
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext/main/fix-services.sh | bash
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/fix-services.sh | bash
 ```
 
 **أمر التحقق:** `systemctl is-active erpnext-redis erpnext erpnext-worker erpnext-scheduler` لازم يطلع أربع `active`، و`curl -I http://localhost:8000` يرجّع `200`.

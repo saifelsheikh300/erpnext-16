@@ -1,4 +1,4 @@
-# دليل التركيب خطوة بخطوة — ERPNext v15 بـ bench
+# دليل التركيب خطوة بخطوة — ERPNext v16 بـ bench
 
 الدليل ده ماشي على التركيب العادي (bench) اللي في مستودع Frappe الرسمي.
 كل أمر مكتوب هنا مصدره وثيقة رسمية واللينك جنبه في آخر كل خطوة.
@@ -8,9 +8,9 @@
 
 ## 1) المتطلبات
 
-من صفحة التركيب الرسمية لفريم v15:
+من صفحة التركيب الرسمية لفريم v16:
 
-| المتطلب | النسخة المطلوبة لـ v14 / v15 |
+| المتطلب | النسخة المطلوبة لـ v14 / v16 |
 |---|---|
 | MariaDB | 9.6.6 أو أحدث |
 | Python | 3.11 أو أحدث |
@@ -20,7 +20,7 @@
 | pip | 20 أو أحدث |
 | cron | مطلوب للمهام المجدولة والنسخ الاحتياطي |
 
-المصدر: https://docs.frappe.io/framework/v15/user/en/installation
+المصدر: https://docs.frappe.io/framework/v16/user/en/installation
 
 > **ملاحظة مهمة اكتشفناها بالتجربة:** الوثيقة بتكتب `cron` ضمن المتطلبات، لكن أمر التثبيت اللي فيها **مش بيثبّته**.
 > لو مش مثبّت، `bench init` بيفشل في الآخر بالرسالة:
@@ -89,7 +89,7 @@ sudo apt update
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-المصدر: https://docs.frappe.io/framework/v15/user/en/installation
+المصدر: https://docs.frappe.io/framework/v16/user/en/installation
 
 ---
 
@@ -111,7 +111,7 @@ brew install git redis [email protected] pkg-config mariadb-connector-c
 
 وسيرفر MariaDB على ماك: **مش متأكد منه** — الوثيقة مش بتقول أمر ليه. راجع الملاحظة في القسم 2.
 
-المصدر: https://docs.frappe.io/framework/v15/user/en/installation
+المصدر: https://docs.frappe.io/framework/v16/user/en/installation
 
 ---
 
@@ -137,7 +137,7 @@ sudo mariadb-secure-installation
 > في بيئة زي GitHub Codespaces الأمر ده مش بيسأل أصلاً (root بيدخل بـ unix_socket).
 > ساعتها بتتخطاه وتضبط كلمة السر بأمر `ALTER USER` — الطريقة مكتوبة في القسم 4.
 
-المصدر: https://docs.frappe.io/framework/v15/user/en/installation
+المصدر: https://docs.frappe.io/framework/v16/user/en/installation
 
 ---
 
@@ -157,7 +157,7 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
 nvm install 24
 ```
 
-الوثيقة بتقول `24`. ERPNext v15 محتاج **18 أو أحدث** بس، و`24` بيشتغل معاه.
+الوثيقة بتقول `24`. ERPNext v16 محتاج **18 أو أحدث** بس، و`24` بيشتغل معاه.
 
 التأكد:
 
@@ -171,7 +171,7 @@ node -v
 npm install -g yarn
 ```
 
-المصدر: https://docs.frappe.io/framework/v15/user/en/installation
+المصدر: https://docs.frappe.io/framework/v16/user/en/installation
 
 ---
 
@@ -191,13 +191,13 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 uv python install 3.14 --default
 ```
 
-الوثيقة بتقول إن لـ v15 ينفع تختار بين 3.10 و 3.13، فلو عايز إصدار من دول استخدم نفس الأمر بالرقم:
+الوثيقة بتقول إن لـ v16 ينفع تختار بين 3.10 و 3.13، فلو عايز إصدار من دول استخدم نفس الأمر بالرقم:
 
 ```
 uv python install 3.12 --default
 ```
 
-المصدر: https://docs.frappe.io/framework/v15/user/en/installation
+المصدر: https://docs.frappe.io/framework/v16/user/en/installation
 
 ---
 
@@ -213,7 +213,7 @@ uv tool install frappe-bench
 bench --version
 ```
 
-المصدر: https://docs.frappe.io/framework/v15/user/en/installation
+المصدر: https://docs.frappe.io/framework/v16/user/en/installation
 
 ---
 
@@ -225,7 +225,7 @@ cd ~/frappe
 bench init --frappe-branch version-15 frappe-bench
 ```
 
-الوثيقة بتكتب `bench init frappe-bench` بس، والفلاج `--frappe-branch version-15` من `bench init --help` في bench نفسه — من غيره هتجيب أحدث فرع مش v15.
+الوثيقة بتكتب `bench init frappe-bench` بس، والفلاج `--frappe-branch version-15` من `bench init --help` في bench نفسه — من غيره هتجيب أحدث فرع مش v16.
 
 الأمر ده بياخد وقت (بيجيب frappe ويبني الـ assets). لو خلص صح هتلاقي:
 
@@ -257,7 +257,7 @@ bench get-app erpnext --branch version-15 https://github.com/frappe/erpnext
 bench --site site1.local install-app erpnext
 ```
 
-الوثيقة بتكتب `bench get-app erpnext https://github.com/frappe/erpnext`، والفلاج `--branch version-15` من `bench get-app --help` عشان الإصدار يطابق frappe v15.
+الوثيقة بتكتب `bench get-app erpnext https://github.com/frappe/erpnext`، والفلاج `--branch version-15` من `bench get-app --help` عشان الإصدار يطابق frappe v16.
 
 المصدر: https://docs.frappe.io/framework/user/en/bench/bench-commands
 
@@ -531,7 +531,7 @@ DB_ROOT_PASSWORD='كلمة-سر-قوية' ADMIN_PASSWORD='كلمة-سر-الإد
 | الخطوة | إيه اللي بتعمله |
 |---|---|
 | 1–4 | تحديث الحزم، git و Redis و MariaDB، تشغيلهم، وباسورد root للداتابيز |
-| 5–7 | node 18 و yarn، و Python 3.11 بـ uv، وbench |
+| 5–7 | node 24 و yarn، و Python 3.11 بـ uv، وbench |
 | 8 | `bench init` على فرع `version-15` |
 | 9 | إنشاء الموقع `site1.local` (تقدر تغيّره بـ `SITE=اسم-تاني`) |
 | 10 | **erpnext** — `bench get-app --branch version-15 https://github.com/frappe/erpnext` ثم `install-app` |
@@ -763,7 +763,7 @@ bench --site site1.local run-tests --module eta_compliance.tests.test_qr
 
 ## 9) شركات الشحن وعهدة المناديب (تطبيق `shipping_custody`)
 
-الحاجتين دول مش موجودين في ERPNext v15 جاهزين: شركات الشحن وتسويتها، وعهدة المناديب. التطبيق ده بيضيفهم كـ DocTypes حقيقية بحركات مخزون وقيود، مش مجرد شاشات.
+الحاجتين دول مش موجودين في ERPNext v16 جاهزين: شركات الشحن وتسويتها، وعهدة المناديب. التطبيق ده بيضيفهم كـ DocTypes حقيقية بحركات مخزون وقيود، مش مجرد شاشات.
 
 الكود كله في `customizations/apps/shipping_custody/`. **مفيش أي سر أو مفتاح جوه الملفات** — الشركة والحسابات والحساب اللي بيتدفع منه كلهم في شاشة `Shipping Settings` على السيرفر.
 
@@ -853,7 +853,7 @@ bash customizations/install_shipping_custody.sh site1.local
 
 ## 10) المصادر
 
-- متطلبات التركيب وأوامر Ubuntu و macOS: https://docs.frappe.io/framework/v15/user/en/installation
+- متطلبات التركيب وأوامر Ubuntu و macOS: https://docs.frappe.io/framework/v16/user/en/installation
 - إنشاء bench و`bench start` وبورت 8000: https://docs.frappe.io/framework/user/en/tutorial/install-and-setup-bench
 - أوامر `new-site` و`get-app` و`install-app`: https://docs.frappe.io/framework/user/en/bench/bench-commands
 - WSL على ويندوز: https://learn.microsoft.com/en-us/windows/wsl/install

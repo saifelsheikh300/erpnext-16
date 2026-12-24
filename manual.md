@@ -1,6 +1,6 @@
 **الريبو:** <https://github.com/saifelsheikh300/erpnext>
 
-# الخطوات اليدوية: تثبيت ERPNext v15 خطوة بخطوة
+# الخطوات اليدوية: تثبيت ERPNext v16 خطوة بخطوة
 
 الملف ده للخطوات اليدوية كلها، على ويندوز أو لينكس. تقراه لما السكريبت يفشل، أو لو عايز تعمل كل حاجة بإيدك.
 
@@ -15,7 +15,7 @@
 | ٢ | WSL وأوبونتو (ويندوز بس) | 15 دقيقة |
 | ٣ | حزم أوبونتو + MariaDB و Redis و cron | 10 دقايق |
 | ٤ | باسوردات + ظبط MariaDB | 5 دقايق |
-| ٥ | node 18 و yarn | 5 دقايق |
+| ٥ | node 24 و yarn | 5 دقايق |
 | ٦ | uv و bench | 3 دقايق |
 | ٧ | تنزيل frappe و erpnext كملفات ZIP | 10 دقايق |
 | ٨ | bench init | 10 لـ20 دقيقة |
@@ -249,7 +249,7 @@ if command -v systemctl >/dev/null 2>&1 && [ "$(ps -p 1 -o comm=)" = systemd ]; 
 
 ### المرحلة ٥: node و yarn
 
-ERPNext v15 بيبني واجهته بـ node، وbench بيحتاج node 18 بالتحديد.
+ERPNext v16 بيبني واجهته بـ node، وbench بيحتاج node 24 بالتحديد.
 
 #### خطوة ١٨: نزّل nvm
 
@@ -267,7 +267,7 @@ source ~/.nvm/nvm.sh
 
 **تأكد:** `nvm --version` بيطبع رقم زي `0.40.3`.
 
-#### خطوة ٢٠: ثبّت node 18
+#### خطوة ٢٠: ثبّت node 24
 
 ```bash
 nvm install 18
@@ -558,7 +558,7 @@ cd ~/frappe/frappe-bench && bench --site site1.local list-apps
 
 افتح اللينك ده في كروم (وإنت داخل بحسابك على GitHub):
 
-<https://github.com/saifelsheikh300/erpnext/archive/refs/heads/main.zip>
+<https://github.com/saifelsheikh300/erpnext-16/archive/refs/heads/main.zip>
 
 **تأكد:** ملف `erpnext-main.zip` في `Downloads`.
 
@@ -842,7 +842,7 @@ Module import failed for Expense Claim Type
 Error: No module named 'frappe.core.doctype.expense_claim_type'
 ```
 
-يعني: نسخة `hrms` الحالية مش متوافقة مع نسخة ERPNext v15 الحالية. اللي بيسوء أكتر إن المحاولة الفاشلة بتسيب الموقع فاكر إن hrms مركّب، وبعدها `migrate` بيفشل بـ `No module named 'hrms'`.
+يعني: نسخة `hrms` الحالية مش متوافقة مع نسخة ERPNext v16 الحالية. اللي بيسوء أكتر إن المحاولة الفاشلة بتسيب الموقع فاكر إن hrms مركّب، وبعدها `migrate` بيفشل بـ `No module named 'hrms'`.
 
 **القرار:** التثبيت ده بيطلّع ERPNext كامل من غير hrms. الموظفين والأقسام والدرجات موجودين في نواة ERPNext، الناقص بس الحضور والرواتب والعقود.
 
