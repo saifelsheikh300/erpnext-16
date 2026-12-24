@@ -1,0 +1,84 @@
+name: h79
+on:
+  push:
+    paths:
+      - '.github/workflows/h79.yml'
+permissions:
+  contents: write
+jobs:
+  fix-diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch restore_app workspace hook
+        run: |
+          set -e
+          python3 - <<'PY'
+          p='restore-app/restore_app/setup.py'
+          s=open(p,encoding='utf-8').read()
+          s=s.replace('ws.parent_page = "Tools"','ws.parent_page = None')
+          s=s.replace('if (pos.parent_page or "") != "Tools" or pos.is_hidden:','if pos.is_hidden:')
+          s=s.replace('لازم يبان في السايدبار: parent_page = Tools و is_hidden = 0 (دلوقتي: %s)','لازم يبان في السايدبار: is_hidden = 0 (دلوقتي: %s)')
+          open(p,'w',encoding='utf-8').write(s)
+          PY
+          grep -n "parent_page\|is_hidden" restore-app/restore_app/setup.py
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add restore-app/restore_app/setup.py
+          git commit -m "restore_app: no Tools parent page (v16 has none)" || true
+          git push || true
+      - name: install-and-diagnose
+        run: |
+          set +e
+          sleep 5
+          bash install-bench-ubuntu.sh > /tmp/install.log 2>&1
+          echo "INSTALL_RC=$?" > /tmp/diag.txt
+          tail -15 /tmp/install.log >> /tmp/diag.txt
+          cd "$HOME/frappe/frappe-bench" || cd /frappe/frappe-bench
+          echo "=== apps ===" >> /tmp/diag.txt
+          bench --site site1.local list-apps >> /tmp/diag.txt 2>&1
+          echo "=== restore_app log context ===" >> /tmp/diag.txt
+          grep -n -B3 -A12 -i "restore_app" /tmp/install.log | head -90 >> /tmp/diag.txt 2>&1
+          echo "=== pages ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Page",{"fields":["name"],"filters":{"name":"restore_backups"}}]' >> /tmp/diag.txt 2>&1
+          echo "=== company ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.client.insert --kwargs '{"doc":{"doctype":"Company","company_name":"Demo Co","country":"Egypt","default_currency":"EGP","chart_of_accounts":"Standard"}}' >> /tmp/diag.txt 2>&1
+          bench --site site1.local execute frappe.db.commit >> /tmp/diag.txt 2>&1
+          HERE="$(ls -d $HOME/frappe/*-main/customizations 2>/dev/null | head -1)"
+          echo "HERE=$HERE" >> /tmp/diag.txt
+          echo "=== plex_theme.setup.run ===" >> /tmp/diag.txt
+          bench --site site1.local execute plex_theme.setup.run --kwargs "{\"repo_dir\": \"$HERE\"}" >> /tmp/diag.txt 2>&1
+          echo "SETUP_RC=$?" >> /tmp/diag.txt
+          echo "=== integrations links ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Workspace Link",{"fields":["label","link_to","type"],"filters":{"parent":"Integrations"}}]' >> /tmp/diag.txt 2>&1
+          echo "=== backup workspace ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Workspace",{"fields":["name","parent_page","is_hidden"],"filters":{"name":"النسخ الاحتياطية"}}]' >> /tmp/diag.txt 2>&1
+          bench --site site1.local set-admin-password Demo12345 >> /tmp/diag.txt 2>&1
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag.txt "$GITHUB_WORKSPACE/.diag/h79.txt"
+          cp /tmp/install.log "$GITHUB_WORKSPACE/.diag/h79-install.log"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/h79.txt .diag/h79-install.log
+          git commit -m "diag: h79" || true
+          git push || true
+      - name: tunnel
+        run: |
+          set +e
+          curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://localhost:8000 --no-autoupdate > /tmp/tunnel.log 2>&1 &
+          sleep 30
+          URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1)
+          echo "URL=$URL"
+          cd "$GITHUB_WORKSPACE"
+          echo "$URL" > .diag/tunnel.txt
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/tunnel.txt
+          git commit -m "diag: tunnel h79" || true
+          git push || true
+      - name: keepalive
+        run: sleep 2700
