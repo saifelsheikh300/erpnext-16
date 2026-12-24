@@ -1,0 +1,75 @@
+name: h89
+on:
+  push:
+    paths:
+      - '.github/workflows/h89.yml'
+permissions:
+  contents: write
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: ship desktop icon bundle
+        run: |
+          set -e
+          echo 'LyogU0hSSDogZHJhdyB0aGUgcmVhbCBFUlBOZXh0IGljb24gb24gZXZlcnkgY3VyYXRlZCBkZXNrdG9wIHRpbGUuCiAqCiAqIEZyYXBwZSB2MTYncyBkZXNrdG9wX2ljb24gdGVtcGxhdGUgb25seSBoYXMgdHdvIGJyYW5jaGVzOiBpY29uLmxvZ29fdXJsIHJlbmRlcnMgYW4KICogPGltZz4sIGFueXRoaW5nIGVsc2UgcmVuZGVycyB0aGUgZmlyc3QgbGV0dGVyIG9mIHRoZSBsYWJlbCBhcyA8dXNlIGhyZWY9IiNYIj4uIE91cgogKiB0aWxlcyBhcmUgd29ya3NwYWNlIGxpbmtzIHdpdGggaWNvbj0ibGFuZG1hcmsiIGFuZCBubyBsb2dvX3VybCwgc28gYSBjbGVhbiBpbnN0YWxsCiAqIHNob3dzIGdyZXkgbGV0dGVyIGJveGVzLiBUaGUgaWNvbiBpdHNlbGYgaXMgYWxyZWFkeSBpbiB0aGUgcGFnZSBzcHJpdGUgYXMKICogI2ljb24tbGFuZG1hcmssIHNvIHRoZSB0aWxlIG9ubHkgbmVlZHMgaXRzIDx1c2U+IHBvaW50ZWQgYXQgaXQsIGRyYXduIHRoZSB3YXkgdGhlCiAqIHJlc3Qgb2YgdGhlIGRlc2sgZHJhd3MgbHVjaWRlIGljb25zIChzdHJva2UsIG5vIGZpbGwpLgogKi8KKGZ1bmN0aW9uICgpIHsKICBmdW5jdGlvbiBmaXhUaWxlKGEpIHsKICAgIHZhciBuYW1lID0gYS5nZXRBdHRyaWJ1dGUoImRhdGEtaWNvbiIpOwogICAgaWYgKCFuYW1lKSByZXR1cm47CiAgICB2YXIgdXNlID0gYS5xdWVyeVNlbGVjdG9yKCIuaWNvbi1jb250YWluZXIgc3ZnIHVzZSIpOwogICAgaWYgKCF1c2UpIHJldHVybjsKICAgIHZhciBocmVmID0gIiNpY29uLSIgKyBuYW1lOwogICAgaWYgKHVzZS5nZXRBdHRyaWJ1dGUoImhyZWYiKSA9PT0gaHJlZikgcmV0dXJuOwogICAgaWYgKCFkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgiaWNvbi0iICsgbmFtZSkpIHJldHVybjsKICAgIHVzZS5zZXRBdHRyaWJ1dGUoImhyZWYiLCBocmVmKTsKICAgIHZhciBzdmcgPSB1c2UuY2xvc2VzdCgic3ZnIik7CiAgICBpZiAoIXN2ZykgcmV0dXJuOwogICAgc3ZnLmNsYXNzTGlzdC5yZW1vdmUoImRlc2t0b3AtYWxwaGFiZXQiKTsKICAgIHN2Zy5zZXRBdHRyaWJ1dGUoImZpbGwiLCAibm9uZSIpOwogICAgc3ZnLnNldEF0dHJpYnV0ZSgic3Ryb2tlIiwgImN1cnJlbnRDb2xvciIpOwogICAgc3ZnLnNldEF0dHJpYnV0ZSgic3Ryb2tlLXdpZHRoIiwgIjEuNSIpOwogICAgc3ZnLnNldEF0dHJpYnV0ZSgic3Ryb2tlLWxpbmVjYXAiLCAicm91bmQiKTsKICAgIHN2Zy5zZXRBdHRyaWJ1dGUoInN0cm9rZS1saW5lam9pbiIsICJyb3VuZCIpOwogIH0KCiAgZnVuY3Rpb24gc2NhbigpIHsKICAgIHZhciB0aWxlcyA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoImEuZGVza3RvcC1pY29uW2RhdGEtaWNvbl0iKTsKICAgIGZvciAodmFyIGkgPSAwOyBpIDwgdGlsZXMubGVuZ3RoOyBpKyspIGZpeFRpbGUodGlsZXNbaV0pOwogIH0KCiAgZnVuY3Rpb24gYm9vdCgpIHsKICAgIHNjYW4oKTsKICAgIG5ldyBNdXRhdGlvbk9ic2VydmVyKHNjYW4pLm9ic2VydmUoZG9jdW1lbnQuYm9keSwgeyBjaGlsZExpc3Q6IHRydWUsIHN1YnRyZWU6IHRydWUgfSk7CiAgICBpZiAod2luZG93LmZyYXBwZSAmJiBmcmFwcGUucm91dGVyICYmIGZyYXBwZS5yb3V0ZXIub24pIHsKICAgICAgZnJhcHBlLnJvdXRlci5vbigiY2hhbmdlIiwgZnVuY3Rpb24gKCkgeyBzZXRUaW1lb3V0KHNjYW4sIDM1MCk7IH0pOwogICAgfQogIH0KCiAgaWYgKGRvY3VtZW50LnJlYWR5U3RhdGUgPT09ICJsb2FkaW5nIikgewogICAgZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcigiRE9NQ29udGVudExvYWRlZCIsIGJvb3QpOwogIH0gZWxzZSB7CiAgICBib290KCk7CiAgfQp9KSgpOwo=' | base64 -d > eo_bridge/eo_bridge/public/js/desktop_icons.bundle.js
+          python3 - <<'PY'
+          p='eo_bridge/eo_bridge/hooks.py'
+          s=open(p,encoding='utf-8').read()
+          if 'desktop_icons.bundle.js' not in s:
+              s=s.replace('"sidebar_toggle.bundle.js"]',
+                          '"sidebar_toggle.bundle.js", "desktop_icons.bundle.js"]')
+          open(p,'w',encoding='utf-8').write(s)
+          PY
+          grep -n "app_include_js" eo_bridge/eo_bridge/hooks.py
+          ls -l eo_bridge/eo_bridge/public/js/desktop_icons.bundle.js
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add eo_bridge/eo_bridge/hooks.py eo_bridge/eo_bridge/public/js/desktop_icons.bundle.js
+          git commit -m "eo_bridge: real icons on curated desktop tiles" || true
+          git push || true
+      - name: install and build desktop
+        run: |
+          set +e
+          sleep 5
+          bash install-bench-ubuntu.sh > /tmp/install.log 2>&1
+          echo "INSTALL_RC=$?" > /tmp/diag.txt
+          cd "$HOME/frappe/frappe-bench" || cd /frappe/frappe-bench
+          echo 'aW1wb3J0IGZyYXBwZQoKCmRlZiBydW4ocHc9Tm9uZSk6CiAgICBvdXQgPSB7fQogICAgdHJ5OgogICAgICAgIGlmIG5vdCBmcmFwcGUuZ2V0X2FsbCgiQ29tcGFueSIsIGxpbWl0PTEpOgogICAgICAgICAgICBkID0gZnJhcHBlLmdldF9kb2MoeyJkb2N0eXBlIjogIkNvbXBhbnkiLCAiY29tcGFueV9uYW1lIjogIkRlbW8gQ28iLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICJjb3VudHJ5IjogIkVneXB0IiwgImRlZmF1bHRfY3VycmVuY3kiOiAiRUdQIiwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAiY2hhcnRfb2ZfYWNjb3VudHMiOiAiU3RhbmRhcmQifSkKICAgICAgICAgICAgZC5pbnNlcnQoaWdub3JlX3Blcm1pc3Npb25zPVRydWUpCiAgICAgICAgICAgIG91dFsiY29tcGFueSJdID0gZC5uYW1lCiAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGU6CiAgICAgICAgb3V0WyJjb21wYW55X2Vycm9yIl0gPSBzdHIoZSlbOjMwMF0KICAgIHRyeToKICAgICAgICBmcmFwcGUuZGIuc2V0X3NpbmdsZV92YWx1ZSgiU3lzdGVtIFNldHRpbmdzIiwgInNldHVwX2NvbXBsZXRlIiwgMSkKICAgICAgICBmcmFwcGUuZGIuc2V0X3NpbmdsZV92YWx1ZSgiU3lzdGVtIFNldHRpbmdzIiwgImxhbmd1YWdlIiwgImFyIikKICAgICAgICBmcmFwcGUuZGIuc2V0X2RlZmF1bHQoImRlc2t0b3A6aG9tZV9wYWdlIiwgIndvcmtzcGFjZSIpCiAgICAgICAgZm9yIGEgaW4gZnJhcHBlLmdldF9hbGwoIkluc3RhbGxlZCBBcHBsaWNhdGlvbiIsIHBsdWNrPSJuYW1lIik6CiAgICAgICAgICAgIGZyYXBwZS5kYi5zZXRfdmFsdWUoIkluc3RhbGxlZCBBcHBsaWNhdGlvbiIsIGEsICJpc19zZXR1cF9jb21wbGV0ZSIsIDEsIHVwZGF0ZV9tb2RpZmllZD1GYWxzZSkKICAgICAgICBmb3IgdSBpbiBmcmFwcGUuZ2V0X2FsbCgiVXNlciIsIGZpbHRlcnM9eyJlbmFibGVkIjogMX0sIHBsdWNrPSJuYW1lIik6CiAgICAgICAgICAgIGZyYXBwZS5kYi5zZXRfdmFsdWUoIlVzZXIiLCB1LCAibGFuZ3VhZ2UiLCAiYXIiLCB1cGRhdGVfbW9kaWZpZWQ9RmFsc2UpCiAgICAgICAgZnJhcHBlLmRiLmNvbW1pdCgpCiAgICAgICAgb3V0WyJzZXR1cCJdID0gIm9rIgogICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOgogICAgICAgIG91dFsic2V0dXBfZXJyb3IiXSA9IHN0cihlKVs6MzAwXQogICAgaWYgcHc6CiAgICAgICAgdHJ5OgogICAgICAgICAgICBmcm9tIGZyYXBwZS51dGlscy5wYXNzd29yZCBpbXBvcnQgdXBkYXRlX3Bhc3N3b3JkCiAgICAgICAgICAgIHVwZGF0ZV9wYXNzd29yZCgiQWRtaW5pc3RyYXRvciIsIHB3KQogICAgICAgICAgICBmcmFwcGUuZGIuY29tbWl0KCkKICAgICAgICAgICAgb3V0WyJwdyJdID0gInNldCIKICAgICAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGU6CiAgICAgICAgICAgIG91dFsicHdfZXJyb3IiXSA9IHN0cihlKVs6MzAwXQogICAgZnJhcHBlLmNsZWFyX2NhY2hlKCkKICAgIHByaW50KG91dCkKICAgIHJldHVybiBvdXQK' | base64 -d > apps/frappe/frappe/_demo_setup.py
+          bench --site site1.local execute frappe._demo_setup.run --kwargs '{"pw": "Demo12345"}' >> /tmp/diag.txt 2>&1
+          rm -f apps/frappe/frappe/_demo_setup.py
+          HERE="$(find $HOME -maxdepth 4 -type d -name customizations 2>/dev/null | head -1)"
+          echo "HERE=$HERE" >> /tmp/diag.txt
+          bench --site site1.local execute plex_theme.setup.run --kwargs "{\"repo_dir\": \"$HERE\"}" >> /tmp/diag.txt 2>&1
+          echo "=== desktop settings ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.db.get_value --args '["Desktop Settings","Desktop Settings","desktop_page"]' >> /tmp/diag.txt 2>&1
+          echo "=== visible icons ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Desktop Icon",{"fields":["name","label","idx","icon","parent_icon"],"filters":[["hidden","=",0]],"limit_page_length":0,"order_by":"idx asc"}]' >> /tmp/diag.txt 2>&1
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag.txt "$GITHUB_WORKSPACE/.diag/h89.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/h89.txt
+          git commit -m "diag: h89" || true
+          git push || true
+      - name: tunnel
+        run: |
+          set +e
+          curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://localhost:8000 --no-autoupdate > /tmp/tunnel.log 2>&1 &
+          sleep 30
+          URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1)
+          echo "URL=$URL"
+          cd "$GITHUB_WORKSPACE"
+          echo "$URL" > .diag/tunnel.txt
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/tunnel.txt
+          git commit -m "diag: tunnel h89" || true
+          git push || true
+      - name: keepalive 65 minutes
+        run: sleep 3900
