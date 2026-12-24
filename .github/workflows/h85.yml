@@ -1,0 +1,76 @@
+name: h85
+on:
+  push:
+    paths:
+      - '.github/workflows/h85.yml'
+permissions:
+  contents: write
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: set Saif's 12-tile order
+        run: |
+          set -e
+          echo 'REVTS1RPUF9USUxFUyA9IFsKICAgICgiQWNjb3VudGluZyIsICJcdTA2MjdcdTA2NDRcdTA2NDVcdTA2MmRcdTA2MjdcdTA2MzNcdTA2MjhcdTA2MjkiLCAxKSwKICAgICgiQnV5aW5nIiwgIlx1MDYyN1x1MDY0NFx1MDY0NVx1MDYzNFx1MDYyYVx1MDYzMVx1MDY0YVx1MDYyN1x1MDYyYSIsIDIpLAogICAgKCJTZWxsaW5nIiwgIlx1MDYyN1x1MDY0NFx1MDY0NVx1MDYyOFx1MDY0YVx1MDYzOVx1MDYyN1x1MDYyYSIsIDMpLAogICAgKCJTdG9jayIsICJcdTA2MjdcdTA2NDRcdTA2NDVcdTA2MmVcdTA2MzJcdTA2NDhcdTA2NDYiLCA0KSwKICAgICgiU2hpcHBpbmcgQ3VzdG9keSIsICJcdTA2MjdcdTA2NDRcdTA2MzRcdTA2MmRcdTA2NDYgXHUwNjQ4XHUwNjI3XHUwNjQ0XHUwNjM5XHUwNjQ3XHUwNjJmIiwgNSksCiAgICAoIkhSIFNldHVwIiwgIlx1MDYyN1x1MDY0NFx1MDY0NVx1MDY0OFx1MDYyN1x1MDYzMVx1MDYyZiBcdTA2MjdcdTA2NDRcdTA2MjhcdTA2MzRcdTA2MzFcdTA2NGFcdTA2MjkiLCA2KSwKICAgICgiTWFudWZhY3R1cmluZyIsICJcdTA2MjdcdTA2NDRcdTA2MmFcdTA2MzVcdTA2NDZcdTA2NGFcdTA2MzkiLCA3KSwKICAgICgiUHJvamVjdHMiLCAiXHUwNjI3XHUwNjQ0XHUwNjQ1XHUwNjM0XHUwNjI3XHUwNjMxXHUwNjRhXHUwNjM5IiwgOCksCiAgICAoIkFzc2V0cyIsICJcdTA2MjdcdTA2NDRcdTA2MjNcdTA2MzVcdTA2NDhcdTA2NDQiLCA5KSwKICAgICgiUXVhbGl0eSIsICJcdTA2MjdcdTA2NDRcdTA2MmNcdTA2NDhcdTA2MmZcdTA2MjkiLCAxMCksCiAgICAoIlRvb2xzIiwgIlx1MDYyM1x1MDYyZlx1MDY0OFx1MDYyN1x1MDYyYSIsIDExKSwKICAgICgiU3lzdGVtIiwgIlx1MDYyNVx1MDYzOVx1MDYyZlx1MDYyN1x1MDYyZlx1MDYyN1x1MDYyYSBcdTA2MjdcdTA2NDRcdTA2NDZcdTA2MzhcdTA2MjdcdTA2NDUiLCAxMiksCl0=' | base64 -d > /tmp/tiles.txt
+          python3 - <<'PY'
+          import re
+          p='customizations/apps/plex_theme/plex_theme/setup.py'
+          s=open(p,encoding='utf-8').read()
+          new=open('/tmp/tiles.txt',encoding='utf-8').read()
+          s2=re.sub(r'DESKTOP_TILES = \[.*?\n\]', new, s, count=1, flags=re.S)
+          assert 'Shipping Custody' in s2 and s2.index('Buying') < s2.index('Selling'), 'order not applied'
+          open(p,'w',encoding='utf-8').write(s2)
+          PY
+          python3 -m py_compile customizations/apps/plex_theme/plex_theme/setup.py
+          sed -n '/^DESKTOP_TILES/,/^]/p' customizations/apps/plex_theme/plex_theme/setup.py
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add customizations/apps/plex_theme/plex_theme/setup.py
+          git commit -m "plex_theme: desktop tile order per Saif (12 tiles)" || true
+          git push || true
+      - name: install and build desktop
+        run: |
+          set +e
+          sleep 5
+          bash install-bench-ubuntu.sh > /tmp/install.log 2>&1
+          echo "INSTALL_RC=$?" > /tmp/diag.txt
+          cd "$HOME/frappe/frappe-bench" || cd /frappe/frappe-bench
+          echo 'aW1wb3J0IGZyYXBwZQoKCmRlZiBydW4ocHc9Tm9uZSk6CiAgICBvdXQgPSB7fQogICAgdHJ5OgogICAgICAgIGlmIG5vdCBmcmFwcGUuZ2V0X2FsbCgiQ29tcGFueSIsIGxpbWl0PTEpOgogICAgICAgICAgICBkID0gZnJhcHBlLmdldF9kb2MoeyJkb2N0eXBlIjogIkNvbXBhbnkiLCAiY29tcGFueV9uYW1lIjogIkRlbW8gQ28iLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICJjb3VudHJ5IjogIkVneXB0IiwgImRlZmF1bHRfY3VycmVuY3kiOiAiRUdQIiwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAiY2hhcnRfb2ZfYWNjb3VudHMiOiAiU3RhbmRhcmQifSkKICAgICAgICAgICAgZC5pbnNlcnQoaWdub3JlX3Blcm1pc3Npb25zPVRydWUpCiAgICAgICAgICAgIG91dFsiY29tcGFueSJdID0gZC5uYW1lCiAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGU6CiAgICAgICAgb3V0WyJjb21wYW55X2Vycm9yIl0gPSBzdHIoZSlbOjMwMF0KICAgIHRyeToKICAgICAgICBmcmFwcGUuZGIuc2V0X3NpbmdsZV92YWx1ZSgiU3lzdGVtIFNldHRpbmdzIiwgInNldHVwX2NvbXBsZXRlIiwgMSkKICAgICAgICBmcmFwcGUuZGIuc2V0X3NpbmdsZV92YWx1ZSgiU3lzdGVtIFNldHRpbmdzIiwgImxhbmd1YWdlIiwgImFyIikKICAgICAgICBmcmFwcGUuZGIuc2V0X2RlZmF1bHQoImRlc2t0b3A6aG9tZV9wYWdlIiwgIndvcmtzcGFjZSIpCiAgICAgICAgZm9yIGEgaW4gZnJhcHBlLmdldF9hbGwoIkluc3RhbGxlZCBBcHBsaWNhdGlvbiIsIHBsdWNrPSJuYW1lIik6CiAgICAgICAgICAgIGZyYXBwZS5kYi5zZXRfdmFsdWUoIkluc3RhbGxlZCBBcHBsaWNhdGlvbiIsIGEsICJpc19zZXR1cF9jb21wbGV0ZSIsIDEsIHVwZGF0ZV9tb2RpZmllZD1GYWxzZSkKICAgICAgICBmb3IgdSBpbiBmcmFwcGUuZ2V0X2FsbCgiVXNlciIsIGZpbHRlcnM9eyJlbmFibGVkIjogMX0sIHBsdWNrPSJuYW1lIik6CiAgICAgICAgICAgIGZyYXBwZS5kYi5zZXRfdmFsdWUoIlVzZXIiLCB1LCAibGFuZ3VhZ2UiLCAiYXIiLCB1cGRhdGVfbW9kaWZpZWQ9RmFsc2UpCiAgICAgICAgZnJhcHBlLmRiLmNvbW1pdCgpCiAgICAgICAgb3V0WyJzZXR1cCJdID0gIm9rIgogICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBlOgogICAgICAgIG91dFsic2V0dXBfZXJyb3IiXSA9IHN0cihlKVs6MzAwXQogICAgaWYgcHc6CiAgICAgICAgdHJ5OgogICAgICAgICAgICBmcm9tIGZyYXBwZS51dGlscy5wYXNzd29yZCBpbXBvcnQgdXBkYXRlX3Bhc3N3b3JkCiAgICAgICAgICAgIHVwZGF0ZV9wYXNzd29yZCgiQWRtaW5pc3RyYXRvciIsIHB3KQogICAgICAgICAgICBmcmFwcGUuZGIuY29tbWl0KCkKICAgICAgICAgICAgb3V0WyJwdyJdID0gInNldCIKICAgICAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGU6CiAgICAgICAgICAgIG91dFsicHdfZXJyb3IiXSA9IHN0cihlKVs6MzAwXQogICAgZnJhcHBlLmNsZWFyX2NhY2hlKCkKICAgIHByaW50KG91dCkKICAgIHJldHVybiBvdXQK' | base64 -d > apps/frappe/frappe/_demo_setup.py
+          bench --site site1.local execute frappe._demo_setup.run --kwargs '{"pw": "Demo12345"}' >> /tmp/diag.txt 2>&1
+          rm -f apps/frappe/frappe/_demo_setup.py
+          HERE="$(find $HOME -maxdepth 4 -type d -name customizations 2>/dev/null | head -1)"
+          echo "HERE=$HERE" >> /tmp/diag.txt
+          bench --site site1.local execute plex_theme.setup.run --kwargs "{\"repo_dir\": \"$HERE\"}" >> /tmp/diag.txt 2>&1
+          echo "=== desktop settings ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.db.get_value --args '["Desktop Settings","Desktop Settings","desktop_page"]' >> /tmp/diag.txt 2>&1
+          echo "=== visible icons ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Desktop Icon",{"fields":["name","label","idx"],"filters":[["hidden","=",0]],"limit_page_length":0,"order_by":"idx asc"}]' >> /tmp/diag.txt 2>&1
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag.txt "$GITHUB_WORKSPACE/.diag/h85.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/h85.txt
+          git commit -m "diag: h85 desktop" || true
+          git push || true
+      - name: tunnel
+        run: |
+          set +e
+          curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://localhost:8000 --no-autoupdate > /tmp/tunnel.log 2>&1 &
+          sleep 30
+          URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1)
+          echo "URL=$URL"
+          cd "$GITHUB_WORKSPACE"
+          echo "$URL" > .diag/tunnel.txt
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/tunnel.txt
+          git commit -m "diag: tunnel h85" || true
+          git push || true
+      - name: keepalive 45 minutes
+        run: sleep 2700
