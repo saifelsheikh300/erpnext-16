@@ -584,15 +584,16 @@ def run(repo_dir=None):
 DESKTOP_TILES = [
     ("Accounting", "المحاسبة", 1),
     ("Stock", "المخزون", 2),
-    ("Selling", "المبيعات", 3),
-    ("Buying", "المشتريات", 4),
-    ("Manufacturing", "التصنيع", 5),
-    ("Projects", "المشاريع", 6),
-    ("Assets", "الأصول", 7),
-    ("Quality", "الجودة", 8),
-    ("HR Setup", "الموارد البشرية", 9),
-    ("Tools", "أدوات", 10),
-    ("System", "إعدادات النظام", 11),
+    ("Shipping Custody", "الشحن والعهد", 3),
+    ("Selling", "المبيعات", 4),
+    ("Buying", "المشتريات", 5),
+    ("Manufacturing", "التصنيع", 6),
+    ("Projects", "المشاريع", 7),
+    ("Assets", "الأصول", 8),
+    ("Quality", "الجودة", 9),
+    ("HR Setup", "الموارد البشرية", 10),
+    ("Tools", "أدوات", 11),
+    ("System", "إندادات النظام", 12),
 ]
 
 
