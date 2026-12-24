@@ -1,0 +1,23 @@
+name: h74
+on:
+  push:
+    paths:
+      - '.github/workflows/h74.yml'
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          git config user.name saif-bot
+          git config user.email saifelsheikh300@users.noreply.github.com
+          echo 'aW1wb3J0IG9zLCByZQoKRE9DUyA9IFsiUkVBRE1FLm1kIiwgIndpbmRvd3MubWQiLCAid2luZG93czcubWQiLCAibGludXgubWQiLCAibWFudWFsLm1kIiwgIlNFVFVQLm1kIiwgIlRST1VCTEVTSE9PVElORy5tZCJdCk5PVEUgPSAiIiIKPiAqKtmB2LHZgiB2MTYg2LnZhiB2MTUg2YHZiiDYp9mE2KrYq9io2YrYqjoqKiDZhtmB2LMg2KfZhNij2YXYsdiMINio2LMg2KfZhNmF2KvYqNiqINio2YrYrNmK2KggKipOb2RlIDI0Kiog2YgqKlB5dGhvbiAzLjE0Kiog2KrZhNmC2KfYptmK2YvYpwo+IChFUlBOZXh0IHYxNiDYqNmK2LHZgdi2IFB5dGhvbiDYo9mC2YQg2YXZhiAzLjE0KS4g2KfZhNmF2KrYt9mE2KjYp9iqOiDYo9mI2KjZiNmG2KrZiCAyNC4wNNiMINix2KfZhSA4INis2YrYrNinICgxNiDZhdix2YrYrdipKdiMCj4gNDAg2KzZitis2Kcg2YXYs9in2K3YqS4g2YTZiCDYudmG2K/ZgyDZhtiz2K7YqSB2MTUg2LTYutin2YTYqdiMINiv2Ycg2LHZitio2Ygg2KrYp9mG2YogKGBlcnBuZXh0LTE2YCkg2YjZhdi0INio2YrZhNmF2LMg2KjZitin2YbYp9iq2YfYpy4KIiIiCmZvciBmIGluIERPQ1M6CiAgICBpZiBub3Qgb3MucGF0aC5leGlzdHMoZik6CiAgICAgICAgcHJpbnQoInNraXAiLCBmKTsgY29udGludWUKICAgIHMgPSBvcGVuKGYsIGVuY29kaW5nPSJ1dGYtOCIpLnJlYWQoKQogICAgbyA9IHMKICAgIHMgPSBzLnJlcGxhY2UoImh0dHBzOi8vZ2l0aHViLmNvbS9zYWlmZWxzaGVpa2gzMDAvZXJwbmV4dCkiLCAiaHR0cHM6Ly9naXRodWIuY29tL3NhaWZlbHNoZWlraDMwMC9lcnBuZXh0LTE2KSIpCiAgICBzID0gcy5yZXBsYWNlKCJzYWlmZWxzaGVpa2gzMDAvZXJwbmV4dC0xNSIsICJzYWlmZWxzaGVpa2gzMDAvZXJwbmV4dC0xNiIpCiAgICBzID0gcy5yZXBsYWNlKCJzYWlmZWxzaGVpa2gzMDAvZXJwbmV4dC8iLCAic2FpZmVsc2hlaWtoMzAwL2VycG5leHQtMTYvIikKICAgIHMgPSBzLnJlcGxhY2UoInNhaWZlbHNoZWlraDMwMC9lcnBuZXh0ICIsICJzYWlmZWxzaGVpa2gzMDAvZXJwbmV4dC0xNiAiKQogICAgcyA9IHMucmVwbGFjZSgiRVJQTmV4dCB2MTUiLCAiRVJQTmV4dCB2MTYiKQogICAgcyA9IHJlLnN1YihyIlxidjE1XGIiLCAidjE2IiwgcykKICAgIHMgPSBzLnJlcGxhY2UoIm5vZGUgMTgiLCAibm9kZSAyNCIpLnJlcGxhY2UoIk5vZGUgMTgiLCAiTm9kZSAyNCIpCiAgICBpZiBmIGluICgid2luZG93cy5tZCIsICJ3aW5kb3dzNy5tZCIsICJsaW51eC5tZCIpIGFuZCAi2YHYsdmCIHYxNiDYudmGIHYxNSDZgdmKINin2YTYqtir2KjZitiqIiBub3QgaW4gczoKICAgICAgICAjIGluc2VydCB0aGUgbm90ZSBhZnRlciB0aGUgZmlyc3QgaGVhZGluZyBibG9jawogICAgICAgIGxpbmVzID0gcy5zcGxpdCgiXG4iKQogICAgICAgIGlkeCA9IG5leHQoKGkgZm9yIGksIGwgaW4gZW51bWVyYXRlKGxpbmVzKSBpZiBsLnN0YXJ0c3dpdGgoIiMgIikpLCAwKQogICAgICAgICMgZmluZCBlbmQgb2YgdGhlIGZpcnN0IHBhcmFncmFwaAogICAgICAgIGogPSBpZHggKyAxCiAgICAgICAgd2hpbGUgaiA8IGxlbihsaW5lcykgYW5kIG5vdCBsaW5lc1tqXS5zdHJpcCgpOgogICAgICAgICAgICBqICs9IDEKICAgICAgICBzID0gIlxuIi5qb2luKGxpbmVzWzpqXSkgKyAiXG4iICsgTk9URSArICJcbiIuam9pbihsaW5lc1tqOl0pCiAgICBpZiBzICE9IG86CiAgICAgICAgb3BlbihmLCAidyIsIGVuY29kaW5nPSJ1dGYtOCIpLndyaXRlKHMpCiAgICAgICAgcHJpbnQoIkRPQyB1cGRhdGVkIiwgZikKcHJpbnQoIkRPTkUiKQo=' | base64 -d > /tmp/patch11.py
+          python3 /tmp/patch11.py
+          head -6 README.md
+          grep -c "v16" README.md
+          git add -A
+          git commit -m "v16 docs: version, repo links, Node 24 / Python 3.14 install note"
+          git push origin HEAD:main
