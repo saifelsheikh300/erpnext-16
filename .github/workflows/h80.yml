@@ -1,0 +1,84 @@
+name: h80
+on:
+  push:
+    paths:
+      - '.github/workflows/h80.yml'
+permissions:
+  contents: write
+jobs:
+  fix-diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch plex_theme cards into our own Tools workspace
+        run: |
+          set -e
+          echo 'CgpUT09MU19MQUJFTCA9ICJUb29scyIKVE9PTFNfVElUTEVfQVIgPSAiXHUwNjIzXHUwNjJmXHUwNjQ4XHUwNjI3XHUwNjJhIgoKCmRlZiBfbGlua19leGlzdHMobGlua190eXBlLCBsaW5rX3RvKToKICAgIHRyeToKICAgICAgICByZXR1cm4gYm9vbChmcmFwcGUuZGIuZXhpc3RzKGxpbmtfdHlwZSwgbGlua190bykpCiAgICBleGNlcHQgRXhjZXB0aW9uOgogICAgICAgIHJldHVybiBGYWxzZQoKCmRlZiB0b29sc193b3Jrc3BhY2UoKToKICAgICIiIk91ciBjYXJkcyBsaXZlIGluIG91ciBvd24gV29ya3NwYWNlIFRvb2xzOyB0aGUgQXJhYmljIGxhYmVsIGNvbWVzIGZyb20gYSBUcmFuc2xhdGlvbiByb3cuCgogICAgRnJhcHBlIHYxNiByZWZ1c2VzIGRpcmVjdCBjb250ZW50IGVkaXRzIG9uIHN0YW5kYXJkIHdvcmtzcGFjZXMgKEludGVncmF0aW9ucywKICAgIEFjY291bnRpbmcpIGFuZCB0aHJvd3MuIFNvIHdlIG93biBhIHdvcmtzcGFjZSBpbnN0ZWFkOyAvYXBwL3Rvb2xzIGtlZXBzIHdvcmtpbmcKICAgIGJlY2F1c2UgdGhlIHRpdGxlIHN0YXlzIEVuZ2xpc2ggd2hpbGUgdGhlIHNpZGViYXIgbGFiZWwgaXMgdHJhbnNsYXRlZC4KICAgICIiIgogICAgb3V0ID0ge30KICAgIHRyeToKICAgICAgICBubSA9IGZyYXBwZS5kYi5nZXRfdmFsdWUoIlRyYW5zbGF0aW9uIiwgeyJsYW5ndWFnZSI6ICJhciIsICJzb3VyY2VfdGV4dCI6IFRPT0xTX0xBQkVMfSkKICAgICAgICBpZiBubToKICAgICAgICAgICAgaWYgZnJhcHBlLmRiLmdldF92YWx1ZSgiVHJhbnNsYXRpb24iLCBubSwgInRyYW5zbGF0ZWRfdGV4dCIpICE9IFRPT0xTX1RJVExFX0FSOgogICAgICAgICAgICAgICAgZnJhcHBlLmRiLnNldF92YWx1ZSgiVHJhbnNsYXRpb24iLCBubSwgInRyYW5zbGF0ZWRfdGV4dCIsIFRPT0xTX1RJVExFX0FSLCB1cGRhdGVfbW9kaWZpZWQ9RmFsc2UpCiAgICAgICAgZWxzZToKICAgICAgICAgICAgZnJhcHBlLmdldF9kb2MoeyJkb2N0eXBlIjogIlRyYW5zbGF0aW9uIiwgImxhbmd1YWdlIjogImFyIiwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICJzb3VyY2VfdGV4dCI6IFRPT0xTX0xBQkVMLCAidHJhbnNsYXRlZF90ZXh0IjogVE9PTFNfVElUTEVfQVJ9KS5pbnNlcnQoaWdub3JlX3Blcm1pc3Npb25zPVRydWUpCiAgICAgICAgb3V0WyJ0cmFuc2xhdGlvbiJdID0gVE9PTFNfVElUTEVfQVIKICAgIGV4Y2VwdCBFeGNlcHRpb24gYXMgZToKICAgICAgICBvdXRbInRyYW5zbGF0aW9uX2Vycm9yIl0gPSBzdHIoZSkKCiAgICBpZiBmcmFwcGUuZGIuZXhpc3RzKCJXb3Jrc3BhY2UiLCBUT09MU19MQUJFTCk6CiAgICAgICAgd3MgPSBmcmFwcGUuZ2V0X2RvYygiV29ya3NwYWNlIiwgVE9PTFNfTEFCRUwpCiAgICBlbHNlOgogICAgICAgIHdzID0gZnJhcHBlLm5ld19kb2MoIldvcmtzcGFjZSIpCiAgICAgICAgd3MubmFtZSA9IFRPT0xTX0xBQkVMCiAgICAgICAgd3MubGFiZWwgPSBUT09MU19MQUJFTAogICAgICAgIHdzLnRpdGxlID0gVE9PTFNfTEFCRUwKICAgICAgICB3cy5tb2R1bGUgPSAiUGxleCBUaGVtZSIKICAgICAgICB3cy5wdWJsaWMgPSAxCiAgICAgICAgd3MuaXNfaGlkZGVuID0gMAogICAgICAgIHdzLnBhcmVudF9wYWdlID0gTm9uZQogICAgICAgIHdzLnNlcXVlbmNlX2lkID0gOTAuMAogICAgICAgIHdzLmljb24gPSAidG9vbCIKICAgICAgICB3cy5jb250ZW50ID0gZnJhcHBlLmFzX2pzb24oW10pCiAgICAgICAgb3V0WyJjcmVhdGVkIl0gPSBUT09MU19MQUJFTAoKICAgIGhhdmUgPSB7ci5sYWJlbCBmb3IgciBpbiB3cy5saW5rcyBpZiByLnR5cGUgPT0gIkNhcmQgQnJlYWsifQogICAgYWRkZWQgPSBbXQogICAgc2tpcHBlZCA9IFtdCiAgICBmb3IgY2FyZCwgbGlua3MgaW4gSU5URUdSQVRJT05fQ0FSRFM6CiAgICAgICAgZ29vZCA9IFtsIGZvciBsIGluIGxpbmtzIGlmIF9saW5rX2V4aXN0cyhsWzJdLCBsWzFdKV0KICAgICAgICBmb3IgbCBpbiBsaW5rczoKICAgICAgICAgICAgaWYgbCBub3QgaW4gZ29vZDoKICAgICAgICAgICAgICAgIHNraXBwZWQuYXBwZW5kKGNhcmQgKyAiIC8gIiArIGxbMF0gKyAiIC0+ICIgKyBsWzFdKQogICAgICAgIGlmIG5vdCBnb29kIG9yIGNhcmQgaW4gaGF2ZToKICAgICAgICAgICAgY29udGludWUKICAgICAgICB3cy5hcHBlbmQoImxpbmtzIiwgeyJ0eXBlIjogIkNhcmQgQnJlYWsiLCAibGFiZWwiOiBjYXJkLCAibGlua19jb3VudCI6IGxlbihnb29kKSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICJoaWRkZW4iOiAwLCAib25ib2FyZCI6IDAsICJpc19xdWVyeV9yZXBvcnQiOiAwfSkKICAgICAgICBmb3IgbGFiZWwsIHRvLCBsaW5rX3R5cGUsIGlzX3JlcG9ydCBpbiBnb29kOgogICAgICAgICAgICB3cy5hcHBlbmQoImxpbmtzIiwgeyJ0eXBlIjogIkxpbmsiLCAibGFiZWwiOiBsYWJlbCwgImxpbmtfdG8iOiB0bywgImxpbmtfdHlwZSI6IGxpbmtfdHlwZSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAiaXNfcXVlcnlfcmVwb3J0IjogaXNfcmVwb3J0LCAiZGVwZW5kZW5jaWVzIjogIiIsICJoaWRkZW4iOiAwLCAib25ib2FyZCI6IDB9KQogICAgICAgIGFkZGVkLmFwcGVuZChjYXJkKQoKICAgIGlmIGFkZGVkIG9yIHdzLmlzX25ldygpOgogICAgICAgIHRyeToKICAgICAgICAgICAgYmxvY2tzID0gZnJhcHBlLnBhcnNlX2pzb24od3MuY29udGVudCkgaWYgd3MuY29udGVudCBlbHNlIFtdCiAgICAgICAgZXhjZXB0IEV4Y2VwdGlvbjoKICAgICAgICAgICAgYmxvY2tzID0gW10KICAgICAgICBpZiBub3QgaXNpbnN0YW5jZShibG9ja3MsIGxpc3QpOgogICAgICAgICAgICBibG9ja3MgPSBbXQogICAgICAgIGNhcmRzX3RoZXJlID0ge2IuZ2V0KCJkYXRhIiwge30pLmdldCgiY2FyZF9uYW1lIikgZm9yIGIgaW4gYmxvY2tzCiAgICAgICAgICAgICAgICAgICAgICAgaWYgaXNpbnN0YW5jZShiLCBkaWN0KSBhbmQgYi5nZXQoInR5cGUiKSA9PSAiY2FyZCJ9CiAgICAgICAgZm9yIGNhcmQgaW4gYWRkZWQ6CiAgICAgICAgICAgIGlmIGNhcmQgaW4gY2FyZHNfdGhlcmU6CiAgICAgICAgICAgICAgICBjb250aW51ZQogICAgICAgICAgICBibG9ja3MuYXBwZW5kKHsiaWQiOiAidGxzLSIgKyBzdHIobGVuKGJsb2NrcykpLCAidHlwZSI6ICJjYXJkIiwKICAgICAgICAgICAgICAgICAgICAgICAgICAgImRhdGEiOiB7ImNhcmRfbmFtZSI6IGNhcmQsICJjb2wiOiA2fX0pCiAgICAgICAgd3MuY29udGVudCA9IGZyYXBwZS5hc19qc29uKGJsb2NrcykKICAgICAgICB3cy5mbGFncy5pZ25vcmVfcGVybWlzc2lvbnMgPSBUcnVlCiAgICAgICAgd3Muc2F2ZSgpCgogICAgZm9yIGxlZ2FjeSBpbiAoIlx1MDYyN1x1MDY0NFx1MDY0Nlx1MDYzM1x1MDYyZSBcdTA2MjdcdTA2NDRcdTA2MjdcdTA2MmRcdTA2MmFcdTA2NGFcdTA2MjdcdTA2MzdcdTA2NGFcdTA2MjkiLCAiRWFzeU9yZGVycyIpOgogICAgICAgIGlmIGZyYXBwZS5kYi5leGlzdHMoIldvcmtzcGFjZSIsIGxlZ2FjeSk6CiAgICAgICAgICAgIGZyYXBwZS5kYi5zZXRfdmFsdWUoIldvcmtzcGFjZSIsIGxlZ2FjeSwgeyJpc19oaWRkZW4iOiAxLCAicHVibGljIjogMH0sIHVwZGF0ZV9tb2RpZmllZD1GYWxzZSkKICAgICAgICAgICAgb3V0LnNldGRlZmF1bHQoImhpZGRlbiIsIFtdKS5hcHBlbmQobGVnYWN5KQoKICAgIG91dFsiYWRkZWQiXSA9IGFkZGVkCiAgICBvdXRbInNraXBwZWQiXSA9IHNraXBwZWQKICAgIHJldHVybiBvdXQKCgpkZWYgYWNjb3VudGluZ193b3Jrc3BhY2UoKToK' | base64 -d > /tmp/newfn.py
+          python3 - <<'PY'
+          p='customizations/apps/plex_theme/plex_theme/setup.py'
+          s=open(p,encoding='utf-8').read()
+          s=s.replace('"EasyOrders Settings"','"EO Bridge Settings"')
+          s=s.replace('"EasyOrders Order"','"EO Order Link"')
+          s=s.replace('"EasyOrders Item Map"','"EO Stock Sync Item"')
+          s=s.replace('"EasyOrders Log"','"EO Stock Sync Log"')
+          new_fn = open('/tmp/newfn.py',encoding='utf-8').read()
+          s=s.replace('\n\ndef accounting_workspace():', new_fn, 1)
+          s=s.replace('("integrations", integrations_workspace)','("tools", tools_workspace)')
+          open(p,'w',encoding='utf-8').write(s)
+          PY
+          python3 -m py_compile customizations/apps/plex_theme/plex_theme/setup.py
+          grep -n "tools_workspace\|EO Bridge Settings" customizations/apps/plex_theme/plex_theme/setup.py | head
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add customizations/apps/plex_theme/plex_theme/setup.py
+          git commit -m "plex_theme: cards go into our own Tools workspace (v16 blocks editing standard workspaces)" || true
+          git push || true
+      - name: install-and-diagnose
+        run: |
+          set +e
+          sleep 5
+          bash install-bench-ubuntu.sh > /tmp/install.log 2>&1
+          echo "INSTALL_RC=$?" > /tmp/diag.txt
+          cd "$HOME/frappe/frappe-bench" || cd /frappe/frappe-bench
+          echo "=== apps ===" >> /tmp/diag.txt
+          bench --site site1.local list-apps >> /tmp/diag.txt 2>&1
+          echo "=== Tools workspace doc ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.db.get_value --args '["Workspace","Tools",["title","is_hidden","public","parent_page"]]' >> /tmp/diag.txt 2>&1
+          echo "=== Tools links ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Workspace Link",{"fields":["label","link_to","type"],"filters":{"parent":"Tools"},"limit_page_length":0}]' >> /tmp/diag.txt 2>&1
+          echo "=== setup.run idempotent rerun ===" >> /tmp/diag.txt
+          HERE="$(find $HOME -maxdepth 4 -type d -name customizations 2>/dev/null | head -1)"
+          echo "HERE=$HERE" >> /tmp/diag.txt
+          bench --site site1.local execute plex_theme.setup.run --kwargs "{\"repo_dir\": \"$HERE\"}" >> /tmp/diag.txt 2>&1
+          echo "=== Tools links after rerun ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Workspace Link",{"fields":["label","link_to"],"filters":{"parent":"Tools"},"limit_page_length":0}]' >> /tmp/diag.txt 2>&1
+          echo "=== pages ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Page",{"fields":["name"],"filters":{"name":"restore_backups"},"limit_page_length":0}]' >> /tmp/diag.txt 2>&1
+          bench --site site1.local set-admin-password Demo12345 >> /tmp/diag.txt 2>&1
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag.txt "$GITHUB_WORKSPACE/.diag/h80.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/h80.txt
+          git commit -m "diag: h80" || true
+          git push || true
+      - name: tunnel
+        run: |
+          set +e
+          curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://localhost:8000 --no-autoupdate > /tmp/tunnel.log 2>&1 &
+          sleep 30
+          URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1)
+          echo "URL=$URL"
+          cd "$GITHUB_WORKSPACE"
+          echo "$URL" > .diag/tunnel.txt
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/tunnel.txt
+          git commit -m "diag: tunnel h80" || true
+          git push || true
+      - name: keepalive
+        run: sleep 2700
