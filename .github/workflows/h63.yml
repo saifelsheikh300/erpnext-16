@@ -1,0 +1,14 @@
+name: h63
+on:
+  push:
+    paths:
+      - '.github/workflows/h63.yml'
+permissions:
+  contents: write
+jobs:
+  d:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/doctor-check.sh
