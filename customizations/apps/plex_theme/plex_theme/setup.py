@@ -61,10 +61,10 @@ ACCOUNTING_CARDS = [
 # (النسخ الاحتياطي، جوجل، المصادقة، الويب هوك) — مش Workspace جديد بنفس الاسم.
 INTEGRATION_CARDS = [
     ("إيزي أوردرز", [
-        ("إعدادات إيزي أوردرز", "EasyOrders Settings", "DocType", 0),
-        ("أوردرات إيزي أوردرز", "EasyOrders Order", "DocType", 0),
-        ("ربط الأصناف", "EasyOrders Item Map", "DocType", 0),
-        ("سجل المزامنة", "EasyOrders Log", "DocType", 0),
+        ("إعدادات إيزي أوردرز", "EO Bridge Settings", "DocType", 0),
+        ("أوردرات إيزي أوردرز", "EO Order Link", "DocType", 0),
+        ("ربط الأصناف", "EO Stock Sync Item", "DocType", 0),
+        ("سجل المزامنة", "EO Stock Sync Log", "DocType", 0),
         ("دليل التكامل للمبرمج", "Integration Guide", "DocType", 0),
     ]),
     ("الفاتورة الإلكترونية", [
@@ -266,7 +266,100 @@ def integrations_workspace():
     return out
 
 
+TOOLS_LABEL = "Tools"
+TOOLS_TITLE_AR = "\u0623\u062f\u0648\u0627\u062a"
+
+
+def _link_exists(link_type, link_to):
+    try:
+        return bool(frappe.db.exists(link_type, link_to))
+    except Exception:
+        return False
+
+
+def tools_workspace():
+    """Our cards live in our own Workspace Tools; the Arabic label comes from a Translation row.
+
+    Frappe v16 refuses direct content edits on standard workspaces (Integrations,
+    Accounting) and throws. So we own a workspace instead; /app/tools keeps working
+    because the title stays English while the sidebar label is translated.
+    """
+    out = {}
+    try:
+        nm = frappe.db.get_value("Translation", {"language": "ar", "source_text": TOOLS_LABEL})
+        if nm:
+            if frappe.db.get_value("Translation", nm, "translated_text") != TOOLS_TITLE_AR:
+                frappe.db.set_value("Translation", nm, "translated_text", TOOLS_TITLE_AR, update_modified=False)
+        else:
+            frappe.get_doc({"doctype": "Translation", "language": "ar",
+                            "source_text": TOOLS_LABEL, "translated_text": TOOLS_TITLE_AR}).insert(ignore_permissions=True)
+        out["translation"] = TOOLS_TITLE_AR
+    except Exception as e:
+        out["translation_error"] = str(e)
+
+    if frappe.db.exists("Workspace", TOOLS_LABEL):
+        ws = frappe.get_doc("Workspace", TOOLS_LABEL)
+    else:
+        ws = frappe.new_doc("Workspace")
+        ws.name = TOOLS_LABEL
+        ws.label = TOOLS_LABEL
+        ws.title = TOOLS_LABEL
+        ws.module = "Plex Theme"
+        ws.public = 1
+        ws.is_hidden = 0
+        ws.parent_page = None
+        ws.sequence_id = 90.0
+        ws.icon = "tool"
+        ws.content = frappe.as_json([])
+        out["created"] = TOOLS_LABEL
+
+    have = {r.label for r in ws.links if r.type == "Card Break"}
+    added = []
+    skipped = []
+    for card, links in INTEGRATION_CARDS:
+        good = [l for l in links if _link_exists(l[2], l[1])]
+        for l in links:
+            if l not in good:
+                skipped.append(card + " / " + l[0] + " -> " + l[1])
+        if not good or card in have:
+            continue
+        ws.append("links", {"type": "Card Break", "label": card, "link_count": len(good),
+                            "hidden": 0, "onboard": 0, "is_query_report": 0})
+        for label, to, link_type, is_report in good:
+            ws.append("links", {"type": "Link", "label": label, "link_to": to, "link_type": link_type,
+                                "is_query_report": is_report, "dependencies": "", "hidden": 0, "onboard": 0})
+        added.append(card)
+
+    if added or ws.is_new():
+        try:
+            blocks = frappe.parse_json(ws.content) if ws.content else []
+        except Exception:
+            blocks = []
+        if not isinstance(blocks, list):
+            blocks = []
+        cards_there = {b.get("data", {}).get("card_name") for b in blocks
+                       if isinstance(b, dict) and b.get("type") == "card"}
+        for card in added:
+            if card in cards_there:
+                continue
+            blocks.append({"id": "tls-" + str(len(blocks)), "type": "card",
+                           "data": {"card_name": card, "col": 6}})
+        ws.content = frappe.as_json(blocks)
+        ws.flags.ignore_permissions = True
+        ws.save()
+
+    for legacy in ("\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629", "EasyOrders"):
+        if frappe.db.exists("Workspace", legacy):
+            frappe.db.set_value("Workspace", legacy, {"is_hidden": 1, "public": 0}, update_modified=False)
+            out.setdefault("hidden", []).append(legacy)
+
+    out["added"] = added
+    out["skipped"] = skipped
+    return out
+
+
 def accounting_workspace():
+
     """تضيف بطاقات الشيكات وتوزيع الأرباح جوه بند «المحاسبة»، وتخفي الـWorkspaces القديمة.
 
     بتشتغل بس لو accounting_extras متثبت، وآمنة تتشغّل كل مرة.
@@ -431,7 +524,7 @@ def languages():
 def apply_workspaces():
     """بند واحد بيتنادى من after_migrate: أسماء الموارد البشرية + بطاقات المحاسبة."""
     out = {}
-    for name, fn in (("masters", masters), ("names", workspaces), ("translations", workspace_translations), ("integrations", integrations_workspace), ("accounting", accounting_workspace)):
+    for name, fn in (("masters", masters), ("names", workspaces), ("translations", workspace_translations), ("tools", tools_workspace), ("accounting", accounting_workspace)):
         try:
             out[name] = fn()
         except Exception as e:
