@@ -1,0 +1,22 @@
+name: h67
+on:
+  push:
+    paths:
+      - '.github/workflows/h67.yml'
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          git config user.name saif-bot
+          git config user.email saifelsheikh300@users.noreply.github.com
+          echo 'aW1wb3J0IG9zLCByZQpmaWxlcyA9IFsicmVzdG9yZS1hcHAvcHlwcm9qZWN0LnRvbWwiLCAiZW9fdGhlbWUvcHlwcm9qZWN0LnRvbWwiLCAiZW9fYnJpZGdlL3B5cHJvamVjdC50b21sIiwKICAgICAgICAgImN1c3RvbWl6YXRpb25zL2FwcHMvcGxleF90aGVtZS9weXByb2plY3QudG9tbCIsCiAgICAgICAgICJjdXN0b21pemF0aW9ucy9hcHBzL2FjY291bnRpbmdfZXh0cmFzL3B5cHJvamVjdC50b21sIiwKICAgICAgICAgImN1c3RvbWl6YXRpb25zL2FwcHMvc2hpcHBpbmdfY3VzdG9keS9weXByb2plY3QudG9tbCIsCiAgICAgICAgICJjdXN0b21pemF0aW9ucy9hcHBzL2V0YV9jb21wbGlhbmNlL3B5cHJvamVjdC50b21sIl0KY2hhbmdlZCA9IFtdCmZvciBmIGluIGZpbGVzOgogICAgaWYgbm90IG9zLnBhdGguZXhpc3RzKGYpOgogICAgICAgIHByaW50KCJza2lwIiwgZik7IGNvbnRpbnVlCiAgICBzID0gb3BlbihmLCBlbmNvZGluZz0idXRmLTgiKS5yZWFkKCkKICAgIG8gPSBzCiAgICBzID0gcmUuc3ViKHInZnJhcHBlXHMqPVxzKiI+PTE1XC4wXC4wLDwxNlwuMFwuMCInLCAnZnJhcHBlID0gIj49MTYuMC4wLDwxNy4wLjAiJywgcykKICAgIHMgPSByZS5zdWIocidlcnBuZXh0XHMqPVxzKiI+PTE1XC4wXC4wLDwxNlwuMFwuMCInLCAnZXJwbmV4dCA9ICI+PTE2LjAuMCw8MTcuMC4wIicsIHMpCiAgICBpZiBzICE9IG86CiAgICAgICAgb3BlbihmLCAidyIsIGVuY29kaW5nPSJ1dGYtOCIpLndyaXRlKHMpCiAgICAgICAgY2hhbmdlZC5hcHBlbmQoZikKcHJpbnQoIkNIQU5HRUQiLCBjaGFuZ2VkKQpwcmludCgiRE9ORSIpCg==' | base64 -d > /tmp/patch10.py
+          python3 /tmp/patch10.py
+          grep -rn "frappe = " restore-app/pyproject.toml eo_theme/pyproject.toml | head -4
+          git add -A
+          git commit -m "v16: our apps declare frappe/erpnext v16 compatibility"
+          git push origin HEAD:main
