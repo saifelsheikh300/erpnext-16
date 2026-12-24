@@ -1,0 +1,26 @@
+name: h26b
+on:
+  push:
+    paths:
+      - '.github/workflows/h26b.yml'
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          git config user.name saif-bot
+          git config user.email saifelsheikh300@users.noreply.github.com
+          sed -e 's#\$W/restore-app/restore_app#$W/restore-app#' \
+              -e 's#tail -n 18 "\$log"#tail -n 25 "$log"; grep -m3 -E "Error|error:" "$log" | head -3#' \
+              -e 's#^name: v16-ci#name: v16-ci3#' \
+              -e 's#^  workflow_dispatch:#  workflow_dispatch:\n  push:\n    paths:\n      - ".github/workflows/v16-ci3.yml"#' \
+              .github/workflows/v16-ci.yml > .github/workflows/v16-ci3.yml
+          head -12 .github/workflows/v16-ci3.yml
+          grep -n "restore-app\|grep -m3" .github/workflows/v16-ci3.yml
+          git add -A
+          git commit -m "v16-ci3: restore-app path + error capture + push trigger"
+          git push
