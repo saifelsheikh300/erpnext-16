@@ -1,0 +1,29 @@
+name: h27
+on:
+  push:
+    paths:
+      - '.github/workflows/h27.yml'
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          git config user.name saif-bot
+          git config user.email saifelsheikh300@users.noreply.github.com
+          B=https://raw.githubusercontent.com/saifelsheikh300/erpnext-15/main
+          mkdir -p docs
+          for f in update-erpnext.sh check-autostart.sh check-autostart.ps1 autostart-vbox.ps1 doctor.sh; do
+            curl -fsSL "$B/$f" -o "$f"
+          done
+          curl -fsSL "$B/docs/autostart.md" -o docs/autostart.md
+          ls -l update-erpnext.sh check-autostart.sh check-autostart.ps1 autostart-vbox.ps1 doctor.sh docs/autostart.md
+          git add -A
+          git commit -m "port: doctor.sh (fixed), update-erpnext.sh, autostart files from erpnext-15"
+          git push
+          git rm -q .github/workflows/h27.yml
+          git commit -m "h27 cleanup"
+          git push
