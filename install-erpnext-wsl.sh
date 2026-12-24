@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-#  ERPNext v15 + easyorders_bridge على أوبونتو جوه WSL2 على ويندوز
+# ERPNext v16 + easyorders_bridge على أوبونتو جوه WSL2 على ويندوز
 #  التشغيل:   bash ~/install-erpnext-wsl.sh
 #
 #  السكربت ده بيعمل نفس اللي في README.md بالظبط، بس بأمر واحد.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-#  ERPNext v15 + easyorders_bridge على أوبونتو نيتف (22.04 أو 24.04)
+# ERPNext v16 + easyorders_bridge على أوبونتو نيتف (24.04)
 #  التشغيل:   bash install-bench-ubuntu.sh
 #
 #  نفس مراحل install-erpnext-wsl.sh بالظبط، بس من غير أي حاجة خاصة بويندوز
