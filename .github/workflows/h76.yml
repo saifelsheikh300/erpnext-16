@@ -1,0 +1,24 @@
+name: h76
+on:
+  push:
+    paths:
+      - '.github/workflows/h76.yml'
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: fix installer headers to v16
+        run: |
+          set -e
+          sed -i '3s|.*|# ERPNext v16 + easyorders_bridge على أوبونتو نيتف (24.04)|' install-bench-ubuntu.sh
+          sed -i '3s|.*|# ERPNext v16 + easyorders_bridge على أوبونتو جوه WSL2 على ويندوز|' install-erpnext-wsl.sh
+          sed -n '1,5p' install-bench-ubuntu.sh
+          sed -n '1,5p' install-erpnext-wsl.sh
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add install-bench-ubuntu.sh install-erpnext-wsl.sh
+          git commit -m "installers: header says ERPNext v16 (24.04)"
+          git push
