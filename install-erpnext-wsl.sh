@@ -7746,7 +7746,7 @@ if [ "${INSTALL_HR:-1}" != "0" ]; then
     ok "hrms مركّب"
   else
     if [ ! -d apps/hrms/hrms/hooks.py ]; then
-      if ! bench get-app --branch version-15 https://github.com/frappe/hrms; then
+      if ! bench get-app --branch version-16 https://github.com/frappe/hrms; then
         warn "مقدرتش أنزّل hrms (يمكن مفيش إنترنت)؛ باقي التثبيت شغال."
       fi
     fi

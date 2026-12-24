@@ -7756,21 +7756,21 @@ fi
 # ------------------------------------------------------- 11هـ) HR (إجباري)
 # hrms أساسية (موارد بشرية ورواتب). بنثبت نسخة مثبتة متوافقة مع v15، ولو الفحص
 # في الآخر لقى نقص بنقول بصراحة — من غير ما نرجّع ERPNext نفسه.
-HRMS_COMMIT="${HRMS_COMMIT:-d3234063835fc4d1612ba0db2e2ce3ad7211a7b2}"
+HRMS_COMMIT="${HRMS_COMMIT:-}"
 say "11هـ) تثبيت HR (hrms)"
 if installed hrms; then
   ok "hrms مركّب"
 else
   if [ ! -f apps/hrms/hrms/hooks.py ]; then
-    if ! bench get-app --branch version-15 https://github.com/frappe/hrms; then
+    if ! bench get-app --branch version-16 https://github.com/frappe/hrms; then
       warn "تعذر تنزيل hrms (يمكن مفيش إنترنت)؛ باقي التثبيت شغال."
     fi
   fi
   if [ -d apps/hrms/.git ] && [ -f apps/hrms/hrms/hooks.py ]; then
-    if git -C apps/hrms checkout -q "$HRMS_COMMIT" 2>/dev/null; then
+    if [ -n "$HRMS_COMMIT" ] && git -C apps/hrms checkout -q "$HRMS_COMMIT" 2>/dev/null; then
       ok "hrms على النسخة المثبتة (commit مثبت)"
     else
-      warn "مقدرتش أنزّل النسخة المثبتة من hrms؛ هكمل على فرع version-15."
+      ok "hrms على فرع version-16"
     fi
   fi
   echo "DIAG_HRMS pwd=$(pwd) dir=$([ -f apps/hrms/hrms/hooks.py ] && echo yes || echo no) git=$([ -d apps/hrms/.git ] && echo yes || echo no)"
@@ -7810,7 +7810,7 @@ else
   echo "  ============================================================"
   echo "  عشان تثبتهم:"
   echo "    cd $BENCH_DIR"
-  echo "    bench get-app --branch version-15 https://github.com/frappe/hrms"
+  echo "    bench get-app --branch version-16 https://github.com/frappe/hrms"
   echo "    bench --site $SITE install-app hrms"
   echo "    bench --site $SITE migrate"
   echo
