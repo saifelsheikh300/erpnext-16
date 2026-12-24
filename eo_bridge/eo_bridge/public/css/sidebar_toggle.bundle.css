@@ -1,0 +1,44 @@
+/* SHARH: sidebar toggle + soft submenu motion, ERPNext-native look */
+
+/* toggle: sits in the sidebar header, inherits .icon-btn sizing */
+.body-sidebar .sidebar-header { position: relative; }
+.shrh-sidebar-toggle {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: .55;
+  transition: opacity .15s ease;
+}
+.shrh-sidebar-toggle:hover,
+.shrh-sidebar-toggle:focus-visible { opacity: 1; }
+.shrh-sidebar-toggle .icon { transition: transform .24s ease; }
+
+/* collapse: width + fade, same easing family Frappe uses */
+.body-sidebar-container,
+.body-sidebar { transition: width .24s cubic-bezier(.4, 0, .2, 1), min-width .24s cubic-bezier(.4, 0, .2, 1); }
+
+.body-sidebar-container.shrh-collapsed .body-sidebar {
+  width: 52px !important;
+  min-width: 52px !important;
+  overflow-x: hidden;
+}
+.body-sidebar-container.shrh-collapsed .body-sidebar .sidebar-item-label,
+.body-sidebar-container.shrh-collapsed .body-sidebar .header-title,
+.body-sidebar-container.shrh-collapsed .body-sidebar .sidebar-item-control {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+.body-sidebar-container.shrh-collapsed .body-sidebar .standard-sidebar-item {
+  justify-content: center;
+  padding-inline: 0;
+}
+.body-sidebar-container.shrh-collapsed .body-sidebar .sidebar-header { justify-content: center; }
+.body-sidebar-container.shrh-collapsed .body-sidebar .shrh-sidebar-toggle { inset-inline-end: 0; }
+
+/* submenu groups: height + opacity, no snap */
+.body-sidebar .sidebar-child-item {
+  transition: max-height .24s cubic-bezier(.4, 0, .2, 1), opacity .2s ease;
+  will-change: max-height;
+}
