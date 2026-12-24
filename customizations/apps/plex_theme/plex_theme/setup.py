@@ -576,6 +576,78 @@ def run(repo_dir=None):
             backup_guide = {"ok": False, "error": str(e)}
     except Exception as e:
         guide = {"ok": False, "error": str(e)}
-    out = {"fields": fields(), "scripts": scripts(repo), "groups": groups(), "workspaces": apply_workspaces(), "languages": languages(), "guide": guide, "backup_guide": backup_guide, "translations": translations(repo)}
+    out = {"fields": fields(), "scripts": scripts(repo), "groups": groups(), "workspaces": apply_workspaces(), "languages": languages(), "guide": guide, "backup_guide": backup_guide, "translations": translations(repo), "desktop": desktop()}
     frappe.db.commit(); frappe.clear_cache(); print(out)
+    return out
+
+
+DESKTOP_TILES = [
+    ("Accounting", "المحاسبة", 1),
+    ("Stock", "المخزون", 2),
+    ("Selling", "المبيعات", 3),
+    ("Buying", "المشتريات", 4),
+    ("Manufacturing", "التصنيع", 5),
+    ("Projects", "المشاريع", 6),
+    ("Assets", "الأصول", 7),
+    ("Quality", "الجودة", 8),
+    ("HR Setup", "الموارد البشرية", 9),
+    ("Tools", "أدوات", 10),
+    ("System", "إعدادات النظام", 11),
+]
+
+
+def desktop():
+    """Curated Desktop Icons grid: our tiles, our order, Arabic labels.
+
+    Frappe v16 ships two desktop modes (Desktop Settings.desktop_page):
+    "Apps" (app switcher) and "Desktop Icons" (the workspace grid). Fresh sites
+    default to Apps, which is why a clean install showed only three app tiles.
+    We switch to the grid and curate it with frappe.db.set_value so no document
+    validation runs on the way in.
+    """
+    out = {}
+    try:
+        if not frappe.db.exists("Desktop Settings", "Desktop Settings"):
+            frappe.get_doc({"doctype": "Desktop Settings"}).insert(ignore_permissions=True)
+        frappe.db.set_value("Desktop Settings", "Desktop Settings", "desktop_page",
+                            "Desktop Icons", update_modified=False)
+        out["page"] = "Desktop Icons"
+    except Exception as e:
+        out["page_error"] = str(e)[:200]
+    try:
+        from frappe.desk.doctype.desktop_icon.desktop_icon import (
+            create_desktop_icons,
+            import_desktop_icon_fixtures,
+        )
+        create_desktop_icons()
+        import_desktop_icon_fixtures()
+        out["seeded"] = True
+    except Exception as e:
+        out["seed_error"] = str(e)[:200]
+    keep_names = [t[0] for t in DESKTOP_TILES]
+    kept = []
+    for name, label, idx in DESKTOP_TILES:
+        try:
+            if not frappe.db.exists("Desktop Icon", name):
+                kept.append(name + ":missing")
+                continue
+            frappe.db.set_value("Desktop Icon", name,
+                                {"label": label, "idx": idx, "hidden": 0},
+                                update_modified=False)
+            kept.append(name)
+        except Exception as e:
+            kept.append(name + ":err " + str(e)[:80])
+    out["kept"] = kept
+    try:
+        others = [n for n in frappe.get_all("Desktop Icon", pluck="name") if n not in keep_names]
+        for n in others:
+            frappe.db.set_value("Desktop Icon", n, "hidden", 1, update_modified=False)
+        out["hidden"] = len(others)
+    except Exception as e:
+        out["hide_error"] = str(e)[:200]
+    try:
+        frappe.db.commit()
+        frappe.clear_cache()
+    except Exception:
+        pass
     return out
