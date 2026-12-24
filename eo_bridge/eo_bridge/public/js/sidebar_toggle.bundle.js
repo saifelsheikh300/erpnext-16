@@ -1,108 +1,142 @@
-/* SHARH: sidebar collapse toggle + soft submenu animation (v16 desk) */
+/* SHRH: sidebar collapse toggle + soft submenu motion + coloured desktop tiles (v16 desk)
+ *
+ * 1. The toggle lives at the bottom of the sidebar, on its inner (left in RTL) edge,
+ *    drawn with the desk's own .icon-btn language and the sprite's menu icon.
+ * 2. Submenu groups open and close by animating grid-template-rows 0fr -> 1fr, which
+ *    the compositor interpolates; nothing measures scrollHeight and nothing animates
+ *    max-height, so the motion never snaps to a pixel value mid-flight.
+ * 3. Frappe's desktop tile template only knows logo_url (an <img>) or a grey box with
+ *    the label's first letter. Our tiles are workspace links with icon="landmark", so
+ *    the tile is pointed at the sprite icon and given the colour treatment here.
+ */
 (function () {
   var KEY = "shrh_sidebar_collapsed";
   var BTN = "shrh-sidebar-toggle";
 
-  function getContainer() {
-    var c = document.querySelector(".body-sidebar-container");
-    if (c) return c;
-    var sb = document.querySelector(".body-sidebar");
-    return sb ? sb.parentElement : null;
+  /* ERPNext's own tile palette, in Saif's tile order. */
+  var TILE_COLORS = [
+    "#318AD8", "#2BB673", "#0EA5A4", "#FFA00A", "#7048E8", "#E64980",
+    "#1F6FB2", "#2F9E44", "#F59F00", "#0B7285", "#7C7C7C", "#C2255C"
+  ];
+
+  function sidebar() {
+    return document.querySelector(".body-sidebar");
+  }
+
+  function container() {
+    return document.querySelector(".body-sidebar-container") || (sidebar() && sidebar().parentElement);
   }
 
   function sync() {
-    var c = getContainer();
+    var c = container();
     if (!c) return;
-    var col = c.classList.contains("shrh-collapsed");
-    document.body.classList.toggle("shrh-sidebar-collapsed", col);
+    var collapsed = c.classList.contains("shrh-collapsed");
+    document.body.classList.toggle("shrh-sidebar-collapsed", collapsed);
     var btn = document.querySelector("." + BTN);
     if (btn) {
-      btn.setAttribute("aria-expanded", col ? "false" : "true");
-      btn.title = col ? "\u062a\u0648\u0633\u064a\u0639 \u0627\u0644\u0642\u0627\u0626\u0645\u0629" : "\u0637\u064a \u0627\u0644\u0642\u0627\u0626\u0645\u0629";
-      var u = btn.querySelector("use");
-      if (u) u.setAttribute("href", col ? "#icon-chevron-right" : "#icon-chevron-left");
+      btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      btn.setAttribute("aria-label", collapsed ? "توسيع القائمة الجانبية" : "طي القائمة الجانبية");
+      btn.setAttribute("title", collapsed ? "توسيع القائمة" : "طي القائمة");
     }
   }
 
-  function setCollapsed(col, persist) {
-    var c = getContainer();
+  function setCollapsed(collapsed, persist) {
+    var c = container();
     if (!c) return;
-    if (col) { c.classList.add("shrh-collapsed"); c.classList.remove("expanded"); }
-    else { c.classList.remove("shrh-collapsed"); c.classList.add("expanded"); }
+    if (collapsed) {
+      c.classList.add("shrh-collapsed");
+      c.classList.remove("expanded");
+    } else {
+      c.classList.remove("shrh-collapsed");
+      c.classList.add("expanded");
+    }
     sync();
-    if (persist) { try { localStorage.setItem(KEY, col ? "1" : "0"); } catch (e) {} }
+    if (persist) {
+      try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
+    }
   }
 
   function mountToggle() {
-    var header = document.querySelector(".body-sidebar .sidebar-header") || document.querySelector(".body-sidebar");
-    if (!header) return;
-    if (!document.querySelector("." + BTN)) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "btn btn-ghost icon-btn " + BTN;
-      b.setAttribute("aria-label", "\u0637\u064a \u0623\u0648 \u062a\u0648\u0633\u064a\u0639 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u062c\u0627\u0646\u0628\u064a\u0629");
-      b.innerHTML = '<svg class="icon icon-sm" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>';
-      b.addEventListener("click", function (e) {
+    var sb = sidebar();
+    if (!sb) return;
+    var btn = document.querySelector("." + BTN);
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-reset " + BTN;
+      btn.innerHTML = '<svg class="icon icon-sm" aria-hidden="true"><use href="#icon-menu"></use></svg>';
+      btn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
-        var c = getContainer();
+        var c = container();
         if (!c) return;
         setCollapsed(!c.classList.contains("shrh-collapsed"), true);
       });
-      header.appendChild(b);
     }
+    if (btn.parentElement !== sb) sb.appendChild(btn);
     var saved = "0";
     try { saved = localStorage.getItem(KEY) || "0"; } catch (e) {}
     setCollapsed(saved === "1", false);
   }
 
-  /* soft open/close for sidebar submenu groups */
-  function animateGroup(el) {
-    if (!el || el.dataset.shrhAnim === "1") return;
-    el.dataset.shrhAnim = "1";
-    el.style.overflow = "hidden";
-    if (!el.classList.contains("hidden")) el.style.maxHeight = "none";
-    var mo = new MutationObserver(function () {
-      var hidden = el.classList.contains("hidden");
-      if (hidden) {
-        if (el.style.maxHeight === "0px") return;
-        var h = el.scrollHeight;
-        el.style.maxHeight = h + "px";
-        el.style.opacity = "1";
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            el.style.maxHeight = "0px";
-            el.style.opacity = "0";
-          });
-        });
-      } else {
-        if (el.style.maxHeight === "none") return;
-        el.style.maxHeight = el.scrollHeight + "px";
-        el.style.opacity = "1";
-        window.setTimeout(function () {
-          if (!el.classList.contains("hidden")) el.style.maxHeight = "none";
-        }, 300);
-      }
-    });
-    mo.observe(el, { attributes: true, attributeFilter: ["class"] });
+  /* One child wrapper per group so grid-template-rows has a single row to animate. */
+  function wrapGroups() {
+    var groups = document.querySelectorAll(".body-sidebar .sidebar-child-item");
+    for (var i = 0; i < groups.length; i++) {
+      var g = groups[i];
+      if (g.querySelector(":scope > .shrh-submenu-inner")) continue;
+      var inner = document.createElement("div");
+      inner.className = "shrh-submenu-inner";
+      while (g.firstChild) inner.appendChild(g.firstChild);
+      g.appendChild(inner);
+    }
   }
 
-  function scanGroups() {
-    var list = document.querySelectorAll(".body-sidebar .sidebar-child-item, .body-sidebar .nested-container");
-    for (var i = 0; i < list.length; i++) animateGroup(list[i]);
+  /* Tiles: real sprite icon + ERPNext palette colour. */
+  function fixTile(a, index) {
+    var name = a.getAttribute("data-icon");
+    if (name) {
+      var use = a.querySelector(".icon-container svg use");
+      if (use && use.getAttribute("href") !== "#icon-" + name && document.getElementById("icon-" + name)) {
+        use.setAttribute("href", "#icon-" + name);
+        var svg = use.closest("svg");
+        if (svg) {
+          svg.classList.remove("desktop-alphabet");
+          svg.setAttribute("fill", "none");
+          svg.setAttribute("stroke", "currentColor");
+          svg.setAttribute("stroke-width", "1.75");
+          svg.setAttribute("stroke-linecap", "round");
+          svg.setAttribute("stroke-linejoin", "round");
+        }
+      }
+    }
+    var box = a.querySelector(".icon-container");
+    if (box) {
+      var color = TILE_COLORS[index % TILE_COLORS.length];
+      if (box.style.backgroundColor !== color && !box.dataset.shrhColor) {
+        box.style.backgroundColor = color;
+        box.dataset.shrhColor = "1";
+      }
+    }
+  }
+
+  function scan() {
+    var tiles = document.querySelectorAll("a.desktop-icon");
+    for (var i = 0; i < tiles.length; i++) fixTile(tiles[i], i);
   }
 
   function boot() {
     mountToggle();
-    scanGroups();
-    if (window.frappe && frappe.router && frappe.router.on) {
-      frappe.router.on("change", function () { setTimeout(function () { mountToggle(); scanGroups(); }, 350); });
-    }
-    var mo = new MutationObserver(function () {
+    wrapGroups();
+    scan();
+    new MutationObserver(function () {
       if (!document.querySelector("." + BTN)) mountToggle();
-      scanGroups();
-    });
-    mo.observe(document.body, { childList: true, subtree: true });
+      wrapGroups();
+      scan();
+    }).observe(document.body, { childList: true, subtree: true });
+    if (window.frappe && frappe.router && frappe.router.on) {
+      frappe.router.on("change", function () { setTimeout(function () { mountToggle(); scan(); }, 350); });
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
