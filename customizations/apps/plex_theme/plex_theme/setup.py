@@ -640,6 +640,22 @@ def desktop():
         except Exception as e:
             kept.append(name + ":err " + str(e)[:80])
     out["kept"] = kept
+    # A tile is dropped from the boot payload when its parent_icon points at an icon
+    # that no longer exists (get_desktop_icons keeps only children of permitted
+    # parents), so a dangling parent silently removes the tile from the grid.
+    try:
+        fixed = []
+        for name in keep_names:
+            if not frappe.db.exists("Desktop Icon", name):
+                continue
+            parent = frappe.db.get_value("Desktop Icon", name, "parent_icon")
+            if parent and not frappe.db.exists("Desktop Icon", parent):
+                frappe.db.set_value("Desktop Icon", name, "parent_icon", None,
+                                    update_modified=False)
+                fixed.append(name)
+        out["parent_fixed"] = fixed
+    except Exception as e:
+        out["parent_error"] = str(e)[:200]
     try:
         others = [n for n in frappe.get_all("Desktop Icon", pluck="name") if n not in keep_names]
         for n in others:
@@ -650,6 +666,7 @@ def desktop():
     try:
         frappe.db.commit()
         frappe.clear_cache()
+        frappe.cache.delete_key("desktop_icons")
     except Exception:
         pass
     return out
