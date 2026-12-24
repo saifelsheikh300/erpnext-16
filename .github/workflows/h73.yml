@@ -1,0 +1,24 @@
+name: h73
+on:
+  push:
+    paths:
+      - '.github/workflows/h73.yml'
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          git config user.name saif-bot
+          git config user.email saifelsheikh300@users.noreply.github.com
+          R=https://raw.githubusercontent.com/saifelsheikh300/erpnext-15/main/eo_bridge/eo_bridge/public
+          mkdir -p eo_bridge/eo_bridge/public/js eo_bridge/eo_bridge/public/css
+          curl -fsSL "$R/js/sidebar_animation.bundle.js" -o eo_bridge/eo_bridge/public/js/sidebar_animation.bundle.js
+          curl -fsSL "$R/css/sidebar_animation.bundle.css" -o eo_bridge/eo_bridge/public/css/sidebar_animation.bundle.css
+          ls -l eo_bridge/eo_bridge/public/js/sidebar_animation.bundle.js
+          git add -A
+          git commit -m "v16: ship the sidebar animation assets with eo_bridge"
+          git push origin HEAD:main
