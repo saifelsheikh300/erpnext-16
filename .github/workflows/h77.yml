@@ -1,0 +1,52 @@
+name: h77
+on:
+  push:
+    paths:
+      - '.github/workflows/h77.yml'
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: install-and-diagnose
+        run: |
+          set +e
+          set -x
+          bash install-bench-ubuntu.sh > /tmp/install.log 2>&1
+          echo "INSTALL_RC=$?" >> /tmp/diag.txt
+          tail -25 /tmp/install.log >> /tmp/diag.txt
+          cd "$HOME/frappe/frappe-bench" || cd /frappe/frappe-bench
+          echo "--- apps ---" >> /tmp/diag.txt
+          bench --site site1.local list-apps >> /tmp/diag.txt 2>&1
+          echo "--- restore_app context in install log ---" >> /tmp/diag.txt
+          grep -n -B4 -A22 -i "restore_app" /tmp/install.log | head -120 >> /tmp/diag.txt 2>&1
+          echo "--- setup.run attempt 1 (full) ---" >> /tmp/diag.txt
+          HERE="$(ls -d $HOME/frappe/*-main/customizations 2>/dev/null | head -1)"
+          echo "HERE=$HERE" >> /tmp/diag.txt
+          bench --site site1.local execute plex_theme.setup.run --kwargs "{\"repo_dir\": \"$HERE\"}" >> /tmp/diag.txt 2>&1
+          echo "SETUP_RC=$?" >> /tmp/diag.txt
+          echo "--- workspaces ---" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Workspace",{"fields":["name","label","public"]}]' >> /tmp/diag.txt 2>&1
+          echo "--- restore pages ---" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Page",{"fields":["name"]}]' >> /tmp/diag.txt 2>&1
+          bench --site site1.local set-admin-password Demo12345 >> /tmp/diag.txt 2>&1
+          {
+            echo '## v16 diagnostics'
+            echo '```'
+            head -250 /tmp/diag.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: tunnel
+        run: |
+          set -x
+          curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://localhost:8000 --no-autoupdate > /tmp/tunnel.log 2>&1 &
+          sleep 25
+          grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1
+      - name: keepalive
+        run: sleep 2700
