@@ -1,0 +1,476 @@
+INSTALL_RC=0
+
+  عايز تفتحه من موبايلك وإنت بره البيت؟ شوف README، المحطة 14.
+  عايز تعرف إزاي تشغّل/توقف/تشوف اللوج؟ شوف README، آخر قسم.
+
+  ✔ التثبيت خلص، بس الفحص الذاتي لقى بنود محتاجة إيدك (شوف القايمة فوق).
+    للإصلاح التلقائي: bash ~/doctor.sh
+    للفحص بس:         bash ~/doctor.sh --no-repair
+
+  ✗ فيه 2 بند محتاج مراجعة (القايمة تحت).
+
+  محتاج مراجعة — الأوامر الجاهزة:
+    - الوصول من بره: Tailscale مش متصل — سجّل الدخول وبعدها: sudo tailscale serve --bg 8000
+    - خدمة ERPNext — التثبيت لسه ما كملش — شغّل المثبت تاني وهو هيكمّل من المحطة اللي وقف عندها.
+    - الوصول من بره (Serve/Funnel) — Serve/Funnel مش مفعّل — لو محتاجه: فعّله من https://login.tailscale.com/admin/dns وبعدها: sudo tailscale serve --bg 8000 (أو funnel --bg 8000 للوصول العام)
+
+=== apps ===
+
+frappe            16.68.0 version-16
+erpnext           16.64.1 version-16
+eo_bridge         0.1.0   UNVERSIONED
+accounting_extras 0.1.0   UNVERSIONED
+shipping_custody  0.1.0   UNVERSIONED
+eta_compliance    0.1.0   UNVERSIONED
+hrms              16.62.0 version-16
+restore_app       0.0.1   UNVERSIONED
+eo_theme          0.0.1   UNVERSIONED
+plex_theme        0.0.1   UNVERSIONED
+
+=== restore_app log context ===
+2374-  ✔ الموارد البشرية والرواتب موجودين: Employee + Payroll Entry + Salary Slip
+2375-
+2376-════════════════════════════════════════════════════════
+2377:  11-ج/16  restore_app و eo_theme
+2378-════════════════════════════════════════════════════════
+2379:  ✔ restore_app اتثبت في البيئة
+2380-
+2381:Installing restore_app...
+2382:Updating DocTypes for restore_app..
+2383:Updating Dashboard for restore_app
+2384:  ✔ restore_app اتركب على site1.local
+2385-  ✔ eo_theme اتثبت في البيئة
+2386-
+2387-Installing eo_theme...
+2388-Updating Dashboard for eo_theme
+2389-  ✔ eo_theme اتركب على site1.local
+2390-
+2391-==> 0/7 checks before we touch anything
+2392-ok: bench=/home/runner/frappe/frappe-bench site=site1.local erpnext=installed
+2393-
+2394-==> 1/7 enable server scripts (site config)
+2395-
+2396-==> 2/7 plex_theme app (Arabic font)
+--
+2481-Updating DocTypes for shipping_custody...........
+2482-Updating DocTypes for eta_compliance...
+2483-Updating DocTypes for hrms...................................................................................................................................................................................................................................................................................................................
+2484:Updating DocTypes for restore_app..
+2485-Updating DocTypes for plex_theme..
+2486-Syncing jobs...
+2487-Syncing fixtures...
+2488-Syncing dashboards...
+2489-Updating Dashboard for frappe
+2490-Updating Dashboard for erpnext
+2491-Updating Dashboard for eo_bridge
+2492-Updating Dashboard for accounting_extras
+2493-Updating Dashboard for shipping_custody
+2494-Updating Dashboard for eta_compliance
+2495-Updating Dashboard for hrms
+2496:Updating Dashboard for restore_app
+2497-Updating Dashboard for eo_theme
+2498-Updating Dashboard for plex_theme
+2499-Syncing customizations...
+2500-Syncing languages...
+2501-Flushing deferred inserts...
+2502-Removing orphan doctypes...
+2503-Removing orphan Workspaces
+2504-Removing orphan Dashboards
+2505-Removing orphan Pages
+2506-Removing orphan Reports
+2507-Removing orphan Notifications
+2508-Removing orphan Sidebars
+--
+3591-MO file already up to date at /home/runner/frappe/frappe-bench/sites/assets/locale/da/LC_MESSAGES/hrms.mo
+3592-MO file already up to date at /home/runner/frappe/frappe-bench/sites/assets/locale/zh_TW/LC_MESSAGES/hrms.mo
+3593-MO file already up to date at /home/runner/frappe/frappe-bench/sites/assets/locale/es/LC_MESSAGES/hrms.mo
+3594:Compiling translations for restore_app
+3595-Compiling translations for eo_theme
+3596-Compiling translations for plex_theme
+3597-[island] page islands are unchanged since the last build, so reusing them
+3598-
+3599-Building Studio Apps...
+3600-Enabled for site1.local
+3601-  ✔ migrate و clear-cache و scheduler خلصوا
+3602-
+3603-==> فحص الذاكرة
+3604-  ✔ الرام المتاحة: 15.6 جيجا (MemTotal 15983 MB)
+3605-  ✔ البروفايل: افتراضي (الجهاز عنده رام كفاية)
+3606-
+--
+3733-  ✔ redis active
+3734-  ✔ المنافذ 11000/13000 ماسكها erpnext-redis بتاعنا (طبيعي)
+3735-  ✔ HR (hrms) مركّب
+3736:  ✔ كل التطبيقات مركّبة: erpnext eo_bridge accounting_extras shipping_custody eta_compliance restore_app eo_theme plex_theme
+3737-  ✔ الـWorkspaces موجودة (المحاسبة، الشحن والعهد، التكاملات)
+3738-  ✔ مش WSL، والخدمة enabled مع systemd فبتقوم مع الجهاز
+3739-  ✔ البايند على كل الواجهات (0.0.0.0:8000)
+3740-  ✔ assets مبنية: desk css/js + rtl
+3741-  ℹ مفيش Company على الموقع — شاشة الإعداد الأولى لسه ما اتعملتش. ده طبيعي على تركيب جديد.
+3742-  ℹ الشريط العلوي بيظهر بعد ما تخلّص الإعداد من http://localhost:8000 (أو تنشئ شركة).
+3743-
+3744-════════════════════════════════════════════════════════
+3745-  فحوصات (doctor.sh)
+3746-════════════════════════════════════════════════════════
+3747-  ✔ systemd
+3748-  ✖ خدمة ERPNext
+--
+3808-shipping_custody  0.1.0   UNVERSIONED
+3809-eta_compliance    0.1.0   UNVERSIONED
+3810-hrms              16.62.0 version-16
+=== pages ===
+Traceback (most recent call last):
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 310, in execute
+    ret = frappe.get_attr(method)(*fn_args, **fn_kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/__init__.py", line 1429, in get_all
+    return get_list(doctype, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/__init__.py", line 1404, in get_list
+    return frappe.model.qb_query.DatabaseQuery(doctype).execute(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/qb_query.py", line 213, in execute
+    query = frappe.qb.get_query(**kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/query_builder/utils.py", line 77, in get_query
+    return Engine().get_query(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 339, in get_query
+    self.apply_filters(filters)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 470, in apply_filters
+    self.apply_dict_filters(filters, collect=collect)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 607, in apply_dict_filters
+    operator, value = value
+    ^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 2, got 1)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/bench_helper.py", line 48, in invoke
+    return super().invoke(ctx)
+           ~~~~~~~~~~~~~~^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1970, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1353, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 907, in invoke
+    return callback(*args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/decorators.py", line 34, in new_func
+    return f(get_current_context(), *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/__init__.py", line 28, in _func
+    ret = f(ctx.obj, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 318, in execute
+    ret = eval(code, globals(), locals())  # nosemgrep
+  File "<bench execute>", line 1, in <module>
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/__init__.py", line 1429, in get_all
+    return get_list(doctype, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/__init__.py", line 1404, in get_list
+    return frappe.model.qb_query.DatabaseQuery(doctype).execute(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/qb_query.py", line 213, in execute
+    query = frappe.qb.get_query(**kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/query_builder/utils.py", line 77, in get_query
+    return Engine().get_query(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 339, in get_query
+    self.apply_filters(filters)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 470, in apply_filters
+    self.apply_dict_filters(filters, collect=collect)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 607, in apply_dict_filters
+    operator, value = value
+    ^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 2, got 1)
+
+not enough values to unpack (expected 2, got 1)
+=== company ===
+Traceback (most recent call last):
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 310, in execute
+    ret = frappe.get_attr(method)(*fn_args, **fn_kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/typing_validations.py", line 42, in wrapper
+    return func(*args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/client.py", line 261, in insert
+    return insert_doc(doc).copy_with_fieldlevel_read_permissions().as_dict()
+           ~~~~~~~~~~^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/client.py", line 587, in insert_doc
+    return frappe.get_doc(doc).insert()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 765, in insert
+    self.run_post_save_methods()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 1796, in run_post_save_methods
+    self.run_method("on_update")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 1598, in run_method
+    out = Document.hook(fn)(self, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 2005, in composer
+    return composed(self, method, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 1979, in runner
+    add_to_return_value(self, fn(self, *args, **kwargs))
+                              ~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 1595, in fn
+    return method_object(*args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/erpnext/erpnext/setup/doctype/company/company.py", line 446, in on_update
+    self.create_default_warehouses()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/runner/frappe/frappe-bench/apps/erpnext/erpnext/setup/doctype/company/company.py", line 510, in create_default_warehouses
+    warehouse.insert()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 732, in insert
+    self._validate_links()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 1524, in _validate_links
+    frappe.throw(_("Could not find {0}").format(msg), frappe.LinkValidationError)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/messages.py", line 160, in throw
+    msgprint(
+    ~~~~~~~~^
+    	msg,
+     ^^^^
+    ...<7 lines>...
+    	allow_dangerous_html=allow_dangerous_html,
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/messages.py", line 119, in msgprint
+    _raise_exception()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/messages.py", line 59, in _raise_exception
+    raise exc
+frappe.exceptions.LinkValidationError: Could not find Warehouse Type: Transit
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 2907, in db_insert
+    name = frappe.db.sql(
+    	"""INSERT INTO `tab{doctype}` ({columns})
+    ...<7 lines>...
+    	list(d.values()),
+    )
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/database.py", line 296, in sql
+    self.execute_query(query, values)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/database.py", line 398, in execute_query
+    return self._cursor.execute(query, values)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/MySQLdb/cursors.py", line 179, in execute
+    res = self._query(mogrified_query)
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/MySQLdb/cursors.py", line 330, in _query
+    db.query(q)
+    ~~~~~~~~^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/MySQLdb/connections.py", line 280, in query
+    _mysql.connection.query(self, query)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+MySQLdb.IntegrityError: (1062, "Duplicate entry 'Demo Co' for key 'PRIMARY'")
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/bench_helper.py", line 48, in invoke
+    return super().invoke(ctx)
+           ~~~~~~~~~~~~~~^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1970, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1353, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 907, in invoke
+    return callback(*args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/decorators.py", line 34, in new_func
+    return f(get_current_context(), *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/__init__.py", line 28, in _func
+    ret = f(ctx.obj, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 318, in execute
+    ret = eval(code, globals(), locals())  # nosemgrep
+  File "<bench execute>", line 1, in <module>
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/typing_validations.py", line 42, in wrapper
+    return func(*args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/client.py", line 261, in insert
+    return insert_doc(doc).copy_with_fieldlevel_read_permissions().as_dict()
+           ~~~~~~~~~~^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/client.py", line 587, in insert_doc
+    return frappe.get_doc(doc).insert()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 750, in insert
+    self.db_insert(ignore_if_duplicate=ignore_if_duplicate)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 2934, in db_insert
+    raise frappe.DuplicateEntryError(self.doctype, self.name, e)
+frappe.exceptions.DuplicateEntryError: ('Company', 'Demo Co', IntegrityError(1062, "Duplicate entry 'Demo Co' for key 'PRIMARY'"))
+
+('Company', 'Demo Co', IntegrityError(1062, "Duplicate entry 'Demo Co' for key 'PRIMARY'"))
+HERE=
+=== plex_theme.setup.run ===
+Traceback (most recent call last):
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 310, in execute
+    ret = frappe.get_attr(method)(*fn_args, **fn_kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/plex_theme/plex_theme/setup.py", line 474, in run
+    raise Exception('pass --kwargs {"repo_dir": "/path/to/repo/customizations"}')
+Exception: pass --kwargs {"repo_dir": "/path/to/repo/customizations"}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/bench_helper.py", line 48, in invoke
+    return super().invoke(ctx)
+           ~~~~~~~~~~~~~~^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1970, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1353, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 907, in invoke
+    return callback(*args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/decorators.py", line 34, in new_func
+    return f(get_current_context(), *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/__init__.py", line 28, in _func
+    ret = f(ctx.obj, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 314, in execute
+    ret = eval(code, globals(), locals())  # nosemgrep
+  File "<bench execute>", line 1, in <module>
+NameError: name 'plex_theme' is not defined
+
+name 'plex_theme' is not defined
+SETUP_RC=1
+=== integrations links ===
+Traceback (most recent call last):
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 310, in execute
+    ret = frappe.get_attr(method)(*fn_args, **fn_kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/__init__.py", line 1429, in get_all
+    return get_list(doctype, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/__init__.py", line 1404, in get_list
+    return frappe.model.qb_query.DatabaseQuery(doctype).execute(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/qb_query.py", line 213, in execute
+    query = frappe.qb.get_query(**kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/query_builder/utils.py", line 77, in get_query
+    return Engine().get_query(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 339, in get_query
+    self.apply_filters(filters)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 470, in apply_filters
+    self.apply_dict_filters(filters, collect=collect)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 607, in apply_dict_filters
+    operator, value = value
+    ^^^^^^^^^^^^^^^
+ValueError: too many values to unpack (expected 2, got 3)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/bench_helper.py", line 48, in invoke
+    return super().invoke(ctx)
+           ~~~~~~~~~~~~~~^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1970, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1353, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 907, in invoke
+    return callback(*args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/decorators.py", line 34, in new_func
+    return f(get_current_context(), *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/__init__.py", line 28, in _func
+    ret = f(ctx.obj, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 318, in execute
+    ret = eval(code, globals(), locals())  # nosemgrep
+  File "<bench execute>", line 1, in <module>
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/__init__.py", line 1429, in get_all
+    return get_list(doctype, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/__init__.py", line 1404, in get_list
+    return frappe.model.qb_query.DatabaseQuery(doctype).execute(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/qb_query.py", line 213, in execute
+    query = frappe.qb.get_query(**kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/query_builder/utils.py", line 77, in get_query
+    return Engine().get_query(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 339, in get_query
+    self.apply_filters(filters)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 470, in apply_filters
+    self.apply_dict_filters(filters, collect=collect)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 607, in apply_dict_filters
+    operator, value = value
+    ^^^^^^^^^^^^^^^
+ValueError: too many values to unpack (expected 2, got 3)
+
+too many values to unpack (expected 2, got 3)
+=== backup workspace ===
+Traceback (most recent call last):
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 310, in execute
+    ret = frappe.get_attr(method)(*fn_args, **fn_kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/__init__.py", line 1429, in get_all
+    return get_list(doctype, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/__init__.py", line 1404, in get_list
+    return frappe.model.qb_query.DatabaseQuery(doctype).execute(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/qb_query.py", line 213, in execute
+    query = frappe.qb.get_query(**kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/query_builder/utils.py", line 77, in get_query
+    return Engine().get_query(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 339, in get_query
+    self.apply_filters(filters)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 470, in apply_filters
+    self.apply_dict_filters(filters, collect=collect)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 607, in apply_dict_filters
+    operator, value = value
+    ^^^^^^^^^^^^^^^
+ValueError: too many values to unpack (expected 2, got 3)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/bench_helper.py", line 48, in invoke
+    return super().invoke(ctx)
+           ~~~~~~~~~~~~~~^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1970, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1353, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 907, in invoke
+    return callback(*args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/decorators.py", line 34, in new_func
+    return f(get_current_context(), *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/__init__.py", line 28, in _func
+    ret = f(ctx.obj, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 318, in execute
+    ret = eval(code, globals(), locals())  # nosemgrep
+  File "<bench execute>", line 1, in <module>
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/__init__.py", line 1429, in get_all
+    return get_list(doctype, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/__init__.py", line 1404, in get_list
+    return frappe.model.qb_query.DatabaseQuery(doctype).execute(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/qb_query.py", line 213, in execute
+    query = frappe.qb.get_query(**kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/query_builder/utils.py", line 77, in get_query
+    return Engine().get_query(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 339, in get_query
+    self.apply_filters(filters)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 470, in apply_filters
+    self.apply_dict_filters(filters, collect=collect)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/database/query.py", line 607, in apply_dict_filters
+    operator, value = value
+    ^^^^^^^^^^^^^^^
+ValueError: too many values to unpack (expected 2, got 3)
+
+too many values to unpack (expected 2, got 3)
