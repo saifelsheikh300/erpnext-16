@@ -1,0 +1,64 @@
+name: h78
+on:
+  push:
+    paths:
+      - '.github/workflows/h78.yml'
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: install-and-diagnose
+        run: |
+          set +e
+          bash install-bench-ubuntu.sh > /tmp/install.log 2>&1
+          echo "INSTALL_RC=$?" > /tmp/diag.txt
+          tail -20 /tmp/install.log >> /tmp/diag.txt
+          cd "$HOME/frappe/frappe-bench" || cd /frappe/frappe-bench
+          echo "=== apps ===" >> /tmp/diag.txt
+          bench --site site1.local list-apps >> /tmp/diag.txt 2>&1
+          echo "=== restore_app in install log ===" >> /tmp/diag.txt
+          grep -n -B3 -A18 -i "restore_app" /tmp/install.log | head -100 >> /tmp/diag.txt 2>&1
+          echo "=== pages before company ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Page",{"fields":["name"]}]' >> /tmp/diag.txt 2>&1
+          mkdir -p /tmp/py && echo 'aW1wb3J0IGZyYXBwZQoKZGVmIHJ1bigpOgogICAgaWYgZnJhcHBlLmdldF9hbGwoIkNvbXBhbnkiLCBsaW1pdD0xKToKICAgICAgICBwcmludCgiQ09NUEFOWV9FWElTVFMiKQogICAgICAgIHJldHVybgogICAgZCA9IGZyYXBwZS5nZXRfZG9jKHsiZG9jdHlwZSI6ICJDb21wYW55IiwgImNvbXBhbnlfbmFtZSI6ICJEZW1vIENvIiwgImNvdW50cnkiOiAiRWd5cHQiLAogICAgICAgICAgICAgICAgICAgICAgICAiZGVmYXVsdF9jdXJyZW5jeSI6ICJFR1AiLCAiY2hhcnRfb2ZfYWNjb3VudHMiOiAiU3RhbmRhcmQifSkKICAgIGQuaW5zZXJ0KGlnbm9yZV9wZXJtaXNzaW9ucz1UcnVlKQogICAgZnJhcHBlLmRiLmNvbW1pdCgpCiAgICBmcmFwcGUuZGIuc2V0X2RlZmF1bHQoImRlc2t0b3A6aG9tZV9wYWdlIiwgIndvcmtzcGFjZSIpCiAgICBmcmFwcGUuZGIuc2V0X3NpbmdsZV92YWx1ZSgiU3lzdGVtIFNldHRpbmdzIiwgInNldHVwX2NvbXBsZXRlIiwgMSkKICAgIGZvciBhIGluIGZyYXBwZS5nZXRfYWxsKCJJbnN0YWxsZWQgQXBwbGljYXRpb24iLCBwbHVjaz0ibmFtZSIpOgogICAgICAgIGZyYXBwZS5kYi5zZXRfdmFsdWUoIkluc3RhbGxlZCBBcHBsaWNhdGlvbiIsIGEsICJpc19zZXR1cF9jb21wbGV0ZSIsIDEsIHVwZGF0ZV9tb2RpZmllZD1GYWxzZSkKICAgIGZyYXBwZS5kYi5jb21taXQoKQogICAgcHJpbnQoIkNPTVBBTllfT0sgIiArIGQubmFtZSkK' | base64 -d > /tmp/py/mkcompany.py
+          echo "=== create company ===" >> /tmp/diag.txt
+          PYTHONPATH=/tmp/py bench --site site1.local execute mkcompany.run >> /tmp/diag.txt 2>&1
+          HERE="$(ls -d $HOME/frappe/*-main/customizations 2>/dev/null | head -1)"
+          echo "HERE=$HERE" >> /tmp/diag.txt
+          echo "=== plex_theme.setup.run (full) ===" >> /tmp/diag.txt
+          bench --site site1.local execute plex_theme.setup.run --kwargs "{\"repo_dir\": \"$HERE\"}" >> /tmp/diag.txt 2>&1
+          echo "SETUP_RC=$?" >> /tmp/diag.txt
+          echo "=== workspaces ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Workspace",{"fields":["name","label","public"],"limit_page_length":0}]' >> /tmp/diag.txt 2>&1
+          echo "=== pages after ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.get_all --args '["Page",{"fields":["name"]}]' >> /tmp/diag.txt 2>&1
+          bench --site site1.local set-admin-password Demo12345 >> /tmp/diag.txt 2>&1
+          mkdir -p .diag
+          cp /tmp/diag.txt .diag/h78.txt
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/h78.txt
+          git commit -m "diag: h78" || true
+          git push || true
+      - name: tunnel
+        run: |
+          set +e
+          curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://localhost:8000 --no-autoupdate > /tmp/tunnel.log 2>&1 &
+          sleep 30
+          URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1)
+          echo "URL=$URL"
+          mkdir -p .diag
+          echo "$URL" > .diag/tunnel.txt
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/tunnel.txt
+          git commit -m "diag: tunnel" || true
+          git push || true
+      - name: keepalive
+        run: sleep 2700
