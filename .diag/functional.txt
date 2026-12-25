@@ -1,53 +1,76 @@
 FUNCTIONAL_RC=0
 === AREA lines ===
-AREA backup_restore: source_invoices=xml                               FALSE restored_invoices=xml                               FALSE
-=== backup/restore ===
+AREA setup: FAIL Could not find Warehouse Type: Transit
+AREA sale: FAIL Cannot select a Group type Customer Group. Please select a non-group Customer Group.
+AREA purchase: FAIL Could not find Supplier Group: All Supplier Groups
+AREA stock: FAIL 'item'
+AREA accounting: PASS debit=None credit=None gl_rows=0
+AREA eo_bridge: FAIL [EO Webhook Event, 284lop8f1i]: event_key
+AREA setup: FAIL Could not find Warehouse Type: Transit
+AREA sale: FAIL Cannot select a Group type Customer Group. Please select a non-group Customer Group.
+AREA purchase: FAIL Could not find Supplier Group: All Supplier Groups
+AREA stock: FAIL 'item'
+AREA accounting: PASS debit=None credit=None gl_rows=0
+AREA eo_bridge: FAIL [EO Webhook Event, 284lop8f1i]: event_key
+AREA backup_restore: source_invoices=0 restored_invoices=?
+=== counts ===
+COUNTS invoices=0 debit=None credit=None
+COUNTS invoices=0 debit=None credit=None
 BACKUP_RC=0
-BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_150914-site1_local-database.sql.gz
-NEWSITE_RC=1
+BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
+SOURCE_COUNTS invoices=0 debit=None credit=None
+NEWSITE_RC=0
 RESTORE_RC=2
-AREA backup_restore: source_invoices=xml                               FALSE restored_invoices=xml                               FALSE
-=== last 60 lines of the run ===
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/bench_helper.py", line 48, in invoke
-    return super().invoke(ctx)
-           ~~~~~~~~~~~~~~^^^^^
-  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1970, in invoke
-    return _process_result(sub_ctx.command.invoke(sub_ctx))
-                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
-  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1353, in invoke
-    return ctx.invoke(self.callback, **ctx.params)
-           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 907, in invoke
-    return callback(*args, **kwargs)
-  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/decorators.py", line 34, in new_func
-    return f(get_current_context(), *args, **kwargs)
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/__init__.py", line 28, in _func
-    ret = f(ctx.obj, *args, **kwargs)
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 314, in execute
-    ret = eval(code, globals(), locals())  # nosemgrep
-  File "<bench execute>", line 1, in <module>
-NameError: name 'fc' is not defined
-
-name 'fc' is not defined
+=== failures (tracebacks) ===
+    )
+frappe.exceptions.MandatoryError: [EO Webhook Event, 284lop8f1i]: event_key
+AREA setup: FAIL Could not find Warehouse Type: Transit
+AREA sale: FAIL Cannot select a Group type Customer Group. Please select a non-group Customer Group.
+AREA purchase: FAIL Could not find Supplier Group: All Supplier Groups
+AREA stock: FAIL 'item'
+AREA accounting: PASS debit=None credit=None gl_rows=0
+AREA eo_bridge: FAIL [EO Webhook Event, 284lop8f1i]: event_key
+COUNTS invoices=0 debit=None credit=None
++ grep -E '^AREA |^COUNTS ' /tmp/fc.out
+AREA setup: FAIL Could not find Warehouse Type: Transit
+AREA sale: FAIL Cannot select a Group type Customer Group. Please select a non-group Customer Group.
+AREA purchase: FAIL Could not find Supplier Group: All Supplier Groups
+AREA stock: FAIL 'item'
+AREA accounting: PASS debit=None credit=None gl_rows=0
+AREA eo_bridge: FAIL [EO Webhook Event, 284lop8f1i]: event_key
+COUNTS invoices=0 debit=None credit=None
 + echo '=== BACKUP + RESTORE ==='
 === BACKUP + RESTORE ===
 + bench --site site1.local backup --with-files
 + echo BACKUP_RC=0
 BACKUP_RC=0
-++ ls -t /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_150914-site1_local-database.sql.gz
+++ ls -t /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153803-site1_local-database.sql.gz /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
 ++ head -1
-+ BK=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_150914-site1_local-database.sql.gz
-+ echo BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_150914-site1_local-database.sql.gz
-BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_150914-site1_local-database.sql.gz
-+ '[' -n /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_150914-site1_local-database.sql.gz ']'
-+ bench new-site restore.local --mariadb-root-password root --admin-password admin --no-mariadb-socket --force
-+ echo NEWSITE_RC=1
-NEWSITE_RC=1
-+ bench --site restore.local restore /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_150914-site1_local-database.sql.gz --mariadb-root-password root --yes
++ BK=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
++ echo BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
+BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
+++ grep -E '^COUNTS ' /tmp/fc.out
+=== last 40 lines ===
++ echo '=== BACKUP + RESTORE ==='
+=== BACKUP + RESTORE ===
++ bench --site site1.local backup --with-files
++ echo BACKUP_RC=0
+BACKUP_RC=0
+++ ls -t /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153803-site1_local-database.sql.gz /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
+++ head -1
++ BK=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
++ echo BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
+BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
+++ grep -E '^COUNTS ' /tmp/fc.out
+++ tail -1
++ SRC_COUNTS='COUNTS invoices=0 debit=None credit=None'
++ echo 'SOURCE_COUNTS invoices=0 debit=None credit=None'
+SOURCE_COUNTS invoices=0 debit=None credit=None
++ '[' -n /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz ']'
++ bench new-site restore.local --db-root-password vyjxubQrpW2aPs --admin-password OsBNsayOjok --force
++ echo NEWSITE_RC=0
+NEWSITE_RC=0
++ bench --site restore.local restore /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz --db-root-password vyjxubQrpW2aPs --yes
 + echo RESTORE_RC=2
 RESTORE_RC=2
 + tail -5 /tmp/rs.log
@@ -55,17 +78,16 @@ Usage: bench  restore [OPTIONS] SQL_FILE_PATH
 Try 'bench  restore --help' for help.
 
 Error: No such option '--yes'.
-++ bench --site site1.local mariadb 'select count(*) from `tabSales Invoice`;'
++ bench --site restore.local execute frappe._fc.counts
++ grep -E '^COUNTS '
++ sed 's/^COUNTS /RESTORED_COUNTS /'
+++ printf %s 'COUNTS invoices=0 debit=None credit=None'
+++ sed -n 's/.*invoices=\([0-9]*\).*/\1/p'
++ SRC_INV=0
+++ bench --site restore.local execute frappe._fc.counts
+++ sed -n 's/^COUNTS invoices=\([0-9]*\).*/\1/p'
 ++ tail -1
-+ A='xml                               FALSE'
-++ bench --site restore.local mariadb 'select count(*) from `tabSales Invoice`;'
-++ tail -1
-+ C='xml                               FALSE'
-+ echo 'AREA backup_restore: source_invoices=xml                               FALSE restored_invoices=xml                               FALSE'
-AREA backup_restore: source_invoices=xml                               FALSE restored_invoices=xml                               FALSE
-+ echo '## functional checks'
-+ echo '```'
-+ grep -E '^AREA|^BACKUP_|^NEWSITE_RC|^RESTORE_RC|^===' /tmp/fc.out /tmp/bk.log /tmp/rs.log
-+ head -60
-+ echo '```'
-=== install tail ===
++ RST_INV=
++ echo 'AREA backup_restore: source_invoices=0 restored_invoices=?'
+AREA backup_restore: source_invoices=0 restored_invoices=?
++ rm -f apps/frappe/frappe/_fc.py
