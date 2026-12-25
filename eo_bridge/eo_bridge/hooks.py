@@ -10,7 +10,7 @@ required_apps = ["frappe", "erpnext"]
 after_install = "eo_bridge.install.after_install"
 after_migrate = ["eo_bridge.install.after_migrate"]
 
-app_include_js = ["sidebar_animation.bundle.js", "sidebar_toggle.bundle.js", "home_button.bundle.js"]
+app_include_js = ["sidebar_animation.bundle.js", "sidebar_toggle.bundle.js", "home_button.bundle.js", "nav_style.bundle.js"]
 app_include_css = ["sidebar_animation.bundle.css", "sidebar_toggle.bundle.css"]
 
 doctype_js = {

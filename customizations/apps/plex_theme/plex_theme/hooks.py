@@ -281,3 +281,6 @@ doctype_js = {
 
 
 app_include_css = "/assets/plex_theme/css/plex.css"
+
+# شكل القائمة v15/v16 لكل مستخدم
+boot_session = "plex_theme.navstyle.boot_session"

@@ -201,3 +201,18 @@
 body.desktop-page {
   overflow-x: hidden;
 }
+/* ---- وضع v15: قائمة واحدة فيها كل الموديولات، من غير شريط رأسي ---- */
+body.plex-v15 .dock { display: none !important; }
+body.plex-v15 .plex-v15-modules {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 8px 6px 10px; margin-bottom: 6px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+body.plex-v15 .plex-v15-head {
+  font-size: 11px; font-weight: 600; opacity: .65; padding: 4px 8px 6px;
+}
+body.plex-v15 .plex-v15-item {
+  display: block; padding: 7px 10px; border-radius: 8px;
+  font-size: 13px; color: var(--text-color, #1f272e); text-decoration: none;
+}
+body.plex-v15 .plex-v15-item:hover { background: var(--fg-hover-color, #f3f3f3); }

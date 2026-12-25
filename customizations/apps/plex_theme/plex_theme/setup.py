@@ -4,6 +4,7 @@ import frappe
 
 FIELDS = [
     {"dt": "Item Group", "fieldname": "custom_item_group_code", "fieldtype": "Data", "label": "كود المجموعة", "insert_after": "item_group_name", "in_list_view": 1},
+    {"dt": "User", "fieldname": "plex_nav_style", "fieldtype": "Select", "label": "شكل القائمة (v16 / v15)", "options": "\nv16\nv15", "insert_after": "language", "description": "v16 = الوضع الحالي (سطح مكتب + شريط جانبي). v15 = قائمة واحدة فيها كل الموديولات. فاضي = افتراضي الموقع."},
     {"dt": "Stock Settings", "fieldname": "custom_item_code_mode", "fieldtype": "Select", "label": "طريقة كود السلعة", "options": "Hierarchical\nPlain", "default": "Hierarchical", "insert_after": "item_naming_by"},
 ]
 
