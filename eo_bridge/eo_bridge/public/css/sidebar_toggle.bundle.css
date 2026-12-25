@@ -10,7 +10,7 @@
   position: sticky;
   bottom: 0;
   z-index: 2;
-  background: var(--fg-color, #ffffff);
+  background: inherit; /* the footer takes the sidebar's own colour, never a white band */
   border-top: 1px solid var(--border-color, #e2e2e2);
   padding: 6px 18px;
 }
