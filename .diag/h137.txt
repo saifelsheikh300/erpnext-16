@@ -1,0 +1,198 @@
+FC_RC=0
+=== SIM box ===
+               total        used        free      shared  buff/cache   available
+Mem:           2.5Gi       997Mi       175Mi          0B       410Mi       1.5Gi
+Swap:          1.0Gi          0B       1.0Gi
+NAME      TYPE SIZE USED PRIO
+/swapfile file   3G   0B   -1
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   61G   84G  42% /
+BACKUP_RC=1
+AREA backup_restore: FAIL no backup file produced
+=== functional log tail 120 ===
++ cd ''
++ INSTALL_HR=1
++ bash install-bench-ubuntu.sh
++ tail -40
+    return exec_cmd(cmd, cwd=cwd or self.cwd, _raise=_raise, env=env)
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/utils/__init__.py", line 188, in exec_cmd
+    raise CommandFailedError(cmd) from subprocess.CalledProcessError(return_code, cmd)
+bench.exceptions.CommandFailedError: git clone /home/runner/src/frappe --branch version-16 --depth 1 --origin upstream
+
+ERROR: There was a problem while creating /home/runner/frappe/frappe-bench
+Do you want to rollback these changes? [y/N]: Aborted!
+
+  ❌ bench init فشل. آخر 30 سطر من اللوج:
+    ~~~~~~~^
+    	frappe_path,
+     ^^^^^^^^^^^^
+    ...<4 lines>...
+    	resolve_deps=False,
+     ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/app.py", line 785, in get_app
+    app.get()
+    ~~~~~~~^^
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/utils/render.py", line 126, in wrapper_fn
+    return fn(*args, **kwargs)
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/app.py", line 207, in get
+    self.bench.run(
+    ~~~~~~~~~~~~~~^
+    	f"{cmd} {args}",
+     ^^^^^^^^^^^^^^^^
+    	cwd=os.path.join(self.bench.name, "apps"),
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/bench.py", line 50, in run
+    return exec_cmd(cmd, cwd=cwd or self.cwd, _raise=_raise, env=env)
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/utils/__init__.py", line 188, in exec_cmd
+    raise CommandFailedError(cmd) from subprocess.CalledProcessError(return_code, cmd)
+bench.exceptions.CommandFailedError: git clone /home/runner/src/frappe --branch version-16 --depth 1 --origin upstream
+
+ERROR: There was a problem while creating /home/runner/frappe/frappe-bench
+Do you want to rollback these changes? [y/N]: Aborted!
+  اللوج الكامل: /home/runner/frappe/bench-init.log
++ B=/home/runner/frappe/frappe-bench
++ SITE=site1.local
++ cd /home/runner/frappe/frappe-bench
++ . /home/runner/erpnext-passwords.txt
++ FC_FILE=apps/frappe/frappe/_fc.py
++ cat
+ci/functional-check.sh: line 14: apps/frappe/frappe/_fc.py: No such file or directory
++ bench --site site1.local execute frappe._fc.run
++ tee /tmp/fc.out
+/home/runner/frappe/frappe-bench/env/bin/python: Error while finding module specification for 'frappe.utils.bench_helper' (ModuleNotFoundError: No module named 'frappe')
++ grep -E '^AREA |^COUNTS ' /tmp/fc.out
++ echo '=== BACKUP + RESTORE ==='
+=== BACKUP + RESTORE ===
++ bench --site site1.local backup --with-files
++ echo BACKUP_RC=1
+BACKUP_RC=1
+++ ls -t '/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/*-database.sql.gz'
+++ head -1
++ BK=
++ echo BACKUP_FILE=
+BACKUP_FILE=
+++ grep -E '^COUNTS ' /tmp/fc.out
+++ tail -1
++ SRC_COUNTS=
++ echo SOURCE_
+SOURCE_
++ '[' -n '' ']'
++ echo 'AREA backup_restore: FAIL no backup file produced'
+AREA backup_restore: FAIL no backup file produced
++ rm -f apps/frappe/frappe/_fc.py
+SIM_RUN_FAILED rc=0 - systemd-run did not start the installer (no fallback run, to keep the site single-pass)
+=== bench init log (if the installer died early) ===
+Setting Up Environment
+$ uv venv env --seed --python /home/runner/.local/share/uv/python/cpython-3.14-linux-x86_64-gnu/bin/python3.14
+Using CPython 3.14.11 interpreter at: /home/runner/.local/share/uv/python/cpython-3.14-linux-x86_64-gnu/bin/python3.14
+Creating virtual environment with seed packages at: env
+ + pip==26.3.1
+Activate with: env/bin/activate
+Getting frappe
+$ git clone /home/runner/src/frappe --branch version-16 --depth 1 --origin upstream
+Cloning into 'frappe'...
+warning: --depth is ignored in local clones; use file:// instead.
+fatal: failed to copy file to 'frappe/.git/objects/42/290c327f476d5ba42aa949bd0ecc9dbde232dd': No such file or directory
+subprocess.CalledProcessError: Command 'git clone /home/runner/src/frappe --branch version-16 --depth 1 --origin upstream' returned non-zero exit status 128.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/commands/make.py", line 81, in init
+    init(
+    ~~~~^
+    	path,
+     ^^^^^
+    ...<12 lines>...
+    	dev=dev,
+     ^^^^^^^^
+    )
+    ^
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/utils/render.py", line 105, in wrapper_fn
+    return fn(*args, **kwargs)
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/utils/system.py", line 88, in init
+    get_app(
+    ~~~~~~~^
+    	frappe_path,
+     ^^^^^^^^^^^^
+    ...<4 lines>...
+    	resolve_deps=False,
+     ^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/app.py", line 785, in get_app
+    app.get()
+    ~~~~~~~^^
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/utils/render.py", line 126, in wrapper_fn
+    return fn(*args, **kwargs)
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/app.py", line 207, in get
+    self.bench.run(
+    ~~~~~~~~~~~~~~^
+    	f"{cmd} {args}",
+     ^^^^^^^^^^^^^^^^
+    	cwd=os.path.join(self.bench.name, "apps"),
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/bench.py", line 50, in run
+    return exec_cmd(cmd, cwd=cwd or self.cwd, _raise=_raise, env=env)
+  File "/home/runner/.local/share/uv/tools/frappe-bench/lib/python3.14/site-packages/bench/utils/__init__.py", line 188, in exec_cmd
+    raise CommandFailedError(cmd) from subprocess.CalledProcessError(return_code, cmd)
+bench.exceptions.CommandFailedError: git clone /home/runner/src/frappe --branch version-16 --depth 1 --origin upstream
+
+ERROR: There was a problem while creating /home/runner/frappe/frappe-bench
+Do you want to rollback these changes? [y/N]: Aborted!
+=== bootstrap log ===
+cat: /tmp/bootstrap.log: No such file or directory
+=== fresh site check: invoice + PO with no manual setup ===
+/home/runner/frappe/frappe-bench/env/bin/python: Error while finding module specification for 'frappe.utils.bench_helper' (ModuleNotFoundError: No module named 'frappe')
+HERE=/home/runner/work/erpnext-16/erpnext-16/customizations
+/home/runner/frappe/frappe-bench/env/bin/python: Error while finding module specification for 'frappe.utils.bench_helper' (ModuleNotFoundError: No module named 'frappe')
+=== doctor (installer step 16) ===
+=== tail of install log ===
++ SITE=site1.local
++ cd /home/runner/frappe/frappe-bench
++ . /home/runner/erpnext-passwords.txt
++ FC_FILE=apps/frappe/frappe/_fc.py
++ cat
+ci/functional-check.sh: line 14: apps/frappe/frappe/_fc.py: No such file or directory
++ bench --site site1.local execute frappe._fc.run
++ tee /tmp/fc.out
+/home/runner/frappe/frappe-bench/env/bin/python: Error while finding module specification for 'frappe.utils.bench_helper' (ModuleNotFoundError: No module named 'frappe')
++ grep -E '^AREA |^COUNTS ' /tmp/fc.out
++ echo '=== BACKUP + RESTORE ==='
+=== BACKUP + RESTORE ===
++ bench --site site1.local backup --with-files
++ echo BACKUP_RC=1
+BACKUP_RC=1
+++ ls -t '/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/*-database.sql.gz'
+++ head -1
++ BK=
++ echo BACKUP_FILE=
+BACKUP_FILE=
+++ grep -E '^COUNTS ' /tmp/fc.out
+++ tail -1
++ SRC_COUNTS=
++ echo SOURCE_
+SOURCE_
++ '[' -n '' ']'
++ echo 'AREA backup_restore: FAIL no backup file produced'
+AREA backup_restore: FAIL no backup file produced
++ rm -f apps/frappe/frappe/_fc.py
+SIM_RUN_FAILED rc=0 - systemd-run did not start the installer (no fallback run, to keep the site single-pass)
+=== after install: memory/swap/disk ===
+               total        used        free      shared  buff/cache   available
+Mem:           2.5Gi       997Mi       175Mi          0B       410Mi       1.5Gi
+Swap:          1.0Gi          0B       1.0Gi
+NAME      TYPE SIZE USED PRIO
+/swapfile file   3G   0B   -1
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   61G   84G  42% /
+7.5M	/home/runner/frappe
+3.1G	/swapfile
+=== bundles ===
+grep: apps/eo_bridge/eo_bridge/hooks.py: No such file or directory
