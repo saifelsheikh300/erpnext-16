@@ -1,0 +1,15 @@
+H167_SHA=1bd0f09a912abb585baa0cd413cdea1e7b303b12
+/* المربعات في شبكة سطح المكتب: المؤشر لازم يبقى إيد (pointer) على المربع
+   وعلى اسمه، ومفيش تحديد نص فوق الاسم (كان بيطلّع مؤشر كتابة على بعض الأجهزة
+   كأنه هياخد كتابة). بنغطي المربع سواء كان <a> أو <div>، وجوّه أو بره
+   .icons-container، وبنمنع تحديد النص اللي بيجرّ معاه مؤشر I-beam. */
+.desktop-icon,
+.desktop-icon *,
+.icons-container .desktop-icon,
+.icons-container .desktop-icon * {
+  cursor: pointer !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+600951f3ed005335a7bb7799923371693f46519cf46317fd5387ad676d662e89  eo_bridge/eo_bridge/public/css/sidebar_toggle.bundle.css
