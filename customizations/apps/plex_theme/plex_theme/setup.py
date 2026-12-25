@@ -576,6 +576,10 @@ def check():
 # نصوص إنجليزي لسه بتظهر في واجهة v16 (مش موجودة في ar.po اللي جاي مع Frappe).
 # بنحطها كـTranslation في الداتابيز، فبتتترجم على طول من غير build.
 UI_STRINGS = {
+    "Invite your team": "ادعُ فريقك",
+    "Add User": "إضافة مستخدم",
+    "Income": "الإيرادات",
+    "New {0}": "{0} جديد",
     "Add attachment": "إرفاق ملف",
     "Additional Allowed MCP Roles": "أدوار MCP الإضافية المسموحة",
     "Agent Instructions": "تعليمات الوكيل",

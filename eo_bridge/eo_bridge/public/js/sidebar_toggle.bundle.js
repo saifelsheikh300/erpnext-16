@@ -158,26 +158,6 @@
     for (var i = 0; i < tiles.length; i++) fixTile(tiles[i]);
   }
 
-  /* شعار Frappe في أعلى يمين النافبار: في هذا البناء صورة ساكنة بدون أي
-   * معالج ضغط، فبيدو إنه زرار ومش بيعمل حاجة. بنخليه يرجع للرئيسية. */
-  function navbarLogo() {
-    var box = document.querySelector(".navbar-home");
-    if (!box || box.dataset.shrhBound) return;
-    box.dataset.shrhBound = "1";
-    box.setAttribute("role", "button");
-    box.setAttribute("tabindex", "0");
-    box.setAttribute("title", "\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629");
-    box.style.cursor = "pointer";
-    var go = function () {
-      if (window.frappe && frappe.set_route) frappe.set_route("");
-      else window.location.href = "/desk";
-    };
-    box.addEventListener("click", go);
-    box.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
-    });
-  }
-
   /* Frappe Charts بيسيب <div style="position:absolute;top:-9999px;left:-9999px">
      بعد قياس النص. في صفحة RTL العنصر ده بيمدّ عرض الصفحة لـ~11 ألف بكسل،
      فبيظهر سكرول بار أفقي تحت كل صفحة. بنشيله من مصدره. */
@@ -205,7 +185,6 @@
   function boot() {
     killMeasureDivs();
     killResizeHandles();
-    navbarLogo();
     mountToggle();
     wrapGroups();
     scan();
@@ -213,12 +192,11 @@
       if (!document.querySelector("." + BTN)) mountToggle();
       killMeasureDivs();
       killResizeHandles();
-      navbarLogo();
       wrapGroups();
       scan();
     }).observe(document.body, { childList: true, subtree: true });
     if (window.frappe && frappe.router && frappe.router.on) {
-      frappe.router.on("change", function () { setTimeout(function () { killMeasureDivs(); killResizeHandles(); navbarLogo(); mountToggle(); scan(); var f = document.querySelector(".shrh-sidebar-foot"); if (f) paintFoot(f); }, 350); });
+      frappe.router.on("change", function () { setTimeout(function () { killMeasureDivs(); killResizeHandles(); mountToggle(); scan(); var f = document.querySelector(".shrh-sidebar-foot"); if (f) paintFoot(f); }, 350); });
     }
   }
 
