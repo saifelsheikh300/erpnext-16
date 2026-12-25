@@ -13,11 +13,11 @@
   var KEY = "shrh_sidebar_collapsed";
   var BTN = "shrh-sidebar-toggle";
 
-  /* ERPNext's own tile palette, in Saif's tile order. */
-  var TILE_COLORS = [
-    "#318AD8", "#2BB673", "#0EA5A4", "#FFA00A", "#7048E8", "#E64980",
-    "#1F6FB2", "#2F9E44", "#F59F00", "#0B7285", "#7C7C7C", "#C2255C"
-  ];
+  /* One brand colour for every tile: ERPNext's own blue token, white glyph. */
+  function tileColor() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue("--blue-500").trim();
+    return v || "#0d8ef8";
+  }
 
   function sidebar() {
     return document.querySelector(".body-sidebar");
@@ -128,7 +128,7 @@
   }
 
   /* Tiles: real sprite icon + ERPNext palette colour. */
-  function fixTile(a, index) {
+  function fixTile(a) {
     var name = a.getAttribute("data-icon");
     if (name) {
       var use = a.querySelector(".icon-container svg use");
@@ -147,17 +147,19 @@
     }
     var box = a.querySelector(".icon-container");
     if (box) {
-      var color = TILE_COLORS[index % TILE_COLORS.length];
+      var color = tileColor();
       if (box.style.backgroundColor !== color && !box.dataset.shrhColor) {
         box.style.backgroundColor = color;
         box.dataset.shrhColor = "1";
       }
+      var glyph = box.querySelector("svg");
+      if (glyph) glyph.style.color = "#ffffff";
     }
   }
 
   function scan() {
     var tiles = document.querySelectorAll("a.desktop-icon");
-    for (var i = 0; i < tiles.length; i++) fixTile(tiles[i], i);
+    for (var i = 0; i < tiles.length; i++) fixTile(tiles[i]);
   }
 
   function boot() {
