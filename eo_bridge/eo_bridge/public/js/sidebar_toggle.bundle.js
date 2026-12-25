@@ -26,24 +26,6 @@
     return document.querySelector(".body-sidebar-container") || (sidebar() && sidebar().parentElement);
   }
 
-  /* The toggle is pinned to the sidebar's own left edge when open and centred in the
-     rail when collapsed. Done in JS with physical pixels so neither the RTL CSS build
-     nor the flex row can move it. */
-  function placeToggle() {
-    var btn = document.querySelector("." + BTN);
-    var sb = sidebar();
-    if (!btn || !sb) return;
-    var c = container();
-    var collapsed = !!(c && c.classList.contains("shrh-collapsed"));
-    var w = Math.round(sb.getBoundingClientRect().width) || 52;
-    var bw = Math.round(btn.getBoundingClientRect().width) || 26;
-    btn.style.position = "absolute";
-    btn.style.bottom = "6px";
-    btn.style.right = "auto";
-    btn.style.margin = "0";
-    btn.style.left = (collapsed ? Math.round((w - bw) / 2) : 6) + "px";
-  }
-
   function sync() {
     var c = container();
     if (!c) return;
@@ -68,7 +50,6 @@
       c.classList.add("expanded");
     }
     sync();
-    placeToggle();
     if (persist) {
       try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
     }
@@ -101,12 +82,16 @@
       foot.className = "shrh-sidebar-foot";
       sb.appendChild(foot);
     }
-    if (btn.parentElement !== foot) foot.appendChild(btn);
+    var line = foot.querySelector(".shrh-foot-line");
+    if (!line) {
+      line = document.createElement("div");
+      line.className = "shrh-foot-line";
+      foot.appendChild(line);
+    }
+    if (btn.parentElement !== line) line.appendChild(btn);
     var saved = "0";
     try { saved = localStorage.getItem(KEY) || "0"; } catch (e) {}
     setCollapsed(saved === "1", false);
-    placeToggle();
-    window.addEventListener("resize", placeToggle);
   }
 
   /* One child wrapper per group: the animated grid track stays empty of padding. */
@@ -166,7 +151,7 @@
       scan();
     }).observe(document.body, { childList: true, subtree: true });
     if (window.frappe && frappe.router && frappe.router.on) {
-      frappe.router.on("change", function () { setTimeout(function () { mountToggle(); scan(); placeToggle(); }, 350); });
+      frappe.router.on("change", function () { setTimeout(function () { mountToggle(); scan(); }, 350); });
     }
   }
 

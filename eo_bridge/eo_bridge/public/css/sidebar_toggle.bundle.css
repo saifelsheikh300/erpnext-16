@@ -3,14 +3,25 @@
 
 .body-sidebar { position: relative; }
 
-/* toggle: sits in the sidebar foot, pushed to the inner (left in RTL) edge */
+/* toggle: inside the footer row, pushed to its inline end (left in RTL) — the
+   reference dashboard's own .foot / #toggle rules. */
 .shrh-sidebar-foot {
+  flex: none;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--fg-color, #ffffff);
+  border-top: 1px solid var(--border-color, #e2e2e2);
+  padding: 6px 18px;
+}
+.shrh-sidebar-foot > .shrh-foot-line {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 8px;
+  gap: 8px;
+  height: 29px;
 }
 .shrh-sidebar-toggle {
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -30,9 +41,15 @@
 }
 .shrh-sidebar-toggle:focus-visible { outline: 2px solid var(--outline-blue-2, #7cb7ff); outline-offset: 1px; }
 
-/* position is set in JS with physical pixels (see placeToggle) so the RTL build
-   and the footer flex row cannot move it: left edge when open, centred in the rail. */
-.shrh-sidebar-toggle { margin: 0; }
+/* collapsed: the row becomes the positioning context and the toggle pokes to the
+   rail's left edge, on the same line — exactly the reference's mini rules. */
+.body-sidebar-container.shrh-collapsed .shrh-sidebar-foot { padding: 6px 0; }
+.body-sidebar-container.shrh-collapsed .shrh-sidebar-foot > .shrh-foot-line { position: relative; }
+.body-sidebar-container.shrh-collapsed .shrh-sidebar-toggle {
+  position: absolute;
+  inset-inline-end: -4px;
+  margin: 0;
+}
 
 /* collapse: width on the aside, text fades slightly later than the width moves */
 .body-sidebar-container .body-sidebar {
