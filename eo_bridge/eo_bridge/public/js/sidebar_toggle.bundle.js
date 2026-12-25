@@ -178,6 +178,21 @@
     });
   }
 
+  /* Frappe Charts بيسيب <div style="position:absolute;top:-9999px;left:-9999px">
+     بعد قياس النص. في صفحة RTL العنصر ده بيمدّ عرض الصفحة لـ~11 ألف بكسل،
+     فبيظهر سكرول بار أفقي تحت كل صفحة. بنشيله من مصدره. */
+  function killMeasureDivs() {
+    var kids = document.body ? document.body.children : [];
+    for (var i = kids.length - 1; i >= 0; i--) {
+      var el = kids[i];
+      if (el.tagName !== "DIV" || el.id || (el.className || "").toString()) continue;
+      var st = el.getAttribute("style") || "";
+      if (st.indexOf("-9999px") === -1) continue;
+      if (getComputedStyle(el).visibility !== "hidden") continue;
+      el.parentNode.removeChild(el);
+    }
+  }
+
   /* شريط التحجيم القابل للسحب في حرف السايدبار: بيتشال من الصفحة نهائيًا. */
   function killResizeHandles() {
     var sel = ".sidebar-edge, .sidebar-resize-handle, .list-resize-handle";
@@ -188,6 +203,7 @@
   }
 
   function boot() {
+    killMeasureDivs();
     killResizeHandles();
     navbarLogo();
     mountToggle();
@@ -195,13 +211,14 @@
     scan();
     new MutationObserver(function () {
       if (!document.querySelector("." + BTN)) mountToggle();
+      killMeasureDivs();
       killResizeHandles();
       navbarLogo();
       wrapGroups();
       scan();
     }).observe(document.body, { childList: true, subtree: true });
     if (window.frappe && frappe.router && frappe.router.on) {
-      frappe.router.on("change", function () { setTimeout(function () { killResizeHandles(); navbarLogo(); mountToggle(); scan(); var f = document.querySelector(".shrh-sidebar-foot"); if (f) paintFoot(f); }, 350); });
+      frappe.router.on("change", function () { setTimeout(function () { killMeasureDivs(); killResizeHandles(); navbarLogo(); mountToggle(); scan(); var f = document.querySelector(".shrh-sidebar-foot"); if (f) paintFoot(f); }, 350); });
     }
   }
 

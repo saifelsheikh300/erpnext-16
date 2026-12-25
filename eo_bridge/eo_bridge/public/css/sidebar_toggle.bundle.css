@@ -154,3 +154,21 @@
   display: none !important;
   pointer-events: none !important;
 }
+
+/* أسماء المربعات: .icon-caption عند Frappe بـwhite-space: nowrap فبيطلع بره
+   عمود المربع («إعدادات النظام» كانت بتعدّي على جارتها). بنخليه يلفّ جوه عموده. */
+.icons-container .desktop-icon .icon-caption {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  text-align: center !important;
+  max-width: 100% !important;
+  line-height: 1.25 !important;
+}
+
+/* Fallback فقط: Frappe Charts بيسيب عناصر قياس مخفية على left:-9999px، وفي RTL
+   ده بيمدّ عرض الصفحة لـ11 ألف بكسل ويطلّع سكرول بار أفقي تحت كل صفحة.
+   الإصلاح الحقيقي في الـJS (إزالة العناصر دي)، وده شبكة أمان. */
+body.desktop-page {
+  overflow-x: hidden;
+}
