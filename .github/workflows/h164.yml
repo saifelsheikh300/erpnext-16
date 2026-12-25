@@ -1,0 +1,110 @@
+name: h164
+on:
+  push:
+    paths:
+      - '.github/workflows/h164.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: drop the navbar-home click hijack and add the missing arabic strings
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+
+          js = 'eo_bridge/eo_bridge/public/js/sidebar_toggle.bundle.js'
+          s = open(js, encoding='utf-8').read()
+          i = s.index('  /* شعار Frappe')
+          j = s.index('  /* Frappe Charts')
+          assert 'function navbarLogo' in s[i:j], 'navbarLogo block not found'
+          s = s[:i] + s[j:]
+          s = s.replace('    killResizeHandles();\n    navbarLogo();\n', '    killResizeHandles();\n')
+          s = s.replace('      killResizeHandles();\n      navbarLogo();\n', '      killResizeHandles();\n')
+          s = s.replace('killResizeHandles(); navbarLogo(); mountToggle();', 'killResizeHandles(); mountToggle();')
+          assert 'navbarLogo' not in s, 'navbarLogo still referenced'
+          open(js, 'w', encoding='utf-8').write(s)
+          print('js cleaned')
+
+          af = 'customizations/apply-arabic-fixes.py'
+          u = open(af, encoding='utf-8').read()
+          needle = "'New Payment Entry': 'قيد دفع جديد',"
+          assert u.count(needle) == 1, 'needle count %s' % u.count(needle)
+          u = u.replace(needle, needle + " 'Invite your team': 'ادعُ فريقك', 'Add User': 'إضافة مستخدم', 'Income': 'الإيرادات', 'New {0}': '{0} جديد',", 1)
+          open(af, 'w', encoding='utf-8').write(u)
+          import ast
+          ast.parse(open(af, encoding='utf-8').read())
+          print('apply-arabic-fixes patched')
+
+          sp = 'customizations/apps/plex_theme/plex_theme/setup.py'
+          t = open(sp, encoding='utf-8').read()
+          anchor = 'UI_STRINGS = {\n'
+          assert t.count(anchor) == 1
+          add = ('    "Invite your team": "ادعُ فريقك",\n'
+                 '    "Add User": "إضافة مستخدم",\n'
+                 '    "Income": "الإيرادات",\n'
+                 '    "New {0}": "{0} جديد",\n')
+          t = t.replace(anchor, anchor + add, 1)
+          open(sp, 'w', encoding='utf-8').write(t)
+          ast.parse(open(sp, encoding='utf-8').read())
+          print('setup.py patched')
+          print('STRINGS', len(re.findall(r'^\s+"[^"]+":', t, re.M)))
+          PY
+      - name: regenerate embedded customizations payload
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, hashlib, subprocess
+          tar = '/tmp/cust.tar.gz'
+          subprocess.run(['tar', '--sort=name', '--owner=0', '--group=0', '--numeric-owner',
+                          '--mtime=2026-12-25 00:00:00', '--exclude=__pycache__', '--exclude=*.pyc',
+                          '--exclude=.DS_Store', '-czf', tar, '-C', '.', 'customizations'], check=True)
+          data = open(tar, 'rb').read()
+          sha = hashlib.sha256(data).hexdigest()
+          b64 = base64.b64encode(data).decode()
+          lines = [b64[i:i + 76] for i in range(0, len(b64), 76)]
+          print('payload bytes', len(data), 'sha', sha)
+          for name in ('install-bench-ubuntu.sh', 'install-erpnext-wsl.sh'):
+              s = open(name, encoding='utf-8').read()
+              i = s.index("expected_sha='")
+              j = s.index("'", i + len("expected_sha='"))
+              s = s[:i] + "expected_sha='" + sha + s[j:]
+              m = "<<'ERPNEXT_CUSTOMIZATIONS_B64'\n"
+              a = s.index(m) + len(m)
+              b = s.index('\nERPNEXT_CUSTOMIZATIONS_B64', a)
+              s = s[:a] + '\n'.join(lines) + s[b:]
+              open(name, 'w', encoding='utf-8').write(s)
+          print('repacked')
+          PY
+          bash -n install-bench-ubuntu.sh
+          bash -n install-erpnext-wsl.sh
+          echo REPACK_OK
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -A
+          git commit -m "ui: stop hijacking the navbar home slot, and translate Invite your team / Add User / Income / the New {0} pattern" || true
+          git pull --rebase --autostash || true
+          git push || true
+      - name: diag
+        run: |
+          set -euo pipefail
+          mkdir -p .diag
+          {
+            echo "H164_SHA=$(git rev-parse HEAD)"
+            echo "NAVBARLOGO_REFS=$(grep -c navbarLogo eo_bridge/eo_bridge/public/js/sidebar_toggle.bundle.js || true)"
+            echo "STRINGS_SETUP=$(grep -c '^    "' customizations/apps/plex_theme/plex_theme/setup.py || true)"
+            grep -c "Invite your team" customizations/apply-arabic-fixes.py || true
+            sha256sum install-bench-ubuntu.sh customizations/apps/plex_theme/plex_theme/setup.py customizations/apply-arabic-fixes.py
+          } > .diag/h164.txt
+          cat .diag/h164.txt
+          git add .diag/h164.txt
+          git commit -m "diag: h164" || true
+          git pull --rebase --autostash || true
+          git push || true
