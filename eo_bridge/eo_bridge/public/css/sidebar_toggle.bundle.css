@@ -166,6 +166,22 @@
   line-height: 1.25 !important;
 }
 
+/* أفاتار المستخدم فوق (الدائرة اللي فيها أول حرف من الاسم): الحاوية `.desktop-avatar`
+   عند Frappe بـcursor: auto، فالمؤشر فوقها بيطلع سهم أو I-beam بدل إيد، مع إنها
+   زرار بيفتح قائمة المستخدم. بنخليها pointer ونمنع تحديد النص جواها. */
+.desktop-avatar,
+.desktop-avatar *,
+.navbar-user-menu,
+.navbar-user-menu *,
+.navbar .avatar,
+.navbar .avatar *,
+.navbar .avatar-frame,
+.navbar .dropdown-toggle {
+  cursor: pointer !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
 /* المربعات في شبكة سطح المكتب: المؤشر لازم يبقى إيد (pointer) على المربع
    وعلى اسمه، ومفيش تحديد نص فوق الاسم (كان بيطلّع مؤشر كتابة على بعض الأجهزة
    كأنه هياخد كتابة). بنغطي المربع سواء كان <a> أو <div>، وجوّه أو بره
