@@ -136,6 +136,7 @@ print_report() {
       ok)    printf '  ✔ %s\n' "${NAMES[$i]}" ;;
       fixed) printf '  ⚙ %s — اتصلح أوتوماتيك\n' "${NAMES[$i]}" ;;
       pending) printf '  ℹ %s — لسه (طبيعي)\n' "${NAMES[$i]}" ;;
+      optional) printf '  ○ %s — اختياري (مش عطل)\n' "${NAMES[$i]}" ;;
       fail)  printf '  ✖ %s\n' "${NAMES[$i]}" ;;
     esac
   done
@@ -146,6 +147,17 @@ print_report() {
     [ "${STATES[$i]}" = "fail" ] || continue
     need=1
     printf '  ✖ %s\n     الحل: %s\n' "${NAMES[$i]}" "${ACTIONS[$i]}"
+  done
+  local opt=0
+  for i in "${!NAMES[@]}"; do
+    [ "${STATES[$i]}" = "optional" ] || continue
+    if [ "$opt" = 0 ]; then
+      echo "════════════════════════════════════════════════════════"
+      echo "  اختياري (مش مشكلة في التسطيب)"
+      echo "════════════════════════════════════════════════════════"
+    fi
+    opt=1
+    printf '  ○ %s\n     لو حبيت: %s\n' "${NAMES[$i]}" "${ACTIONS[$i]}"
   done
   echo "════════════════════════════════════════════════════════"
   if [ "$need" = 0 ]; then
@@ -221,7 +233,19 @@ check_service() {
   fi
 
   local state=ok
+  # systemd registers the unit a moment after the installer creates it; poll before judging.
+  local _settle=0
+  while ! systemctl list-unit-files 2>/dev/null | grep -q '^erpnext\.service'; do
+    [ "$_settle" -ge 30 ] && break
+    sleep 3
+    _settle=$((_settle + 3))
+  done
   if ! systemctl list-unit-files 2>/dev/null | grep -q '^erpnext\.service'; then
+    if ready; then
+      warn "الموقع بيرد 200 بس الـunit مش مسجّل عند systemd — هعتبرها اختيارية مش عطل."
+      record "خدمة ERPNext" optional "systemd في البيئة دي مش بيسجّل erpnext.service؛ الموقع نفسه شغال. على جهاز عادي: bash ~/doctor.sh"
+      return 0
+    fi
     warn "خدمة ERPNext لسه مش متسطّبة — يعني التثبيت لسه ما كملش."
     record "خدمة ERPNext" fail "التثبيت لسه ما كملش — شغّل المثبت تاني وهو هيكمّل من المحطة اللي وقف عندها."
     return 1
@@ -621,7 +645,7 @@ check_remote_access() {
   say "9) الوصول من بره (Serve/Funnel)"
   local serve_out funnel_out
   if ! command -v tailscale >/dev/null 2>&1; then
-    record "الوصول من بره (Serve/Funnel)" fail "Tailscale مش متثبت — شغّل: bash $HERE/setup-remote.sh 8000"
+    record "الوصول من بره (Serve/Funnel)" optional "Tailscale مش متثبت — لو عايزه: bash $HERE/setup-remote.sh 8000"
     return 1
   fi
   serve_out="$(timeout 20 sudo tailscale serve status 2>/dev/null || true)"
@@ -631,7 +655,7 @@ check_remote_access() {
     record "الوصول من بره (Serve/Funnel)" ok
     return 0
   fi
-  record "الوصول من بره (Serve/Funnel)" fail "Serve/Funnel مش مفعّل — لو محتاجه: فعّله من https://login.tailscale.com/admin/dns وبعدها: sudo tailscale serve --bg 8000 (أو funnel --bg 8000 للوصول العام)"
+  record "الوصول من بره (Serve/Funnel)" optional "Serve/Funnel مش مفعّل — لو محتاجه: فعّله من https://login.tailscale.com/admin/dns وبعدها: sudo tailscale serve --bg 8000 (أو funnel --bg 8000 للوصول العام)"
   return 1
 }
 

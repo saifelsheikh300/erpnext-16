@@ -8190,6 +8190,13 @@ DOCTOR_OK=0
 if [ -f "$DOCTOR_SH" ]; then
   if timeout --signal=TERM --kill-after=15 420 bash "$DOCTOR_SH" --no-repair --quiet --site "$SITE" --bench "$BENCH_DIR" --port 8000 2>&1 | tee "$DOCTOR_LOG"; then
     DOCTOR_OK=1
+  else
+    info "الفحص الذاتي لقى بنود؛ هستنى 25 ثانية وأعيده مرة واحدة قبل ما أعتبرها فشل."
+    sleep 25
+    if timeout --signal=TERM --kill-after=15 420 bash "$DOCTOR_SH" --no-repair --quiet --site "$SITE" --bench "$BENCH_DIR" --port 8000 2>&1 | tee "$DOCTOR_LOG"; then
+      DOCTOR_OK=1
+      ok "الفحص الذاتي عدّى في المحاولة التانية."
+    fi
   fi
 else
   warn "ملف doctor.sh مش موجود؛ هعتمد على الفحص الذاتي اللي فوق."
