@@ -229,3 +229,19 @@ body .plex-nav-btn:hover { opacity: 1; }
 .plex-nav-switch-box { background: var(--card-bg,#fff); border-radius: 12px; padding: 18px;
   width: min(420px, 92vw); display: flex; flex-direction: column; gap: 10px; }
 .plex-nav-switch-title { font-weight: 600; margin-bottom: 4px; }
+
+/* كروت صفحات الورك سبيس (زي أدوات) — إطار وخلفية وشبكة واضحة */
+.ce-block .links-widget-box {
+  border: 1px solid var(--border-color, #e2e6ea);
+  border-radius: 12px;
+  background: var(--card-bg, #ffffff);
+  padding: 14px 16px 10px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+  height: 100%;
+}
+.ce-block .links-widget-box .widget-head { margin-bottom: 8px; }
+.ce-block .links-widget-box .widget-title,
+.ce-block .links-widget-box .widget-label { font-weight: 600; font-size: 15px; }
+.ce-block .links-widget-box .link-item { padding: 5px 0; }
+.ce-block .links-widget-box .link-item a { text-decoration: none; }
+.ce-block .links-widget-box .link-item a:hover { text-decoration: underline; }
