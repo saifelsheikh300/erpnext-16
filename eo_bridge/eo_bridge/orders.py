@@ -151,19 +151,29 @@ def _customer_group(settings):
 	A Customer without a customer group is rejected as mandatory on a site that was
 	never configured through the setup wizard, and that used to fail the whole order.
 	"""
+	def usable(name):
+		# a Customer rejects a group-type Customer Group, so a node is never returned
+		return bool(name) and frappe.db.exists("Customer Group", name) \
+			and not frappe.db.get_value("Customer Group", name, "is_group")
+
 	configured = settings.get("customer_group") if hasattr(settings, "get") else None
-	if configured:
+	if usable(configured):
 		return configured
 
 	group = frappe.db.get_single_value("Selling Settings", "customer_group")
-	if group and frappe.db.exists("Customer Group", group):
+	if usable(group):
 		return group
 
-	if frappe.db.exists("Customer Group", "All Customer Groups"):
-		return "All Customer Groups"
-
 	groups = frappe.get_all("Customer Group", filters={"is_group": 0}, limit=1, pluck="name")
-	return groups[0] if groups else None
+	if groups:
+		return groups[0]
+
+	if frappe.db.exists("Customer Group", "All Customer Groups"):
+		doc = frappe.get_doc({"doctype": "Customer Group", "customer_group_name": "Individual",
+		                      "parent_customer_group": "All Customer Groups", "is_group": 0})
+		doc.insert(ignore_permissions=True)
+		return doc.name
+	return None
 
 
 def _territory(settings):
@@ -171,12 +181,23 @@ def _territory(settings):
 	if configured:
 		return configured
 
+	def usable(name):
+		return bool(name) and frappe.db.exists("Territory", name) \
+			and not frappe.db.get_value("Territory", name, "is_group")
+
 	territory = frappe.db.get_single_value("Selling Settings", "territory")
-	if territory and frappe.db.exists("Territory", territory):
+	if usable(territory):
 		return territory
 
+	leaves = frappe.get_all("Territory", filters={"is_group": 0}, limit=1, pluck="name")
+	if leaves:
+		return leaves[0]
+
 	if frappe.db.exists("Territory", "All Territories"):
-		return "All Territories"
+		doc = frappe.get_doc({"doctype": "Territory", "territory_name": "Egypt",
+		                      "parent_territory": "All Territories", "is_group": 0})
+		doc.insert(ignore_permissions=True)
+		return doc.name
 
 	territories = frappe.get_all("Territory", filters={"is_group": 0}, limit=1, pluck="name")
 	return territories[0] if territories else None

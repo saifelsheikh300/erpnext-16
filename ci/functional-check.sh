@@ -32,6 +32,23 @@ def _ensure(name, doctype):
     return name
 
 
+def _ensure_leaf(doctype, label):
+    """Create a real (non-group) node under the doctype's root group."""
+    if frappe.db.exists(doctype, label):
+        return label
+    fields = {
+        "Customer Group": ("customer_group_name", "parent_customer_group", "All Customer Groups"),
+        "Supplier Group": ("supplier_group_name", "parent_supplier_group", "All Supplier Groups"),
+        "Territory": ("territory_name", "parent_territory", "All Territories"),
+    }[doctype]
+    doc = {"doctype": doctype, fields[0]: label, "is_group": 0}
+    if frappe.db.exists(doctype, fields[2]):
+        doc[fields[1]] = fields[2]
+    frappe.get_doc(doc).insert(ignore_permissions=True)
+    frappe.db.commit()
+    return label
+
+
 def _leaf(doctype):
     rows = frappe.get_all(doctype, filters={"is_group": 0}, pluck="name", limit=1)
     return rows[0] if rows else None
@@ -64,8 +81,8 @@ def setup():
     if not wh:
         raise Exception("no warehouse for company %s" % c)
     state["warehouse"] = wh[0]
-    cg = _leaf("Customer Group") or _ensure("CI Customer Group", "Customer Group")
-    sg = _leaf("Supplier Group") or _ensure("CI Supplier Group", "Supplier Group")
+    cg = _leaf("Customer Group") or _ensure_leaf("Customer Group", "CI Individual")
+    sg = _leaf("Supplier Group") or _ensure_leaf("Supplier Group", "CI Local")
     state["customer_group"] = cg
     state["supplier_group"] = sg
     if not frappe.db.exists("Item", "CI-ITEM-1"):
