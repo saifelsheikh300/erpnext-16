@@ -1,0 +1,9 @@
+H166_SHA=d58d215d99f258ad90b0fac4d48a092159d11ee0
+7726:  sudo ln -sf "$BENCH_BIN/bench" /usr/local/bin/bench 2>/dev/null \
+7727:    && ok "bench متاح من أي شل: /usr/local/bin/bench" \
+7717:# .profile كمان: أي شل لوجين (PuTTY بيفتح لوجين شل) بيقرا .profile. على أوبونتو
+7718:# .profile بينادي .bashrc، بس مش كل التوزيعات، فبنكتب السطر في الاتنين.
+7719:touch "$HOME/.profile"
+7720:if ! grep -Fqx "$PATH_LINE" "$HOME/.profile"; then
+7721:  printf '%s\n' "$PATH_LINE" >> "$HOME/.profile"
+802e58e5b26e9e5e47b02d787f3554020a814f90ba6782d2a7d7aa11fe3e7012  install-bench-ubuntu.sh
