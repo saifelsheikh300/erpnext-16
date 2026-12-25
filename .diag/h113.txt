@@ -1,0 +1,245 @@
+FC_RC=0
+AREA setup: PASS company=شركة سيف للتجارة warehouse=Goods In Transit - SAIF customer_group=Commercial supplier_group=Local item_group=Consumables territory=Egypt
+AREA sale: FAIL <strong>2.0</strong> units of <a href="/desk/item/CI-ITEM-1" style="font-weight: bold;">Item CI-ITEM-1: CI Item</a> needed in <a href="/desk/warehouse/Goods%20In%20Transit%20-%20SAIF" style="font-weight: bold;">Warehouse Goods In Transit - SAIF</a> to complete this transaction.
+AREA purchase: PASS MAT-PRE-2026-00001 docstatus=1 SLE qty=5.0
+AREA stock: PASS MAT-STE-2026-00001 qty 5.0 -> 4.0
+AREA accounting: PASS debit=480.0 credit=480.0 gl_rows=4
+AREA eo_bridge: PASS state=processed sales_order=SAL-ORD-2026-00001
+COUNTS invoices=1 debit=480.0 credit=480.0
+AREA setup: PASS company=شركة سيف للتجارة warehouse=Goods In Transit - SAIF customer_group=Commercial supplier_group=Local item_group=Consumables territory=Egypt
+AREA sale: FAIL <strong>2.0</strong> units of <a href="/desk/item/CI-ITEM-1" style="font-weight: bold;">Item CI-ITEM-1: CI Item</a> needed in <a href="/desk/warehouse/Goods%20In%20Transit%20-%20SAIF" style="font-weight: bold;">Warehouse Goods In Transit - SAIF</a> to complete this transaction.
+AREA purchase: PASS MAT-PRE-2026-00001 docstatus=1 SLE qty=5.0
+AREA stock: PASS MAT-STE-2026-00001 qty 5.0 -> 4.0
+AREA accounting: PASS debit=480.0 credit=480.0 gl_rows=4
+AREA eo_bridge: PASS state=processed sales_order=SAL-ORD-2026-00001
+COUNTS invoices=1 debit=480.0 credit=480.0
+BACKUP_RC=0
+NEWSITE_RC=0
+RESTORE_RC=0
+AREA backup_restore: source_invoices=1 restored_invoices=1
+=== functional log tail 120 ===
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 1598, in run_method
+    out = Document.hook(fn)(self, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 2005, in composer
+    return composed(self, method, *args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 1979, in runner
+    add_to_return_value(self, fn(self, *args, **kwargs))
+                              ~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 1595, in fn
+    return method_object(*args, **kwargs)
+  File "/home/runner/frappe/frappe-bench/apps/erpnext/erpnext/accounts/doctype/sales_invoice/sales_invoice.py", line 598, in on_submit
+    self.update_stock_ledger()
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/runner/frappe/frappe-bench/apps/erpnext/erpnext/controllers/selling_controller.py", line 893, in update_stock_ledger
+    self.make_sl_entries(sl_entries, allow_negative_stock=allow_negative_stock)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/erpnext/erpnext/controllers/stock_controller.py", line 1842, in make_sl_entries
+    make_sl_entries(sl_entries, allow_negative_stock, via_landed_cost_voucher)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/erpnext/erpnext/stock/stock_ledger.py", line 324, in make_sl_entries
+    repost_current_voucher(
+    ~~~~~~~~~~~~~~~~~~~~~~^
+    	args, allow_negative_stock, via_landed_cost_voucher, cancelled=cancelled
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/frappe/frappe-bench/apps/erpnext/erpnext/stock/stock_ledger.py", line 368, in repost_current_voucher
+    update_entries_after(
+    ~~~~~~~~~~~~~~~~~~~~^
+    	{
+     ^
+    ...<12 lines>...
+    	via_landed_cost_voucher=via_landed_cost_voucher,
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/frappe/frappe-bench/apps/erpnext/erpnext/stock/stock_ledger.py", line 904, in __init__
+    self.build()
+    ~~~~~~~~~~^^
+  File "/home/runner/frappe/frappe-bench/apps/erpnext/erpnext/stock/stock_ledger.py", line 1003, in build
+    self.raise_exceptions()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/runner/frappe/frappe-bench/apps/erpnext/erpnext/stock/stock_ledger.py", line 2693, in raise_exceptions
+    frappe.throw(message, NegativeStockError, title=_("Insufficient Stock"))
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/messages.py", line 160, in throw
+    msgprint(
+    ~~~~~~~~^
+    	msg,
+     ^^^^
+    ...<7 lines>...
+    	allow_dangerous_html=allow_dangerous_html,
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/messages.py", line 119, in msgprint
+    _raise_exception()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/messages.py", line 59, in _raise_exception
+    raise exc
+erpnext.stock.stock_ledger.NegativeStockError: <strong>2.0</strong> units of <a href="/desk/item/CI-ITEM-1" style="font-weight: bold;">Item CI-ITEM-1: CI Item</a> needed in <a href="/desk/warehouse/Goods%20In%20Transit%20-%20SAIF" style="font-weight: bold;">Warehouse Goods In Transit - SAIF</a> to complete this transaction.
+AREA setup: PASS company=شركة سيف للتجارة warehouse=Goods In Transit - SAIF customer_group=Commercial supplier_group=Local item_group=Consumables territory=Egypt
+AREA sale: FAIL <strong>2.0</strong> units of <a href="/desk/item/CI-ITEM-1" style="font-weight: bold;">Item CI-ITEM-1: CI Item</a> needed in <a href="/desk/warehouse/Goods%20In%20Transit%20-%20SAIF" style="font-weight: bold;">Warehouse Goods In Transit - SAIF</a> to complete this transaction.
+AREA purchase: PASS MAT-PRE-2026-00001 docstatus=1 SLE qty=5.0
+AREA stock: PASS MAT-STE-2026-00001 qty 5.0 -> 4.0
+AREA accounting: PASS debit=480.0 credit=480.0 gl_rows=4
+AREA eo_bridge: PASS state=processed sales_order=SAL-ORD-2026-00001
+COUNTS invoices=1 debit=480.0 credit=480.0
++ grep -E '^AREA |^COUNTS ' /tmp/fc.out
+AREA setup: PASS company=شركة سيف للتجارة warehouse=Goods In Transit - SAIF customer_group=Commercial supplier_group=Local item_group=Consumables territory=Egypt
+AREA sale: FAIL <strong>2.0</strong> units of <a href="/desk/item/CI-ITEM-1" style="font-weight: bold;">Item CI-ITEM-1: CI Item</a> needed in <a href="/desk/warehouse/Goods%20In%20Transit%20-%20SAIF" style="font-weight: bold;">Warehouse Goods In Transit - SAIF</a> to complete this transaction.
+AREA purchase: PASS MAT-PRE-2026-00001 docstatus=1 SLE qty=5.0
+AREA stock: PASS MAT-STE-2026-00001 qty 5.0 -> 4.0
+AREA accounting: PASS debit=480.0 credit=480.0 gl_rows=4
+AREA eo_bridge: PASS state=processed sales_order=SAL-ORD-2026-00001
+COUNTS invoices=1 debit=480.0 credit=480.0
++ echo '=== BACKUP + RESTORE ==='
+=== BACKUP + RESTORE ===
++ bench --site site1.local backup --with-files
++ echo BACKUP_RC=0
+BACKUP_RC=0
+++ ls -t /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_141206-site1_local-database.sql.gz /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_141250-site1_local-database.sql.gz
+++ head -1
++ BK=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_141250-site1_local-database.sql.gz
++ echo BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_141250-site1_local-database.sql.gz
+BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_141250-site1_local-database.sql.gz
+++ grep -E '^COUNTS ' /tmp/fc.out
+++ tail -1
++ SRC_COUNTS='COUNTS invoices=1 debit=480.0 credit=480.0'
++ echo 'SOURCE_COUNTS invoices=1 debit=480.0 credit=480.0'
+SOURCE_COUNTS invoices=1 debit=480.0 credit=480.0
++ '[' -n /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_141250-site1_local-database.sql.gz ']'
++ bench new-site restore.local --db-root-password HpqygKFIs7YrULO8 --admin-password vZqoCZcSfjj --force
++ NS_RC=0
++ echo NEWSITE_RC=0
+NEWSITE_RC=0
++ '[' 0 '!=' 0 ']'
++ bench --site restore.local restore /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_141250-site1_local-database.sql.gz --db-root-password HpqygKFIs7YrULO8
++ RS_RC=0
++ echo RESTORE_RC=0
+RESTORE_RC=0
++ '[' 0 '!=' 0 ']'
++ tail -5 /tmp/rs.log
+App frappe already installed
+*** Scheduler is disabled ***
+Site restore.local has been restored
++ bench --site restore.local execute frappe._fc.counts
++ grep -E '^COUNTS '
++ sed 's/^COUNTS /RESTORED_COUNTS /'
+RESTORED_COUNTS invoices=1 debit=480.0 credit=480.0
+++ printf %s 'COUNTS invoices=1 debit=480.0 credit=480.0'
+++ sed -n 's/.*invoices=\([0-9]*\).*/\1/p'
++ SRC_INV=1
+++ bench --site restore.local execute frappe._fc.counts
+++ sed -n 's/^COUNTS invoices=\([0-9]*\).*/\1/p'
+++ tail -1
++ RST_INV=1
++ echo 'AREA backup_restore: source_invoices=1 restored_invoices=1'
+AREA backup_restore: source_invoices=1 restored_invoices=1
++ rm -f apps/frappe/frappe/_fc.py
+=== bench init log (if the installer died early) ===
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/af/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/my/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/pl/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/sr_CS/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/hr/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/pt/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/ro/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/mn/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/fr/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/cs/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/km/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/uk/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/pt_BR/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/id/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/vi/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/it/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/da/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/zh_TW/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/es/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/bs/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/bg/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/de/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/th/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/fi/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/ru/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/hi/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/uz/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/zh/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/tr/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/eo/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/hu/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/fa/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/ko/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/nb/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/nl/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/sl/LC_MESSAGES/frappe.mo
+MO file created at /home/runner/frappe/frappe-bench/sites/assets/locale/ar/LC_MESSAGES/frappe.mo
+[island] installing the island toolchain at /home/runner/frappe/frappe-bench/apps/frappe/island-toolchain
+yarn install v1.22.22
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+warning " > autoprefixer@10.5.5" has unmet peer dependency "postcss@^8.1.0".
+[4/4] Building fresh packages...
+Done in 1.53s.
+[island] building 3 island(s) for frappe [mode=production]
+[33mThe `envFile` option is deprecated, please use `envDir: false` instead.[39m
+[island] frappe.page.notifications: 241.1 kB raw / 86.8 kB gzip JS, 177.7 kB raw / 22.5 kB gzip CSS
+[island] frappe.page.profile: 225.4 kB raw / 81.5 kB gzip JS, 177.7 kB raw / 22.5 kB gzip CSS
+[island] frappe.page.search: 157.5 kB raw / 60.0 kB gzip JS, 177.7 kB raw / 22.5 kB gzip CSS
+[island] cannot reach redis_cache to invalidate assets_json
+[island] frappe.page.notifications.island.js → /assets/frappe/dist/page-island/frappe.page.notifications.island.HDRKwm6u.js
+[island] frappe.page.notifications.island.css → /assets/frappe/dist/page-island/frappe.island.CK3X2YGp.css
+[island] frappe.page.profile.island.js → /assets/frappe/dist/page-island/frappe.page.profile.island.B8kzZfB8.js
+[island] frappe.page.profile.island.css → /assets/frappe/dist/page-island/frappe.island.CK3X2YGp.css
+[island] frappe.page.search.island.js → /assets/frappe/dist/page-island/frappe.page.search.island.lJGhO4G5.js
+[island] frappe.page.search.island.css → /assets/frappe/dist/page-island/frappe.island.CK3X2YGp.css
+
+Building Studio Apps...
+SUCCESS: Bench /home/runner/frappe/frappe-bench initialized
+=== bootstrap log ===
+{'groups': ['Customer Group/Individual', 'Supplier Group/Local', 'Territory/Egypt', 'Item Group/Products'], 'stock_entry_types': ['Material Issue', 'Material Receipt', 'Material Transfer', 'Material Transfer for Manufacture', 'Manufacture', 'Repack', 'Send to Subcontractor', 'Disassemble'], 'company': 'شركة سيف للتجارة', 'fiscal_year': 'FY 2026', 'currency': 'EGP', 'time_zone': 'Africa/Cairo', 'price_lists': ['Standard Selling', 'Standard Buying', 'Standard'], 'setup': 'ok', 'setup_complete': 1, 'currency_now': 'EGP', 'time_zone_now': 'Africa/Cairo', 'price_lists_now': ['Standard Buying', 'Standard', 'Standard Selling'], 'warehouses': ['Goods In Transit - SAIF', 'Finished Goods - SAIF', 'Work In Progress - SAIF', 'Stores - SAIF']}
+{"groups": ["Customer Group/Individual", "Supplier Group/Local", "Territory/Egypt", "Item Group/Products"], "stock_entry_types": ["Material Issue", "Material Receipt", "Material Transfer", "Material Transfer for Manufacture", "Manufacture", "Repack", "Send to Subcontractor", "Disassemble"], "company": "\u0634\u0631\u0643\u0629 \u0633\u064a\u0641 \u0644\u0644\u062a\u062c\u0627\u0631\u0629", "fiscal_year": "FY 2026", "currency": "EGP", "time_zone": "Africa/Cairo", "price_lists": ["Standard Selling", "Standard Buying", "Standard"], "setup": "ok", "setup_complete": 1, "currency_now": "EGP", "time_zone_now": "Africa/Cairo", "price_lists_now": ["Standard Buying", "Standard", "Standard Selling"], "warehouses": ["Goods In Transit - SAIF", "Finished Goods - SAIF", "Work In Progress - SAIF", "Stores - SAIF"]}
+=== fresh site check: invoice + PO with no manual setup ===
+{'company': 'شركة سيف للتجارة', 'masters': 'ok', 'sales_invoice': 'ACC-SINV-2026-00002', 'purchase_order': 'PUR-ORD-2026-00001'}
+{"company": "\u0634\u0631\u0643\u0629 \u0633\u064a\u0641 \u0644\u0644\u062a\u062c\u0627\u0631\u0629", "masters": "ok", "sales_invoice": "ACC-SINV-2026-00002", "purchase_order": "PUR-ORD-2026-00001"}
+HERE=/home/runner/work/erpnext-16/erpnext-16/customizations
+{'fields': 0, 'scripts': 3, 'groups': {'created': [], 'coded': [], 'same_code_left_alone': []}, 'workspaces': {'masters': {'created': [], 'existing': ['All Customer Groups', 'Individual', 'Commercial', 'All Territories', 'Egypt'], 'errors': [], 'uoms': {'created': [], 'existing': ['Nos', 'Unit', 'Kg', 'Meter', 'Box', 'Pair']}}, 'names': {'النسخ الاحتياطية': {'title': 'النسخ الاحتياطية', 'label': 'النسخ الاحتياطية'}}, 'translations': {'Integrations': 'التكاملات', 'Shipping Custody': 'الشحن والعهد', 'HR': 'الموارد البشرية', 'Payroll': 'الرواتب', 'Leaves': 'الإجازات', 'Expense Claims': 'مطالبات المصروفات', 'Performance': 'الأداء', 'Recruitment': 'التوظيف', 'Shift & Attendance': 'الورديات والحضور', 'Employee Lifecycle': 'دورة حياة الموظف', 'Salary Payout': 'صرف الرواتب', 'Tax & Benefits': 'الضرائب والمزايا'}, 'tools': {'translation': 'أدوات', 'hidden': ['النسخ الاحتياطية'], 'added': [], 'skipped': []}, 'accounting': {'added': []}}, 'languages': {'system_settings': 'ar', 'users': {'count': 1, 'sample': ['Administrator']}}, 'guide': {'ok': True, 'source': '/home/runner/work/erpnext-16/erpnext-16/integration-api.md', 'sha256': '953c431c8f91b4ffa42d099d0f02180aed15f242b445a9d56832da75cd52e818', 'bytes': 69257}, 'backup_guide': {'ok': True, 'source': '/home/runner/work/erpnext-16/erpnext-16/docs/BACKUP-RESTORE.md', 'sha256': '057db82ff4d894708e4049e7b578e99982a228e604458d169f27d91350cec406', 'bytes': 7633}, 'translations': {'rows': 178, 'labels': 0}, 'desktop': {'page': 'Desktop Icons', 'seeded': True, 'kept': ['Accounting', 'Buying', 'Selling', 'Stock', 'Shipping Custody', 'HR Setup', 'Manufacturing', 'Projects', 'Assets', 'Quality', 'Tools', 'System'], 'parent_fixed': ['System'], 'hidden': 35}}
+{"fields": 0, "scripts": 3, "groups": {"created": [], "coded": [], "same_code_left_alone": []}, "workspaces": {"masters": {"created": [], "existing": ["All Customer Groups", "Individual", "Commercial", "All Territories", "Egypt"], "errors": [], "uoms": {"created": [], "existing": ["Nos", "Unit", "Kg", "Meter", "Box", "Pair"]}}, "names": {"\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629": {"title": "\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629", "label": "\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629"}}, "translations": {"Integrations": "\u0627\u0644\u062a\u0643\u0627\u0645\u0644\u0627\u062a", "Shipping Custody": "\u0627\u0644\u0634\u062d\u0646 \u0648\u0627\u0644\u0639\u0647\u062f", "HR": "\u0627\u0644\u0645\u0648\u0627\u0631\u062f \u0627\u0644\u0628\u0634\u0631\u064a\u0629", "Payroll": "\u0627\u0644\u0631\u0648\u0627\u062a\u0628", "Leaves": "\u0627\u0644\u0625\u062c\u0627\u0632\u0627\u062a", "Expense Claims": "\u0645\u0637\u0627\u0644\u0628\u0627\u062a \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a", "Performance": "\u0627\u0644\u0623\u062f\u0627\u0621", "Recruitment": "\u0627\u0644\u062a\u0648\u0638\u064a\u0641", "Shift & Attendance": "\u0627\u0644\u0648\u0631\u062f\u064a\u0627\u062a \u0648\u0627\u0644\u062d\u0636\u0648\u0631", "Employee Lifecycle": "\u062f\u0648\u0631\u0629 \u062d\u064a\u0627\u0629 \u0627\u0644\u0645\u0648\u0638\u0641", "Salary Payout": "\u0635\u0631\u0641 \u0627\u0644\u0631\u0648\u0627\u062a\u0628", "Tax & Benefits": "\u0627\u0644\u0636\u0631\u0627\u0626\u0628 \u0648\u0627\u0644\u0645\u0632\u0627\u064a\u0627"}, "tools": {"translation": "\u0623\u062f\u0648\u0627\u062a", "hidden": ["\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629"], "added": [], "skipped": []}, "accounting": {"added": []}}, "languages": {"system_settings": "ar", "users": {"count": 1, "sample": ["Administrator"]}}, "guide": {"ok": true, "source": "/home/runner/work/erpnext-16/erpnext-16/integration-api.md", "sha256": "953c431c8f91b4ffa42d099d0f02180aed15f242b445a9d56832da75cd52e818", "bytes": 69257}, "backup_guide": {"ok": true, "source": "/home/runner/work/erpnext-16/erpnext-16/docs/BACKUP-RESTORE.md", "sha256": "057db82ff4d894708e4049e7b578e99982a228e604458d169f27d91350cec406", "bytes": 7633}, "translations": {"rows": 178, "labels": 0}, "desktop": {"page": "Desktop Icons", "seeded": true, "kept": ["Accounting", "Buying", "Selling", "Stock", "Shipping Custody", "HR Setup", "Manufacturing", "Projects", "Assets", "Quality", "Tools", "System"], "parent_fixed": ["System"], "hidden": 35}}
+=== doctor (installer step 16) ===
+=== tail of install log ===
+SOURCE_COUNTS invoices=1 debit=480.0 credit=480.0
++ '[' -n /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_141250-site1_local-database.sql.gz ']'
++ bench new-site restore.local --db-root-password HpqygKFIs7YrULO8 --admin-password vZqoCZcSfjj --force
++ NS_RC=0
++ echo NEWSITE_RC=0
+NEWSITE_RC=0
++ '[' 0 '!=' 0 ']'
++ bench --site restore.local restore /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_141250-site1_local-database.sql.gz --db-root-password HpqygKFIs7YrULO8
++ RS_RC=0
++ echo RESTORE_RC=0
+RESTORE_RC=0
++ '[' 0 '!=' 0 ']'
++ tail -5 /tmp/rs.log
+App frappe already installed
+*** Scheduler is disabled ***
+Site restore.local has been restored
++ bench --site restore.local execute frappe._fc.counts
++ grep -E '^COUNTS '
++ sed 's/^COUNTS /RESTORED_COUNTS /'
+RESTORED_COUNTS invoices=1 debit=480.0 credit=480.0
+++ printf %s 'COUNTS invoices=1 debit=480.0 credit=480.0'
+++ sed -n 's/.*invoices=\([0-9]*\).*/\1/p'
++ SRC_INV=1
+++ bench --site restore.local execute frappe._fc.counts
+++ sed -n 's/^COUNTS invoices=\([0-9]*\).*/\1/p'
+++ tail -1
++ RST_INV=1
++ echo 'AREA backup_restore: source_invoices=1 restored_invoices=1'
+AREA backup_restore: source_invoices=1 restored_invoices=1
++ rm -f apps/frappe/frappe/_fc.py
+=== bundles ===
+13:app_include_js = ["sidebar_animation.bundle.js", "sidebar_toggle.bundle.js"]
+14:app_include_css = ["sidebar_animation.bundle.css", "sidebar_toggle.bundle.css"]
