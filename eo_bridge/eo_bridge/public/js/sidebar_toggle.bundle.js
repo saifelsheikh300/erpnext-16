@@ -141,17 +141,39 @@
     for (var i = 0; i < tiles.length; i++) fixTile(tiles[i]);
   }
 
+  /* شعار Frappe في أعلى يمين النافبار: في هذا البناء صورة ساكنة بدون أي
+   * معالج ضغط، فبيدو إنه زرار ومش بيعمل حاجة. بنخليه يرجع للرئيسية. */
+  function navbarLogo() {
+    var box = document.querySelector(".navbar-home");
+    if (!box || box.dataset.shrhBound) return;
+    box.dataset.shrhBound = "1";
+    box.setAttribute("role", "button");
+    box.setAttribute("tabindex", "0");
+    box.setAttribute("title", "\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629");
+    box.style.cursor = "pointer";
+    var go = function () {
+      if (window.frappe && frappe.set_route) frappe.set_route("");
+      else window.location.href = "/desk";
+    };
+    box.addEventListener("click", go);
+    box.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+    });
+  }
+
   function boot() {
+    navbarLogo();
     mountToggle();
     wrapGroups();
     scan();
     new MutationObserver(function () {
       if (!document.querySelector("." + BTN)) mountToggle();
+      navbarLogo();
       wrapGroups();
       scan();
     }).observe(document.body, { childList: true, subtree: true });
     if (window.frappe && frappe.router && frappe.router.on) {
-      frappe.router.on("change", function () { setTimeout(function () { mountToggle(); scan(); }, 350); });
+      frappe.router.on("change", function () { setTimeout(function () { navbarLogo(); mountToggle(); scan(); }, 350); });
     }
   }
 
