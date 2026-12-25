@@ -166,6 +166,19 @@
   line-height: 1.25 !important;
 }
 
+/* المربعات في شبكة سطح المكتب: المؤشر لازم يبقى إيد (pointer) على المربع
+   وعلى اسمه، ومفيش تحديد نص فوق الاسم (كان بيطلّع مؤشر كتابة على بعض الأجهزة
+   كأنه هياخد كتابة). بنغطي المربع سواء كان <a> أو <div>، وجوّه أو بره
+   .icons-container، وبنمنع تحديد النص اللي بيجرّ معاه مؤشر I-beam. */
+.desktop-icon,
+.desktop-icon *,
+.icons-container .desktop-icon,
+.icons-container .desktop-icon * {
+  cursor: pointer !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
 /* Fallback فقط: Frappe Charts بيسيب عناصر قياس مخفية على left:-9999px، وفي RTL
    ده بيمدّ عرض الصفحة لـ11 ألف بكسل ويطلّع سكرول بار أفقي تحت كل صفحة.
    الإصلاح الحقيقي في الـJS (إزالة العناصر دي)، وده شبكة أمان. */
