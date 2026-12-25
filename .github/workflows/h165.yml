@@ -1,0 +1,57 @@
+name: h165
+on:
+  push:
+    paths:
+      - '.github/workflows/h165.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: force the desktop page mode and the landing page
+        run: |
+          set -euo pipefail
+          base64 -d > /tmp/mode.patch <<'B64PATCH'
+          ZGlmZiAtLWdpdCBhL2luc3RhbGwtYmVuY2gtdWJ1bnR1LnNoIGIvaW5zdGFsbC1iZW5jaC11YnVudHUuc2gKaW5kZXggM2JmZDcwZi4uM2JkYmZkMiAxMDA2NDQKLS0tIGEvaW5zdGFsbC1iZW5jaC11YnVudHUuc2gKKysrIGIvaW5zdGFsbC1iZW5jaC11YnVudHUu
+          c2gKQEAgLTgzNDksNiArODM0OSwxOCBAQCBiZW5jaCAtLXNpdGUgIiRTSVRFIiBjbGVhci1jYWNoZQogYmVuY2ggLS1zaXRlICIkU0lURSIgZW5hYmxlLXNjaGVkdWxlcgogb2sgIm1pZ3JhdGUg2YggY2xlYXItY2FjaGUg2Yggc2NoZWR1bGVyINiu2YTYtdmI2Kci
+          CiAKKyMg2KfZhNiv2YrYs9mD2KrZiNioINmE2KfYstmFINmK2YHYqtitINi52YTZiSDYp9mE2KPZitmC2YjZhtin2KogKDE0INiq2KfZitmEKSDZhdi0INi52YTZiSDYtNio2YPYqSDYp9mE2KrYt9io2YrZgtin2KrYjCDZiNmE2KfYstmFINmK2YPZiNmGCisjINmH
+          2Ygg2LXZgdit2Kkg2KfZhNio2K/Yp9mK2KkuINin2YTYpdi52K/Yp9iv2YrZhiDYr9mI2YQg2KjZitiq2YXYs9it2YjYpy/Zitiq2LrZitmR2LHZiNinINio2LPZh9mI2YTYqSAo2KjYt9in2YLYqSDCq9is2LHZkdioINin2YTYqtmG2YLZhAorIyDYp9mE2KzYr9mK
+          2K/CuyDYqNiq2K3ZiNmR2YQg2KfZhNmI2LbYuSDZhNmAQXBwcynYjCDZgdio2YbYo9mD2K/Zh9mFINmH2YbYpyDZgdmKINin2YTYotiu2LEg2KjYudivINmD2YQg2K3Yp9is2KkuCitiZW5jaCAtLXNpdGUgIiRTSVRFIiBleGVjdXRlIGZyYXBwZS5kYi5zZXRfc2lu
+          Z2xlX3ZhbHVlIFwKKyAgLS1hcmdzICdbIkRlc2t0b3AgU2V0dGluZ3MiLCJkZXNrdG9wX3BhZ2UiLCJEZXNrdG9wIEljb25zIl0nIFwKKyAgfHwgd2FybiAi2YXZgtiv2LHYqti0INij2K7ZhNmR2Yog2KfZhNiv2YrYs9mD2KrZiNioINi52YTZiSDZiNi22Lkg2KfZ
+          hNij2YrZgtmI2YbYp9iq2Jsg2LTYutmR2YQ6IGJlbmNoIC0tc2l0ZSAkU0lURSBleGVjdXRlIGZyYXBwZS5kYi5zZXRfc2luZ2xlX3ZhbHVlIC0tYXJncyAnW1wiRGVza3RvcCBTZXR0aW5nc1wiLFwiZGVza3RvcF9wYWdlXCIsXCJEZXNrdG9wIEljb25zXCJdJyIK
+          K2JlbmNoIC0tc2l0ZSAiJFNJVEUiIGV4ZWN1dGUgZnJhcHBlLmRiLnNldF9kZWZhdWx0IFwKKyAgLS1hcmdzICdbImRlc2t0b3A6aG9tZV9wYWdlIiwiZGVza3RvcCJdJyBcCisgIHx8IHdhcm4gItmF2YLYr9ix2KrYtCDYo9iu2YTZkdmKINin2YTYr9mK2LPZg9iq
+          2YjYqCDYtdmB2K3YqSDYp9mE2KjYr9in2YrYqSIKK2JlbmNoIC0tc2l0ZSAiJFNJVEUiIGNsZWFyLWNhY2hlCitvayAi2KfZhNiv2YrYs9mD2KrZiNioINmF2LjYqNmI2Lc6INmI2LbYuSDYp9mE2KPZitmC2YjZhtin2KogKyDYtdmB2K3YqSDYp9mE2KjYr9in2YrY
+          qSIKKwogIyDYpdi52KfYr9ipINi22KjYtyDYp9mE2KPYr9in2KEg2KjYudivIGJlbmNoIGluaXQ6INiv2YTZiNmC2KrZiiBQcm9jZmlsZSDZiNil2LnYr9in2K/Yp9iqIFJlZGlzINio2KrYp9i52KkgYmVuY2gg2YXZiNis2YjYr9ipLgogaWYgWyAtZiAiJFBFUkZP
+          Uk1BTkNFX1NDUklQVCIgXTsgdGhlbgogICBiYXNoICIkUEVSRk9STUFOQ0VfU0NSSVBUIiAtLWJlbmNoICIkQkVOQ0hfRElSIiB8fCB3YXJuICLYpdi52KfYr9ipINi22KjYtyDYp9mE2KPYr9in2KEg2KjYudivIGJlbmNoIGluaXQg2YXYpyDYp9mD2KrZhdmE2KrY
+          tNibINmH2YbZg9mF2YQuIgo=
+          B64PATCH
+          git apply --whitespace=nowarn /tmp/mode.patch
+          bash -n install-bench-ubuntu.sh
+          echo PATCH_APPLIED
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -A
+          git commit -m "installer: force Desktop Settings.desktop_page = Desktop Icons and desktop:home_page = desktop at the end" || true
+          git pull --rebase --autostash || true
+          git push || true
+      - name: diag
+        run: |
+          set -euo pipefail
+          mkdir -p .diag
+          {
+            echo "H165_SHA=$(git rev-parse HEAD)"
+            grep -n "Desktop Settings" install-bench-ubuntu.sh
+            grep -n "desktop:home_page" install-bench-ubuntu.sh
+            sha256sum install-bench-ubuntu.sh
+          } > .diag/h165.txt
+          cat .diag/h165.txt
+          git add .diag/h165.txt
+          git commit -m "diag: h165" || true
+          git pull --rebase --autostash || true
+          git push || true
