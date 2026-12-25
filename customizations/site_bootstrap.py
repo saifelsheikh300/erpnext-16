@@ -35,6 +35,19 @@ def run(pw=None):
     for row in LEAVES:
         _root_leaf(*row, out)
 
+    # a fresh site has no Stock Entry Type rows at all (the setup wizard makes them),
+    # so "Material Issue" and friends are unavailable until they exist.
+    for stt in ["Material Issue", "Material Receipt", "Material Transfer",
+                "Material Transfer for Manufacture", "Manufacture", "Repack",
+                "Send to Subcontractor", "Disassemble"]:
+        if not frappe.db.exists("Stock Entry Type", stt):
+            try:
+                frappe.get_doc({"doctype": "Stock Entry Type",
+                                "stock_entry_type": stt, "purpose": stt}).insert(ignore_permissions=True)
+                out.setdefault("stock_entry_types", []).append(stt)
+            except Exception as e:
+                out.setdefault("stock_entry_type_errors", []).append("%s: %s" % (stt, str(e)[:120]))
+
     if not frappe.db.exists("UOM", "Nos"):
         try:
             frappe.get_doc({"doctype": "UOM", "uom_name": "Nos", "enabled": 1}).insert(ignore_permissions=True)

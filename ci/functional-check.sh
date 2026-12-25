@@ -100,11 +100,11 @@ def setup():
 
 
 def sale():
-    if not frappe.db.exists("Customer", "CI-Customer"):
+    if not frappe.db.exists("Customer", "CI Customer"):
         frappe.get_doc({"doctype": "Customer", "customer_name": "CI Customer",
                         "customer_type": "Individual", "customer_group": state["customer_group"],
                         "territory": state["territory"]}).insert(ignore_permissions=True)
-    si = frappe.get_doc({"doctype": "Sales Invoice", "customer": "CI-Customer",
+    si = frappe.get_doc({"doctype": "Sales Invoice", "customer": "CI Customer",
                          "company": state["company"], "update_stock": 1,
                          "items": [{"item_code": state["item"], "qty": 2, "rate": 100,
                                     "warehouse": state["warehouse"]}]})
@@ -118,10 +118,10 @@ def sale():
     return "%s docstatus=%s total=%s GL debit=%s credit=%s" % (si.name, si.docstatus, si.grand_total, gl[0][0], gl[0][1])
 
 def purchase():
-    if not frappe.db.exists("Supplier", "CI-Supplier"):
+    if not frappe.db.exists("Supplier", "CI Supplier"):
         frappe.get_doc({"doctype": "Supplier", "supplier_name": "CI Supplier",
                         "supplier_group": state["supplier_group"]}).insert(ignore_permissions=True)
-    pr = frappe.get_doc({"doctype": "Purchase Receipt", "supplier": "CI-Supplier",
+    pr = frappe.get_doc({"doctype": "Purchase Receipt", "supplier": "CI Supplier",
                          "company": state["company"],
                          "items": [{"item_code": state["item"], "qty": 5, "rate": 80,
                                     "warehouse": state["warehouse"]}]})
