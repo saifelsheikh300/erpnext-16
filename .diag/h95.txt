@@ -1,0 +1,159 @@
+INSTALL_RC=0
+{'company_error': 'Could not find Warehouse Type: Transit', 'setup': 'ok', 'pw': 'set'}
+{"company_error": "Could not find Warehouse Type: Transit", "setup": "ok", "pw": "set"}
+HERE=/home/runner/src/erpnext-16-main/customizations
+{'fields': 0, 'scripts': 3, 'groups': {'created': [], 'coded': [], 'same_code_left_alone': []}, 'workspaces': {'masters': {'created': [], 'existing': ['All Customer Groups', 'Individual', 'Commercial', 'All Territories', 'Egypt'], 'errors': [], 'uoms': {'created': [], 'existing': ['Nos', 'Unit', 'Kg', 'Meter', 'Box', 'Pair']}}, 'names': {'النسخ الاحتياطية': {'title': 'النسخ الاحتياطية', 'label': 'النسخ الاحتياطية'}}, 'translations': {'Integrations': 'التكاملات', 'Shipping Custody': 'الشحن والعهد', 'HR': 'الموارد البشرية', 'Payroll': 'الرواتب', 'Leaves': 'الإجازات', 'Expense Claims': 'مطالبات المصروفات', 'Performance': 'الأداء', 'Recruitment': 'التوظيف', 'Shift & Attendance': 'الورديات والحضور', 'Employee Lifecycle': 'دورة حياة الموظف', 'Salary Payout': 'صرف الرواتب', 'Tax & Benefits': 'الضرائب والمزايا'}, 'tools': {'translation': 'أدوات', 'hidden': ['النسخ الاحتياطية'], 'added': [], 'skipped': []}, 'accounting': {'added': []}}, 'languages': {'system_settings': 'ar', 'users': {'count': 1, 'sample': ['Administrator']}}, 'guide': {'ok': True, 'source': '/home/runner/src/erpnext-16-main/integration-api.md', 'sha256': '953c431c8f91b4ffa42d099d0f02180aed15f242b445a9d56832da75cd52e818', 'bytes': 69257}, 'backup_guide': {'ok': True, 'source': '/home/runner/src/erpnext-16-main/docs/BACKUP-RESTORE.md', 'sha256': '057db82ff4d894708e4049e7b578e99982a228e604458d169f27d91350cec406', 'bytes': 7633}, 'translations': {'rows': 178, 'labels': 0}, 'desktop': {'page': 'Desktop Icons', 'seeded': True, 'kept': ['Accounting', 'Buying', 'Selling', 'Stock', 'Shipping Custody', 'HR Setup', 'Manufacturing', 'Projects', 'Assets', 'Quality', 'Tools', 'System'], 'parent_fixed': ['System'], 'hidden': 35}}
+{"fields": 0, "scripts": 3, "groups": {"created": [], "coded": [], "same_code_left_alone": []}, "workspaces": {"masters": {"created": [], "existing": ["All Customer Groups", "Individual", "Commercial", "All Territories", "Egypt"], "errors": [], "uoms": {"created": [], "existing": ["Nos", "Unit", "Kg", "Meter", "Box", "Pair"]}}, "names": {"\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629": {"title": "\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629", "label": "\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629"}}, "translations": {"Integrations": "\u0627\u0644\u062a\u0643\u0627\u0645\u0644\u0627\u062a", "Shipping Custody": "\u0627\u0644\u0634\u062d\u0646 \u0648\u0627\u0644\u0639\u0647\u062f", "HR": "\u0627\u0644\u0645\u0648\u0627\u0631\u062f \u0627\u0644\u0628\u0634\u0631\u064a\u0629", "Payroll": "\u0627\u0644\u0631\u0648\u0627\u062a\u0628", "Leaves": "\u0627\u0644\u0625\u062c\u0627\u0632\u0627\u062a", "Expense Claims": "\u0645\u0637\u0627\u0644\u0628\u0627\u062a \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a", "Performance": "\u0627\u0644\u0623\u062f\u0627\u0621", "Recruitment": "\u0627\u0644\u062a\u0648\u0638\u064a\u0641", "Shift & Attendance": "\u0627\u0644\u0648\u0631\u062f\u064a\u0627\u062a \u0648\u0627\u0644\u062d\u0636\u0648\u0631", "Employee Lifecycle": "\u062f\u0648\u0631\u0629 \u062d\u064a\u0627\u0629 \u0627\u0644\u0645\u0648\u0638\u0641", "Salary Payout": "\u0635\u0631\u0641 \u0627\u0644\u0631\u0648\u0627\u062a\u0628", "Tax & Benefits": "\u0627\u0644\u0636\u0631\u0627\u0626\u0628 \u0648\u0627\u0644\u0645\u0632\u0627\u064a\u0627"}, "tools": {"translation": "\u0623\u062f\u0648\u0627\u062a", "hidden": ["\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629"], "added": [], "skipped": []}, "accounting": {"added": []}}, "languages": {"system_settings": "ar", "users": {"count": 1, "sample": ["Administrator"]}}, "guide": {"ok": true, "source": "/home/runner/src/erpnext-16-main/integration-api.md", "sha256": "953c431c8f91b4ffa42d099d0f02180aed15f242b445a9d56832da75cd52e818", "bytes": 69257}, "backup_guide": {"ok": true, "source": "/home/runner/src/erpnext-16-main/docs/BACKUP-RESTORE.md", "sha256": "057db82ff4d894708e4049e7b578e99982a228e604458d169f27d91350cec406", "bytes": 7633}, "translations": {"rows": 178, "labels": 0}, "desktop": {"page": "Desktop Icons", "seeded": true, "kept": ["Accounting", "Buying", "Selling", "Stock", "Shipping Custody", "HR Setup", "Manufacturing", "Projects", "Assets", "Quality", "Tools", "System"], "parent_fixed": ["System"], "hidden": 35}}
+=== doctor (installer step 16) ===
+3759:    ده فحص قراءة فقط؛ للإصلاح التلقائي: bash ~/doctor.sh
+3760-
+3761-  فحوصات:
+3762-    ✔ systemd
+3763-    ✗ خدمة ERPNext
+3764-    ✔ MariaDB و redis
+3765-    ✔ التطبيقات
+3766-    ✔ التشغيل التلقائي
+3767-    ✔ البايند على 8000
+3768-    ✔ أصول الواجهة (assets)
+3769-    ✗ الوصول من بره (Serve/Funnel)
+3770-
+3771-  + المسار: /home/runner/frappe/frappe-bench
+3772-  ! محتاج صلاحيات root — هيطلب منك باسورد sudo مرة واحدة
+3773-  + المسار: /home/runner/frappe/frappe-bench
+3774-  + systemd شغال
+3775-  + mariadb مفعّل
+3776-  + erpnext-redis مفعّل
+3777-  + erpnext مفعّل
+3778-  + erpnext-worker مفعّل
+3779-  + erpnext-scheduler مفعّل
+3780-
+3781-  للتأكد (من PowerShell):
+3782-    wsl -d <اسم-التوزيعة> -- curl -s -o /dev/null -w "%{http_code}" http://localhost:8000
+3783-  المتوقع 200. لو مش 200:
+3784-    wsl -d <اسم-التوزيعة> -u root -- systemctl start mariadb erpnext-redis erpnext erpnext-worker erpnext-scheduler
+3785-
+3786-════════════════════════════════════════════════════════
+3787:  16/16  التثبيت خلص، بس فيه بنود محتاجة إيدك (شوف تقرير doctor.sh فوق)
+3788-════════════════════════════════════════════════════════
+3789-
+3790-  التطبيقات المركّبة:
+3791-
+3792-frappe            16.68.0 version-16
+3793-erpnext           16.64.1 version-16
+3794-eo_bridge         0.1.0   UNVERSIONED
+3795-accounting_extras 0.1.0   UNVERSIONED
+3796-shipping_custody  0.1.0   UNVERSIONED
+3797-eta_compliance    0.1.0   UNVERSIONED
+3798-hrms              16.62.0 version-16
+3799-restore_app       0.0.1   UNVERSIONED
+3800-eo_theme          0.0.1   UNVERSIONED
+3801-plex_theme        0.0.1   UNVERSIONED
+3802-
+3803-
+3804-  فحص eo_bridge:
+3805-EO Order Link
+3806-
+3807-  فحص التكويد التلقائي:
+3808-  ✔ التكويد التلقائي مفعّل: الحقول والسكربتات موجودة ومجموعات الأصناف كلها متكوّدة.
+3809-
+3810-════════════════════════════════════════════════════════
+3811-  لينك النظام:            http://localhost:8000
+3812-  المستخدم:               Administrator
+3813-  الباسورد:               QjJYYLRV0zwo
+3814-  باسورد MariaDB:         16jGzgoRGeQrynUx
+3815-  (الاتنين محفوظين في:     /home/runner/erpnext-passwords.txt)
+3816-  حالة الخدمة:            active
+3817-  بناء الواجهة:           تم
+3818-  الرام المتاحة:          15.3 جيجا
+3819-  بروفايل الأداء:         افتراضي (الجهاز عنده رام كفاية)
+3820-════════════════════════════════════════════════════════
+3821-
+3822-  أول مرة بس: اقفل الجهاز وافتحه، واستنى دقيقتين، وبعدها افتح
+3823-  http://localhost:8000 من متصفح ويندوز.
+3824-
+3825-  عايز تفتحه من موبايلك وإنت بره البيت؟ شوف README، المحطة 14.
+3826-  عايز تعرف إزاي تشغّل/توقف/تشوف اللوج؟ شوف README، آخر قسم.
+3827-
+--
+3829:    للإصلاح التلقائي: bash ~/doctor.sh
+3830:    للفحص بس:         bash ~/doctor.sh --no-repair
+3831-
+3832-  ✗ فيه 2 بند محتاج مراجعة (القايمة تحت).
+3833-
+3834-  محتاج مراجعة — الأوامر الجاهزة:
+3835-    - الوصول من بره: Tailscale مش متصل — سجّل الدخول وبعدها: sudo tailscale serve --bg 8000
+3836-    - خدمة ERPNext — التثبيت لسه ما كملش — شغّل المثبت تاني وهو هيكمّل من المحطة اللي وقف عندها.
+3837-    - الوصول من بره (Serve/Funnel) — Serve/Funnel مش مفعّل — لو محتاجه: فعّله من https://login.tailscale.com/admin/dns وبعدها: sudo tailscale serve --bg 8000 (أو funnel --bg 8000 للوصول العام)
+3838-
+=== tail of install log ===
+restore_app       0.0.1   UNVERSIONED
+eo_theme          0.0.1   UNVERSIONED
+plex_theme        0.0.1   UNVERSIONED
+
+
+  فحص eo_bridge:
+EO Order Link
+
+  فحص التكويد التلقائي:
+  ✔ التكويد التلقائي مفعّل: الحقول والسكربتات موجودة ومجموعات الأصناف كلها متكوّدة.
+
+════════════════════════════════════════════════════════
+  لينك النظام:            http://localhost:8000
+  المستخدم:               Administrator
+  الباسورد:               QjJYYLRV0zwo
+  باسورد MariaDB:         16jGzgoRGeQrynUx
+  (الاتنين محفوظين في:     /home/runner/erpnext-passwords.txt)
+  حالة الخدمة:            active
+  بناء الواجهة:           تم
+  الرام المتاحة:          15.3 جيجا
+  بروفايل الأداء:         افتراضي (الجهاز عنده رام كفاية)
+════════════════════════════════════════════════════════
+
+  أول مرة بس: اقفل الجهاز وافتحه، واستنى دقيقتين، وبعدها افتح
+  http://localhost:8000 من متصفح ويندوز.
+
+  عايز تفتحه من موبايلك وإنت بره البيت؟ شوف README، المحطة 14.
+  عايز تعرف إزاي تشغّل/توقف/تشوف اللوج؟ شوف README، آخر قسم.
+
+  ✔ التثبيت خلص، بس الفحص الذاتي لقى بنود محتاجة إيدك (شوف القايمة فوق).
+    للإصلاح التلقائي: bash ~/doctor.sh
+    للفحص بس:         bash ~/doctor.sh --no-repair
+
+  ✗ فيه 2 بند محتاج مراجعة (القايمة تحت).
+
+  محتاج مراجعة — الأوامر الجاهزة:
+    - الوصول من بره: Tailscale مش متصل — سجّل الدخول وبعدها: sudo tailscale serve --bg 8000
+    - خدمة ERPNext — التثبيت لسه ما كملش — شغّل المثبت تاني وهو هيكمّل من المحطة اللي وقف عندها.
+    - الوصول من بره (Serve/Funnel) — Serve/Funnel مش مفعّل — لو محتاجه: فعّله من https://login.tailscale.com/admin/dns وبعدها: sudo tailscale serve --bg 8000 (أو funnel --bg 8000 للوصول العام)
+
+=== installed apps ===
+
+frappe            16.68.0 version-16
+erpnext           16.64.1 version-16
+eo_bridge         0.1.0   UNVERSIONED
+accounting_extras 0.1.0   UNVERSIONED
+shipping_custody  0.1.0   UNVERSIONED
+eta_compliance    0.1.0   UNVERSIONED
+hrms              16.62.0 version-16
+restore_app       0.0.1   UNVERSIONED
+eo_theme          0.0.1   UNVERSIONED
+plex_theme        0.0.1   UNVERSIONED
+
+=== bundles ===
+13:app_include_js = ["sidebar_animation.bundle.js", "sidebar_toggle.bundle.js"]
+14:app_include_css = ["sidebar_animation.bundle.css", "sidebar_toggle.bundle.css"]
+apps/eo_bridge/eo_bridge/public/css/:
+total 8
+-rw-r--r-- 1 runner runner 1182 Dec 25 00:54 sidebar_animation.bundle.css
+-rw-r--r-- 1 runner runner 3325 Dec 25 00:54 sidebar_toggle.bundle.css
+
+apps/eo_bridge/eo_bridge/public/js/:
+total 16
+-rw-r--r-- 1 runner runner 1650 Dec 25 00:54 eo_bridge_settings.js
+-rw-r--r-- 1 runner runner 1595 Dec 25 00:54 sidebar_animation.bundle.js
+-rw-r--r-- 1 runner runner 5916 Dec 25 00:54 sidebar_toggle.bundle.js
+total 24
+-rw-r--r-- 1 runner runner   777 Dec 25 00:56 sidebar_animation.bundle.6BBBJVCT.js
+-rw-r--r-- 1 runner runner  2686 Dec 25 00:56 sidebar_animation.bundle.6BBBJVCT.js.map
+-rw-r--r-- 1 runner runner  3795 Dec 25 00:56 sidebar_toggle.bundle.NDRM2ZXL.js
+-rw-r--r-- 1 runner runner 10011 Dec 25 00:56 sidebar_toggle.bundle.NDRM2ZXL.js.map
