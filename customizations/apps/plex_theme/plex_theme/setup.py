@@ -1146,6 +1146,40 @@ def dock_mounts():
     return out
 
 
+DEMO_USER = "demo@example.com"
+
+
+def demo_user():
+    """مستخدم العرض التجريبي: بيشوف كل حاجة، وplex_theme.demo بيمنع أي تعديل منه.
+
+    بيتعمل على أي تثبيت، لكن الدخول التلقائي بيتفعّل بس لو site_config فيه
+    demo_auto_login = 1 — فوجوده على تثبيت حقيقي مش بيفتح أي باب.
+    """
+    out = {}
+    try:
+        if not frappe.db.exists("User", DEMO_USER):
+            u = frappe.get_doc({
+                "doctype": "User",
+                "email": DEMO_USER,
+                "first_name": "عرض تجريبي",
+                "enabled": 1,
+                "send_welcome_email": 0,
+                "user_type": "System User",
+                "roles": [{"role": "System Manager"}],
+            })
+            u.insert(ignore_permissions=True)
+            out["created"] = True
+        else:
+            u = frappe.get_doc("User", DEMO_USER)
+            u.enabled = 1
+            u.save(ignore_permissions=True)
+            out["created"] = False
+        out["user"] = DEMO_USER
+    except Exception as e:
+        out["error"] = str(e)[:160]
+    return out
+
+
 def run(repo_dir=None):
     repo = repo_dir or os.environ.get("CUSTOMIZATIONS_DIR")
     if not repo or not os.path.isdir(repo):
@@ -1161,7 +1195,7 @@ def run(repo_dir=None):
             backup_guide = {"ok": False, "error": str(e)}
     except Exception as e:
         guide = {"ok": False, "error": str(e)}
-    out = {"fields": fields(), "scripts": scripts(repo), "groups": groups(), "workspaces": apply_workspaces(), "languages": languages(), "guide": guide, "backup_guide": backup_guide, "translations": translations(repo), "desktop": desktop(), "ui_translations": ui_translations(), "chart_filters": fix_dashboard_filters(), "dock": dock_mounts()}
+    out = {"fields": fields(), "scripts": scripts(repo), "groups": groups(), "workspaces": apply_workspaces(), "languages": languages(), "guide": guide, "backup_guide": backup_guide, "translations": translations(repo), "desktop": desktop(), "ui_translations": ui_translations(), "chart_filters": fix_dashboard_filters(), "dock": dock_mounts(), "demo": demo_user()}
     frappe.db.commit(); frappe.clear_cache(); print(out)
     return out
 

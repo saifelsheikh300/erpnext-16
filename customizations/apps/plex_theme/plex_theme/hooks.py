@@ -281,3 +281,16 @@ doctype_js = {
 
 
 app_include_css = "/assets/plex_theme/css/plex.css"
+
+# --- وضع العرض التجريبي (سايت throwaway بس) ---
+# متفعّلش غير لما site_config يكون فيه demo_auto_login = 1.
+# على أي تثبيت حقيقي الإعداد ده مش موجود، فالسطرين دول مش بيعملوا حاجة.
+before_request = ["plex_theme.demo.auto_login"]
+doc_events = {
+	"*": {
+		"before_save": "plex_theme.demo.block_demo_writes",
+		"on_submit": "plex_theme.demo.block_demo_writes",
+		"on_cancel": "plex_theme.demo.block_demo_writes",
+		"on_trash": "plex_theme.demo.block_demo_writes",
+	}
+}
