@@ -1,0 +1,60 @@
+FC_RC=0
+AREA setup: PASS company=شركة سيف للتجارة warehouse=Goods In Transit - SAIF customer_group=Government supplier_group=Local item_group=Consumable territory=Rest Of The World
+AREA sale: PASS ACC-SINV-2026-00001 docstatus=1 total=200.0 GL debit=360.0 credit=360.0
+AREA purchase: PASS MAT-PRE-2026-00001 docstatus=1 SLE qty=5.0
+AREA stock: PASS MAT-STE-2026-00002 qty 13.0 -> 12.0
+AREA accounting: PASS debit=1640.0 credit=1640.0 gl_rows=10
+AREA eo_bridge: PASS state=processed sales_order=SAL-ORD-2026-00001
+COUNTS invoices=1 debit=1640.0 credit=1640.0
+AREA setup: PASS company=شركة سيف للتجارة warehouse=Goods In Transit - SAIF customer_group=Government supplier_group=Local item_group=Consumable territory=Rest Of The World
+AREA sale: PASS ACC-SINV-2026-00001 docstatus=1 total=200.0 GL debit=360.0 credit=360.0
+AREA purchase: PASS MAT-PRE-2026-00001 docstatus=1 SLE qty=5.0
+AREA stock: PASS MAT-STE-2026-00002 qty 13.0 -> 12.0
+AREA accounting: PASS debit=1640.0 credit=1640.0 gl_rows=10
+AREA eo_bridge: PASS state=processed sales_order=SAL-ORD-2026-00001
+COUNTS invoices=1 debit=1640.0 credit=1640.0
+AREA backup_restore: source_invoices=1 restored_invoices=1
+=== dock_mounts ===
+{"shipping_custody": "mounted on erpnext", "accounting_extras": "mounted on erpnext", "eta_compliance": "mounted on erpnext", "plex_theme": "mounted on erpnext", "eo_bridge": "mounted on erpnext", "restore_app": "mounted on erpnext", "eo_theme": "mounted on erpnext"}
+=== mounted_apps ===
+{"plex_theme": "erpnext", "eo_theme": "erpnext", "restore_app": "erpnext", "eta_compliance": "erpnext", "shipping_custody": "erpnext", "accounting_extras": "erpnext", "eo_bridge": "erpnext"}
+=== dock rows + files ===
+DOCK shipping_custody = shipping_custody
+FILE shipping_custody = apps/shipping_custody/shipping_custody/dock/shipping_custody/shipping_custody.json
+DOCK accounting_extras = accounting_extras
+FILE accounting_extras = apps/accounting_extras/accounting_extras/dock/accounting_extras/accounting_extras.json
+DOCK eta_compliance = eta_compliance
+FILE eta_compliance = apps/eta_compliance/eta_compliance/dock/eta_compliance/eta_compliance.json
+DOCK plex_theme = plex_theme
+FILE plex_theme = apps/plex_theme/plex_theme/dock/plex_theme/plex_theme.json
+DOCK eo_bridge = eo_bridge
+FILE eo_bridge = apps/eo_bridge/eo_bridge/dock/eo_bridge/eo_bridge.json
+DOCK restore_app = restore_app
+FILE restore_app = apps/restore_app/restore_app/dock/restore_app/restore_app.json
+DOCK eo_theme = eo_theme
+FILE eo_theme = apps/eo_theme/eo_theme/dock/eo_theme/eo_theme.json
+=== tools links ===
+=== translations ===
+TR [Good evening] = \u0645\u0633\u0627\u0621 \u0627\u0644\u062e\u064a\u0631
+TR [Good evening, {0}] = \u0645\u0633\u0627\u0621 \u0627\u0644\u062e\u064a\u0631\u060c {0}
+TR [{0} of {1} steps done] = \u062a\u0645 {0} \u0645\u0646 {1} \u062e\u0637\u0648\u0629
+TR [Shipment] = \u0627\u0644\u0634\u062d\u0646\u0629
+TR [Cheque Log] = \u0633\u062c\u0644 \u0627\u0644\u0634\u064a\u0643\u0627\u062a
+TR [Cheque Balances] = \u0623\u0631\u0635\u062f\u0629 \u0627\u0644\u0634\u064a\u0643\u0627\u062a
+TR [Partner Equity] = \u062d\u0642\u0648\u0642 \u0627\u0644\u0634\u0631\u064a\u0643
+TR [Profit Share] = \u062d\u0635\u0629 \u0627\u0644\u0634\u0631\u064a\u0643
+TR [Shipment Follow Up] = \u0645\u062a\u0627\u0628\u0639\u0629 \u0627\u0644\u0634\u062d\u0646\u0627\u062a
+TR [Shipping Custody] = \u0627\u0644\u0634\u062d\u0646 \u0648\u0627\u0644\u0639\u0647\u062f
+TR [Database Restore] = \u0627\u0633\u062a\u0631\u062c\u0627\u0639 \u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629
+TR [EO Bridge Settings] = \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0625\u064a\u0632\u064a \u0623\u0648\u0631\u062f\u0631\u0632
+TR [ETA Settings] = \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629 \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0629
+TR [Last Edited By] = \u0622\u062e\u0631 \u062a\u0639\u062f\u064a\u0644 \u0628\u0648\u0627\u0633\u0637\u0629
+TR [Created By] = \u0623\u0646\u0634\u0623\u0647
+TR [Created On] = \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0625\u0646\u0634\u0627\u0621
+TR [Modified By] = \u0639\u062f\u0651\u0644\u0647
+TR [Administrator] = \u0645\u062f\u064a\u0631 \u0627\u0644\u0646\u0638\u0627\u0645
+AR_ROWS=608
+=== css bundle ===
+CSS_ASSET=sites/assets/eo_bridge/dist/css-rtl/sidebar_toggle.bundle.UM4SOC7O.css
+CSS_POINTER=0
+0
