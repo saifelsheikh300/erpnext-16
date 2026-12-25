@@ -93,6 +93,28 @@ INTEGRATION_CARDS = [
     ]),
 ]
 
+# محتوى «أدوات» النهائي: بس اللي صاحب البزنس بيستخدمه فعلاً، مرتب.
+# أي حاجة تقنية (بطاقة إيزي أوردرز الكاملة، دليل التكامل، دليل النسخ الاحتياطي)
+# اتشالت من هنا. البطاقة بتترمي بالكامل لو كل لينكاتها مش موجودة، فمفيش بطاقة فاضية.
+TOOLS_CARDS = [
+    ("النسخ الاحتياطية", [
+        ("تحميل نسخة احتياطية", "restore_backups", "Page", 0),
+        ("استرجاع نسخة احتياطية", "Database Restore", "DocType", 0),
+    ]),
+    ("الفاتورة الإلكترونية", [
+        ("إعدادات الفاتورة الإلكترونية", "ETA Settings", "DocType", 0),
+        ("سجل الإرسال للمصلحة", "ETA Submission Log", "DocType", 0),
+    ]),
+    ("التكاملات", [
+        ("إعدادات إيزي أوردرز", "EO Bridge Settings", "DocType", 0),
+    ]),
+    ("إعدادات النظام", [
+        ("إعدادات النظام", "System", "Workspace", 0),
+        ("التكاملات", "Integrations", "Workspace", 0),
+        ("المستخدمون", "Users", "Workspace", 0),
+    ]),
+]
+
 # الـWorkspaces القديمة اللي كانت لوحدها قبل ما ننقلهم جوه المحاسبة
 OLD_EXTRA_WORKSPACES = ("Cheques", "Equity")
 
@@ -325,47 +347,39 @@ def tools_workspace():
         ws.content = frappe.as_json([])
         out["created"] = TOOLS_LABEL
 
-    have = {r.label for r in ws.links if r.type == "Card Break"}
-    added = []
+    # إعادة بناء كاملة: بنمسح لينكات «أدوات» القديمة ونبنيها من TOOLS_CARDS،
+    # عشان اللي اتشال (إيزي أوردرز/التوثيق) مايفضلش وراه أثر ولا بطاقة فاضية.
+    ws.set("links", [])
+    kept = []
     skipped = []
-    for card, links in INTEGRATION_CARDS:
+    for card, links in TOOLS_CARDS:
         good = [l for l in links if _link_exists(l[2], l[1])]
         for l in links:
             if l not in good:
                 skipped.append(card + " / " + l[0] + " -> " + l[1])
-        if not good or card in have:
+        if not good:
             continue
         ws.append("links", {"type": "Card Break", "label": card, "link_count": len(good),
                             "hidden": 0, "onboard": 0, "is_query_report": 0})
         for label, to, link_type, is_report in good:
             ws.append("links", {"type": "Link", "label": label, "link_to": to, "link_type": link_type,
                                 "is_query_report": is_report, "dependencies": "", "hidden": 0, "onboard": 0})
-        added.append(card)
+        kept.append(card)
 
-    if added or ws.is_new():
-        try:
-            blocks = frappe.parse_json(ws.content) if ws.content else []
-        except Exception:
-            blocks = []
-        if not isinstance(blocks, list):
-            blocks = []
-        cards_there = {b.get("data", {}).get("card_name") for b in blocks
-                       if isinstance(b, dict) and b.get("type") == "card"}
-        for card in added:
-            if card in cards_there:
-                continue
-            blocks.append({"id": "tls-" + str(len(blocks)), "type": "card",
-                           "data": {"card_name": card, "col": 6}})
-        ws.content = frappe.as_json(blocks)
-        ws.flags.ignore_permissions = True
-        ws.save()
+    ws.content = frappe.as_json([
+        {"id": "tls-" + str(i), "type": "card", "data": {"card_name": card, "col": 6}}
+        for i, card in enumerate(kept)
+    ])
+    ws.flags.ignore_permissions = True
+    ws.save()
+    out["cards"] = kept
 
     for legacy in ("\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629", "EasyOrders"):
         if frappe.db.exists("Workspace", legacy):
             frappe.db.set_value("Workspace", legacy, {"is_hidden": 1, "public": 0}, update_modified=False)
             out.setdefault("hidden", []).append(legacy)
 
-    out["added"] = added
+    out["added"] = kept
     out["skipped"] = skipped
     return out
 
@@ -866,6 +880,152 @@ UI_STRINGS = {
 }
 
 
+# نصوص إنجليزي كانت لسه ظاهرة على الشاشة: الشريط والترحيب وسطور الحالة،
+# وأسماء مستندات وتقارير وحقول تطبيقاتنا (shipping_custody / accounting_extras /
+# eta_compliance / plex_theme / eo_bridge / restore_app).
+UI_STRINGS.update({
+    "API Base URL": "عنوان الـ API",
+    "API Base URL (testing)": "عنوان الـ API (اختبار)",
+    "Accounting Extras Settings": "إعدادات المحاسبة الإضافية",
+    "Activity Code": "كود النشاط",
+    "Administrator": "مدير النظام",
+    "Allow Negative Stock": "السماح بمخزون سالب",
+    "Attempts": "المحاولات",
+    "Automatic Cancel / Refund": "الإلغاء والاسترجاع التلقائي",
+    "Backup Settings": "إعدادات النسخ الاحتياطي",
+    "Branch ID": "رقم الفرع",
+    "By weight": "حسب الوزن",
+    "Cash on Delivery": "الدفع عند الاستلام",
+    "Cheque": "شيك",
+    "Cheque Balances": "أرصدة الشيكات",
+    "Cheque Log": "سجل الشيكات",
+    "Cheque Reference": "مرجع الشيك",
+    "Cheques Due Soon": "شيكات مستحقة قريبًا",
+    "Collected": "محصّل",
+    "Create Missing Customers": "إنشاء العملاء الناقصين",
+    "Create Missing Items (not recommended)": "إنشاء الأصناف الناقصة (غير مستحسن)",
+    "Created By": "أنشأه",
+    "Created On": "تاريخ الإنشاء",
+    "Customer Phone": "تليفون العميل",
+    "Daily Sync Hour": "ساعة المزامنة اليومية",
+    "Database Restore": "استرجاع النسخ الاحتياطية",
+    "Delivery Lead Days": "أيام التوصيل",
+    "EO Bridge Settings": "إعدادات إيزي أوردرز",
+    "EO Order Link": "أوردرات إيزي أوردرز",
+    "EO Payment Map": "ربط طرق الدفع",
+    "EO Stock Sync Item": "ربط أصناف المخزون",
+    "EO Stock Sync Log": "سجل مزامنة المخزون",
+    "EO Webhook Event": "أحداث الـ webhook",
+    "ERPNext Defaults": "الافتراضيات في ERPNext",
+    "ERPNext Documents": "مستندات ERPNext",
+    "ETA Settings": "إعدادات الفاتورة الإلكترونية",
+    "ETA Submission Log": "سجل الإرسال للمصلحة",
+    "ETA Tax Map": "خريطة الضرائب",
+    "EasyOrders": "إيزي أوردرز",
+    "EasyOrders API Key (read)": "مفتاح الـ API بتاع إيزي أوردرز (قراءة)",
+    "EasyOrders Code": "كود إيزي أوردرز",
+    "EasyOrders Item Map": "ربط أصناف إيزي أوردرز",
+    "EasyOrders Log": "سجل إيزي أوردرز",
+    "EasyOrders Order": "أوردر إيزي أوردرز",
+    "EasyOrders Order ID": "رقم الأوردر في إيزي أوردرز",
+    "EasyOrders Payment Method": "طريقة الدفع في إيزي أوردرز",
+    "EasyOrders Product ID": "رقم الصنف في إيزي أوردرز",
+    "EasyOrders Settings": "إعدادات إيزي أوردرز",
+    "EasyOrders Shipping": "الشحن في إيزي أوردرز",
+    "EasyOrders Store ID": "رقم المتجر في إيزي أوردرز",
+    "EasyOrders Total": "الإجمالي في إيزي أوردرز",
+    "EasyOrders Variant ID": "رقم المتغير في إيزي أوردرز",
+    "Endpoint": "نقطة الاتصال",
+    "Event Key": "مفتاح الحدث",
+    "Failed Attempts": "محاولات فاشلة",
+    "Flat per shipment": "مبلغ ثابت لكل شحنة",
+    "Good afternoon": "مساء الخير",
+    "Good afternoon, {0}": "مساء الخير، {0}",
+    "Good evening": "مساء الخير",
+    "Good evening, {0}": "مساء الخير، {0}",
+    "Good morning": "صباح الخير",
+    "Good morning, {0}": "صباح الخير، {0}",
+    "HTTP Status": "حالة الـ HTTP",
+    "Idempotency-Key": "مفتاح منع التكرار",
+    "Identity URL": "عنوان الهوية",
+    "In transit": "في الطريق",
+    "Inbound": "وارد",
+    "Internal ID": "المعرّف الداخلي",
+    "Last Attempt": "آخر محاولة",
+    "Last Attempt At": "وقت آخر محاولة",
+    "Last Edited By": "آخر تعديل بواسطة",
+    "Last Edited On": "آخر تعديل في",
+    "Last Error": "آخر خطأ",
+    "Last Event At": "وقت آخر حدث",
+    "Last Failure Reason": "سبب آخر فشل",
+    "Last Push": "آخر إرسال",
+    "Last Pushed Qty": "آخر كمية مُرسلة",
+    "Last Status": "آخر حالة",
+    "Last Successful Sync": "آخر مزامنة ناجحة",
+    "Last Synced At": "وقت آخر مزامنة",
+    "Last Updated On": "آخر تحديث",
+    "Linked DocType": "نوع المستند المرتبط",
+    "Linked Document": "المستند المرتبط",
+    "Long ID": "المعرّف الطويل",
+    "Max Pushes per Run": "أقصى عدد إرسالات في المرة",
+    "Max Retries": "أقصى عدد محاولات",
+    "Modes": "الأنماط",
+    "Modified By": "عدّله",
+    "Modified On": "تاريخ التعديل",
+    "Needs Review": "محتاج مراجعة",
+    "New Status": "الحالة الجديدة",
+    "Next Retry At": "وقت المحاولة القادمة",
+    "Old Status": "الحالة القديمة",
+    "Outbound": "صادر",
+    "Owner": "المالك",
+    "Partner": "شريك",
+    "Partner Equity": "حقوق الشريك",
+    "Payload": "البيانات المُرسلة",
+    "Payload Hash": "بصمة البيانات",
+    "Payload Retention (days)": "مدة الاحتفاظ بالبيانات (أيام)",
+    "Payment Method Map": "ربط طرق الدفع",
+    "Pending Idempotency Key": "مفتاح منع التكرار المعلّق",
+    "Percent of invoice value": "نسبة من قيمة الفاتورة",
+    "Processed At": "وقت المعالجة",
+    "Product Taager Code": "كود المنتج عند تاجر",
+    "Profit Distribution": "توزيع الأرباح",
+    "Profit Share": "حصة الشريك",
+    "Push Stock Quantities to EasyOrders": "إرسال كميات المخزون لإيزي أوردرز",
+    "Pushed At": "وقت الإرسال",
+    "Pushed Qty": "الكمية المُرسلة",
+    "Quarantine Reason": "سبب الحجز",
+    "Raw Payload": "البيانات الخام",
+    "Receive": "استلام",
+    "Received At": "وقت الاستلام",
+    "Reconcile Open Orders Daily": "مطابقة الأوردرات المفتوحة يوميًا",
+    "Rep Custody Item": "صنف عهدة المندوب",
+    "Request": "الطلب",
+    "Review Reason": "سبب المراجعة",
+    "Sales Order Submit Mode": "طريقة ترحيل أمر البيع",
+    "Sales Team": "فريق البيع",
+    "Sandbox": "بيئة الاختبار",
+    "Secret Verified": "السر متأكد",
+    "Shipment": "الشحنة",
+    "Shipping Custody": "الشحن والعهد",
+    "Shipping Item": "صنف الشحن",
+    "Shipping Settlement Line": "بند تسوية الشحن",
+    "Stock Sync (ERPNext to EasyOrders)": "مزامنة المخزون (من ERPNext لإيزي أوردرز)",
+    "Store ID": "رقم المتجر",
+    "Submission UUID": "معرّف الإرسال (UUID)",
+    "Sync Interval (minutes)": "فاصل المزامنة (دقائق)",
+    "Sync Mode": "نمط المزامنة",
+    "Sync Status": "حالة المزامنة",
+    "The EasyOrders API allows 40 requests per minute per key.": "واجهة إيزي أوردرز بتسمح بـ 40 طلب في الدقيقة لكل مفتاح.",
+    "Under Collection": "تحت التحصيل",
+    "Variant Taager Code": "كود المتغير عند تاجر",
+    "Webhook Secret - New Orders": "سر الـ webhook — الأوردرات الجديدة",
+    "Webhook Secret - Order Status": "سر الـ webhook — حالة الأوردر",
+    "order-status-update": "تحديث حالة الأوردر",
+    "{0} of {1} done · {2} skipped": "تم {0} من {1} · واتخطى {2}",
+    "{0} of {1} steps done": "تم {0} من {1} خطوة",
+})
+
+
 
 def fix_dashboard_filters():
     """شارت «الرصيد المصرفي» فيه تعبير فلتر غلط على account بيرمي رسالة حمرا في
@@ -912,6 +1072,80 @@ def ui_translations():
     return {"count": len(added)}
 
 
+# الـDock هو الشريط الرأسي (rail) اللي فيه أيقونات الموديولات على يمين الشاشة في v16.
+# Frappe بيرسمه من سجل Dock لكل تطبيق، والتطبيق اللي مش شايِل Dock بيطلع من غيره
+# الشريط مخفي خالص — سايب بس سايدبار الـWorkspace. تطبيقاتنا بقت companion لـerpnext:
+# كل تطبيق بيشيل Dock وmount_on = erpnext، فالـdesk بيحل صفحاته على شريط erpnext
+# نفسه، والشكل يبقى زي أي صفحة ERPNext بالحرف.
+# الصفوف مخفية عن قصد (hidden=1): وجودها شرط إن الـmount يتفعّل (التطبيق اللي مش
+# شايل صفوف مش بيتعمل له mount)، وإخفاؤها معناه إن الشريط اللي متعوّد عليه
+# مايكسبش أيقونات جديدة.
+DOCK_APPS = [
+    ("shipping_custody", "Workspace", "Shipping Custody", "milestone", "الشحن والعهد"),
+    ("accounting_extras", "Sidebar", "Cheques", "receipt-text", "الشيكات"),
+    ("eta_compliance", "Sidebar", "ETA Compliance", "file-check", "الفاتورة الإلكترونية"),
+    ("plex_theme", "Workspace", "Tools", "tool", "أدوات"),
+    ("eo_bridge", "Sidebar", "EO Bridge", "shopping-cart", "إيزي أوردرز"),
+    ("restore_app", "Workspace", "النسخ الاحتياطية", "backup", "النسخ الاحتياطية"),
+    ("eo_theme", "Sidebar", "EO Theme", "palette", "الثيمات"),
+]
+
+
+def dock_mounts():
+    """شريط التطبيقات الرأسي على صفحات تطبيقاتنا (Dock مركوب على erpnext).
+
+    سجل Dock القياسي (standard) لازم يكون ليه ملف JSON جوه التطبيق، وإلا الـmigrate
+    التالي بيمسحه كـorphan — عشان كده بنكتب الملف الأول وبعدين نسجّل الصف.
+    """
+    out = {}
+    installed = set(frappe.get_installed_apps())
+    for app, link_type, link_to, icon, title in DOCK_APPS:
+        if app not in installed:
+            out[app] = "not installed"
+            continue
+        try:
+            payload = {
+                "doctype": "Dock",
+                "name": app,
+                "app": app,
+                "standard": 1,
+                "user": "",
+                "mount_on": "erpnext",
+                "items": [{
+                    "link_type": link_type,
+                    "link_to": link_to,
+                    "icon": icon,
+                    "title": title,
+                    "added": 0,
+                    "hidden": 1,
+                }],
+            }
+            path = os.path.join(frappe.get_app_path(app), "dock", app, app + ".json")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(payload, f, ensure_ascii=False, indent=1)
+            frappe.flags.in_patch = True
+            try:
+                if frappe.db.exists("Dock", app):
+                    doc = frappe.get_doc("Dock", app)
+                    doc.mount_on = "erpnext"
+                    doc.set("items", payload["items"])
+                    doc.save(ignore_permissions=True)
+                else:
+                    frappe.get_doc(payload).insert(ignore_permissions=True)
+            finally:
+                frappe.flags.in_patch = False
+            out[app] = "mounted on erpnext"
+        except Exception as e:
+            out[app] = "error: " + str(e)[:160]
+    try:
+        from frappe.desk.doctype.dock.dock import drop_dock_caches
+        drop_dock_caches()
+    except Exception:
+        pass
+    return out
+
+
 def run(repo_dir=None):
     repo = repo_dir or os.environ.get("CUSTOMIZATIONS_DIR")
     if not repo or not os.path.isdir(repo):
@@ -927,7 +1161,7 @@ def run(repo_dir=None):
             backup_guide = {"ok": False, "error": str(e)}
     except Exception as e:
         guide = {"ok": False, "error": str(e)}
-    out = {"fields": fields(), "scripts": scripts(repo), "groups": groups(), "workspaces": apply_workspaces(), "languages": languages(), "guide": guide, "backup_guide": backup_guide, "translations": translations(repo), "desktop": desktop(), "ui_translations": ui_translations(), "chart_filters": fix_dashboard_filters()}
+    out = {"fields": fields(), "scripts": scripts(repo), "groups": groups(), "workspaces": apply_workspaces(), "languages": languages(), "guide": guide, "backup_guide": backup_guide, "translations": translations(repo), "desktop": desktop(), "ui_translations": ui_translations(), "chart_filters": fix_dashboard_filters(), "dock": dock_mounts()}
     frappe.db.commit(); frappe.clear_cache(); print(out)
     return out
 
