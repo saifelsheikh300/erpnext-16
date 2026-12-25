@@ -349,7 +349,9 @@ def tools_workspace():
 
     # إعادة بناء كاملة: بنمسح لينكات «أدوات» القديمة ونبنيها من TOOLS_CARDS،
     # عشان اللي اتشال (إيزي أوردرز/التوثيق) مايفضلش وراه أثر ولا بطاقة فاضية.
-    ws.set("links", [])
+    # بنبني القائمة الجديدة الأول وبعدين نستبدلها مرة واحدة. الحفظ بلينكات
+    # فاضية بيرفضه تحقق الـWorkspace، وده اللي كان بيخلي «أدوات» تختفي بالكامل.
+    new_links = []
     kept = []
     skipped = []
     for card, links in TOOLS_CARDS:
@@ -359,19 +361,24 @@ def tools_workspace():
                 skipped.append(card + " / " + l[0] + " -> " + l[1])
         if not good:
             continue
-        ws.append("links", {"type": "Card Break", "label": card, "link_count": len(good),
-                            "hidden": 0, "onboard": 0, "is_query_report": 0})
+        new_links.append({"type": "Card Break", "label": card, "link_count": len(good),
+                          "hidden": 0, "onboard": 0, "is_query_report": 0})
         for label, to, link_type, is_report in good:
-            ws.append("links", {"type": "Link", "label": label, "link_to": to, "link_type": link_type,
-                                "is_query_report": is_report, "dependencies": "", "hidden": 0, "onboard": 0})
+            new_links.append({"type": "Link", "label": label, "link_to": to, "link_type": link_type,
+                              "is_query_report": is_report, "dependencies": "", "hidden": 0, "onboard": 0})
         kept.append(card)
 
-    ws.content = frappe.as_json([
-        {"id": "tls-" + str(i), "type": "card", "data": {"card_name": card, "col": 6}}
-        for i, card in enumerate(kept)
-    ])
-    ws.flags.ignore_permissions = True
-    ws.save()
+    if new_links:
+        ws.public = 1
+        ws.is_hidden = 0
+        ws.module = "Plex Theme"
+        ws.set("links", new_links)
+        ws.content = frappe.as_json([
+            {"id": "tls-" + str(i), "type": "card", "data": {"card_name": card, "col": 6}}
+            for i, card in enumerate(kept)
+        ])
+        ws.flags.ignore_permissions = True
+        ws.save()
     out["cards"] = kept
 
     for legacy in ("\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629", "EasyOrders"):
@@ -1146,40 +1153,6 @@ def dock_mounts():
     return out
 
 
-DEMO_USER = "demo@example.com"
-
-
-def demo_user():
-    """مستخدم العرض التجريبي: بيشوف كل حاجة، وplex_theme.demo بيمنع أي تعديل منه.
-
-    بيتعمل على أي تثبيت، لكن الدخول التلقائي بيتفعّل بس لو site_config فيه
-    demo_auto_login = 1 — فوجوده على تثبيت حقيقي مش بيفتح أي باب.
-    """
-    out = {}
-    try:
-        if not frappe.db.exists("User", DEMO_USER):
-            u = frappe.get_doc({
-                "doctype": "User",
-                "email": DEMO_USER,
-                "first_name": "عرض تجريبي",
-                "enabled": 1,
-                "send_welcome_email": 0,
-                "user_type": "System User",
-                "roles": [{"role": "System Manager"}],
-            })
-            u.insert(ignore_permissions=True)
-            out["created"] = True
-        else:
-            u = frappe.get_doc("User", DEMO_USER)
-            u.enabled = 1
-            u.save(ignore_permissions=True)
-            out["created"] = False
-        out["user"] = DEMO_USER
-    except Exception as e:
-        out["error"] = str(e)[:160]
-    return out
-
-
 def run(repo_dir=None):
     repo = repo_dir or os.environ.get("CUSTOMIZATIONS_DIR")
     if not repo or not os.path.isdir(repo):
@@ -1195,7 +1168,7 @@ def run(repo_dir=None):
             backup_guide = {"ok": False, "error": str(e)}
     except Exception as e:
         guide = {"ok": False, "error": str(e)}
-    out = {"fields": fields(), "scripts": scripts(repo), "groups": groups(), "workspaces": apply_workspaces(), "languages": languages(), "guide": guide, "backup_guide": backup_guide, "translations": translations(repo), "desktop": desktop(), "ui_translations": ui_translations(), "chart_filters": fix_dashboard_filters(), "dock": dock_mounts(), "demo": demo_user()}
+    out = {"fields": fields(), "scripts": scripts(repo), "groups": groups(), "workspaces": apply_workspaces(), "languages": languages(), "guide": guide, "backup_guide": backup_guide, "translations": translations(repo), "desktop": desktop(), "ui_translations": ui_translations(), "chart_filters": fix_dashboard_filters(), "dock": dock_mounts()}
     frappe.db.commit(); frappe.clear_cache(); print(out)
     return out
 
@@ -1292,3 +1265,10 @@ def desktop():
     except Exception:
         pass
     return out
+# جمل نافذة «جرّب التنقل الجديد»
+UI_STRINGS.update({
+    "a grid of icons you can arrange, which is what you use today.":
+        "شبكة أيقونات بتظبطها زي ما تحب، وهي اللي بتستخدمها النهاردة.",
+    "your modules sit in a dock, and each one has its own sidebar.":
+        "الموديولات بتاعتك بتقعد في شريط جانبي، وكل واحد ليه قائمته الخاصة.",
+})

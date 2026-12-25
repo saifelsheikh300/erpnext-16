@@ -7734,6 +7734,35 @@ else
   warn "bench مش ظاهر بعد التثبيت. السبب: bench مش موجود في $BENCH_BIN أو المسار مش في PATH. الحل: اتأكد إن bench اتثبت وإن المسار موجود في PATH، وبعدها افتح شباك تيرمنال جديد."
 fi
 
+# node: لو متثبت عن طريق nvm مش بيكون في PATH لأي شل جديد، وbench build بيموت
+# بـ"node: not found". بنلاقي مكانه ونعمله سيملينك في /usr/local/bin زي bench.
+NODE_BIN_DIR=""
+for _c in "$(dirname "$(command -v node 2>/dev/null)" 2>/dev/null)" /home/*/.nvm/versions/node/*/bin "$HOME/.nvm/versions/node/"*/bin /usr/local/bin /usr/bin; do
+  if [ -n "$_c" ] && [ -x "$_c/node" ]; then NODE_BIN_DIR="$_c"; break; fi
+done
+if [ -n "$NODE_BIN_DIR" ]; then
+  ok "node من $NODE_BIN_DIR ($("$NODE_BIN_DIR/node" -v 2>&1))"
+  for _b in node npm npx; do
+    if [ -x "$NODE_BIN_DIR/$_b" ] && [ -d /usr/local/bin ]; then
+      sudo ln -sf "$NODE_BIN_DIR/$_b" "/usr/local/bin/$_b" 2>/dev/null || true
+    fi
+  done
+  NODE_PATH_LINE='export PATH="'$NODE_BIN_DIR':$PATH"'
+  for _rc in "$HOME/.bashrc" "$HOME/.profile"; do
+    touch "$_rc"
+    grep -Fqx "$NODE_PATH_LINE" "$_rc" || printf '%s\n' "$NODE_PATH_LINE" >> "$_rc"
+  done
+  export PATH="$NODE_BIN_DIR:$PATH"
+  hash -r 2>/dev/null || true
+  if command -v node >/dev/null 2>&1; then
+    ok "node متاح من أي شل: $(command -v node)"
+  else
+    warn "node لسه مش في PATH — bench build ممكن يفشل"
+  fi
+else
+  warn "مش لاقي node — bench build هيفشل. ثبّت Node 18+ أو استخدم nvm."
+fi
+
 if [ -z "$(git config --global user.name 2>/dev/null || true)" ]; then
   git config --global user.name "$USER"
   ok "git user.name اتظبط على $USER"
