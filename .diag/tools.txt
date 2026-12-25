@@ -4,7 +4,7 @@ TOOLS_HIDDEN=
 TOOLS_PUBLIC=1
 VISIBLE_ICONS=14
 TOOLS_ICON=
-[{"name": "9bfhf5r0g9"}, {"name": "9bfbk37h12"}, {"name": "9bfdalbkk8"}, {"name": "9bft85osrr"}, {"name": "9bf4e7j2af"}, {"name": "9bf9egoql3"}, {"name": "9bf9h5cv5m"}, {"name": "9bfu5qj8e3"}, {"name": "9bfdi911mo"}, {"name": "9bfqjvjbnn"}, {"name": "9bfiuf4kj2"}, {"name": "9bfv4r1mj5"}]
+[{"name": "i3d3b6trpl"}, {"name": "i3d0lt24j9"}, {"name": "i3dgahqilt"}, {"name": "i3dblhuqfu"}, {"name": "i3dltvvhgp"}, {"name": "i3doo2hn95"}, {"name": "i3dhbp4cib"}, {"name": "i3d24v52jf"}, {"name": "i3dfbl1uej"}, {"name": "i3duv3o01d"}, {"name": "i3dhm85e88"}, {"name": "i3d120dhqv"}]
 TR [a grid of icons you can arrange, which is what you use today.] = \u0634\u0628\u0643\u0629 \u0623\u064a\u0642\u0648\u0646\u0627\u062a \u0628\u062a\u0638\u0628\u0637\u0647\u0627 \u0632\u064a \u0645\u0627 \u062a\u062d\u0628\u060c \u0648\u0647\u064a \u0627\u0644\u0644\u064a \u0628\u062a\u0633\u062a\u062e\u062f\u0645\u0647\u0627 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629.
 TR [your modules sit in a dock, and each one has its own sidebar.] = \u0627\u0644\u0645\u0648\u062f\u064a\u0648\u0644\u0627\u062a \u0628\u062a\u0627\u0639\u062a\u0643 \u0628\u062a\u0642\u0639\u062f \u0641\u064a \u0634\u0631\u064a\u0637 \u062c\u0627\u0646\u0628\u064a\u060c \u0648\u0643\u0644 \u0648\u0627\u062d\u062f \u0644\u064a\u0647 \u0642\u0627\u0626\u0645\u062a\u0647 \u0627\u0644\u062e\u0627\u0635\u0629.
 DESK_TOOLS_HTTP=301
