@@ -7248,12 +7248,23 @@ say "3/$TOTAL  الباسوردات"
 
 if [ -s "$PW_FILE" ]; then
   ok "الباسوردات موجودة من تشغيل سابق في $PW_FILE"
+  if [ -n "${DB_ROOT_PASSWORD:-}" ] || [ -n "${ADMIN_PASSWORD:-}" ]; then
+    warn "لقيت DB_ROOT_PASSWORD/ADMIN_PASSWORD في الأمر، بس فيه ملف باسوردات من تشغيل سابق فباستخدمه هو (السايت اتعمل بيه بالفعل)."
+  fi
 else
-  printf 'DBPASS=%s\nADMINPASS=%s\n' \
-    "$(head -c12 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')" \
-    "$(head -c9 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')" > "$PW_FILE"
+  # لو المستخدم بعت الباسوردين مع الأمر، بنستخدمهم زي ما هما؛ غير كده بنولّد.
+  _dbp="${DB_ROOT_PASSWORD:-}"
+  _adp="${ADMIN_PASSWORD:-}"
+  [ -n "$_dbp" ] || _dbp="$(head -c12 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')"
+  [ -n "$_adp" ] || _adp="$(head -c9 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')"
+  printf 'DBPASS=%s\nADMINPASS=%s\n' "$_dbp" "$_adp" > "$PW_FILE"
   chmod 600 "$PW_FILE"
-  ok "اتولّدوا باسوردين جداد في $PW_FILE"
+  if [ -n "${DB_ROOT_PASSWORD:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
+    ok "استخدمت الباسوردين اللي في الأمر وحفظتهم في $PW_FILE"
+  else
+    ok "اتولّدوا باسوردين جداد في $PW_FILE"
+  fi
+  unset _dbp _adp
 fi
 # shellcheck disable=SC1090
 . "$PW_FILE"

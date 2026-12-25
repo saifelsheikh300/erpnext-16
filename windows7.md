@@ -103,21 +103,31 @@ https://the.earth.li/~sgtatham/putty/latest/w64/putty.exe
 ### ١٠) الأمر الواحد
 
 ```bash
-curl -fsSL https://github.com/saifelsheikh300/erpnext-16/releases/download/installer-latest/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && { bash ~/install-bench-ubuntu.sh; bash ~/doctor.sh; }
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && { bash ~/install-bench-ubuntu.sh; bash ~/doctor.sh; }
 ```
+
+**باسورداتك:** لو عايز تختار باسورد مدير ERPNext وباسورد root بتاع MariaDB بنفسك، حطهم في نفس الأمر قبل `bash`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && DB_ROOT_PASSWORD='باسورد-قوي' ADMIN_PASSWORD='باسورد-تاني-قوي' bash ~/install-bench-ubuntu.sh
+```
+
+السكربت بيستخدمهم زي ما هما، وبيحفظهم في `~/erpnext-passwords.txt` (صلاحية 600). لو ما حطتهمش، بيولّد باسوردين عشوائيين ويكتبهم في نفس الملف — ولو الملف موجود من تشغيل سابق بيفضل يستخدمه هو، لأن السايت اتعمل بيه.
 
 هيسأل باسورد `sudo` **مرة واحدة**، وبعدها **١٦ محطة**، وبعد ما يخلص بيشغّل **`doctor.sh`** لوحده يصلّح أي حاجة عطلت (وممكن يستنى لحد ٥ دقايق لحد ما الخدمة تقوم). سيب PuTTY مفتوح وما تقفلش الجهاز — ممكن ياخد ساعة أو أكتر، ولو النت فصل شغّل نفس السطر تاني وهو بيكمّل من مكانه.
 
-للتأكد إن الملف نزل سليم قبل التشغيل: `sha256sum ~/install-bench-ubuntu.sh` ولازم يطلع:
+للتأكد إن الملف نزل سليم قبل التشغيل:
 
-```text
-12f9da6133fa040159811f372bc6caa205e480febfb4dc7d999a4d460e0de39b
+```bash
+ls -l ~/install-bench-ubuntu.sh && bash -n ~/install-bench-ubuntu.sh && echo "الملف سليم"
 ```
+
+الحجم لازم يكون حوالي **600 كيلوبايت**، و`bash -n` لازم يطبع «الملف سليم». (بصمة `sha256sum` بتتغير مع كل تحديث للمثبّت، فمش مكتوبة هنا عشان ما تضلّكش.)
 
 **لو التركيب وقف في النص أو اتقطع** — الأمر ده بينزّل الملف تاني ويشغّل المثبّت لوحده (بيكمّل من المحطة اللي وقف عندها):
 
 ```bash
-curl -fsSL https://github.com/saifelsheikh300/erpnext-16/releases/download/installer-latest/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && bash ~/install-bench-ubuntu.sh
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && bash ~/install-bench-ubuntu.sh
 ```
 
 **ولو عايز تشغّل الفحص والإصلاح في أي وقت بعد كده:**
@@ -471,12 +481,12 @@ sudo usermod -aG vboxsf <اسم-اليوزر-في-أوبونتو>
 **الحل:** استخدم لينك الـ**Release asset** (بينزّل على طول، ومن غير تسجيل دخول):
 
 ```text
-https://github.com/saifelsheikh300/erpnext-16/releases/download/installer-latest/install-bench-ubuntu.sh
+https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-bench-ubuntu.sh
 ```
 
 أو الأفضل: متعملش تنزيل يدوي أصلًا — الأمر الواحد اللي في **خطوة ١٠** بينزّله ويشغّله جوه الأوبونتو.
 
-**أمر التحقق:** `curl -sIL -o /dev/null -w '%{http_code}' https://github.com/saifelsheikh300/erpnext-16/releases/download/installer-latest/install-bench-ubuntu.sh` لازم يطلع `200`.
+**أمر التحقق:** `curl -sIL -o /dev/null -w '%{http_code}' https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-bench-ubuntu.sh` لازم يطلع `200`.
 
 ### ١٥) أي أمر فيه /home/saif أو id -u saif بيفشل عند إبراهيم
 **البيئات:** التلات بيئات
