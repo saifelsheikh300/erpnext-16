@@ -92,6 +92,41 @@
     }
   }
 
+  /* Groups: drive the open/close with WAAPI on grid-template-rows.
+     A CSS transition between a resolved px row and 0fr does not interpolate, so the
+     motion is run explicitly from 0fr to 1fr and the class is toggled here. */
+  function animateGroup(el, open) {
+    if (window.__shrhGroupAnim) {
+      try { window.__shrhGroupAnim.cancel(); } catch (e) {}
+    }
+    el.style.gridTemplateRows = open ? "0fr" : "1fr";
+    void el.offsetHeight;
+    var a = el.animate(
+      [{ gridTemplateRows: open ? "0fr" : "1fr" }, { gridTemplateRows: open ? "1fr" : "0fr" }],
+      { duration: 240, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" }
+    );
+    a.onfinish = function () { el.style.gridTemplateRows = ""; };
+    window.__shrhGroupAnim = a;
+  }
+
+  function bindGroups() {
+    if (window.__shrhGroupsBound) return;
+    window.__shrhGroupsBound = true;
+    document.addEventListener("click", function (e) {
+      var row = e.target.closest && e.target.closest(".body-sidebar .sidebar-item-container.section-item > .standard-sidebar-item");
+      if (!row) return;
+      var cont = row.parentElement;
+      var group = cont && cont.nextElementSibling;
+      if (!group || !group.classList || !group.classList.contains("sidebar-child-item")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var willOpen = group.classList.contains("hidden");
+      if (willOpen) group.classList.remove("hidden");
+      else group.classList.add("hidden");
+      animateGroup(group, willOpen);
+    }, true);
+  }
+
   /* Tiles: real sprite icon + ERPNext palette colour. */
   function fixTile(a, index) {
     var name = a.getAttribute("data-icon");
@@ -128,6 +163,7 @@
   function boot() {
     mountToggle();
     wrapGroups();
+    bindGroups();
     scan();
     new MutationObserver(function () {
       if (!document.querySelector("." + BTN)) mountToggle();

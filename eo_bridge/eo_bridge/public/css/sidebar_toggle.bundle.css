@@ -55,7 +55,6 @@
 .body-sidebar .sidebar-child-item {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows .26s cubic-bezier(.4, 0, .2, 1);
   will-change: grid-template-rows;
 }
 .body-sidebar .sidebar-child-item > .shrh-submenu-inner {
