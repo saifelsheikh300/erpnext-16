@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # CI: clean install (the real installer), then functional checks on the fresh site.
+# Every area prints exactly one line: "AREA <name>: PASS|FAIL <reason>".
 set -x
 cd "$GITHUB_WORKSPACE" || exit 1
-INSTALL_HR=0 bash install-bench-ubuntu.sh 2>&1 | tail -40
+INSTALL_HR="${INSTALL_HR:-1}" bash install-bench-ubuntu.sh 2>&1 | tail -40
 B="$HOME/frappe/frappe-bench"
 SITE=site1.local
 cd "$B" || exit 1
+. "$HOME/erpnext-passwords.txt" 2>/dev/null || true
 
-cat > /tmp/fc.py <<'PY'
+# bench execute imports <app>.<module>; a file on PYTHONPATH is not enough in v16.
+FC_FILE="apps/frappe/frappe/_fc.py"
+cat > "$FC_FILE" <<'PY'
 import frappe, traceback
 
 def area(name, fn):
@@ -97,6 +101,7 @@ def accounting():
     if abs((d or 0) - (c or 0)) > 0.01:
         raise Exception("GL not balanced: debit=%s credit=%s" % (d, c))
     n = frappe.db.sql("select count(*) from `tabGL Entry` where is_cancelled=0")[0][0]
+    state["gl_rows"] = n
     return "debit=%s credit=%s gl_rows=%s" % (d, c, n)
 
 def eo_bridge():
@@ -119,6 +124,12 @@ def eo_bridge():
         raise Exception("no Sales Order linked: %s" % (res,))
     return "state=%s sales_order=%s" % (res.get("state") if isinstance(res, dict) else res, so)
 
+def counts():
+    inv = frappe.db.sql("select count(*) from `tabSales Invoice`")[0][0]
+    rows = frappe.db.sql("select sum(debit), sum(credit) from `tabGL Entry` where is_cancelled=0")[0]
+    print("COUNTS invoices=%s debit=%s credit=%s" % (inv, rows[0], rows[1]))
+    return {"invoices": inv, "debit": rows[0], "credit": rows[1]}
+
 def run():
     area("setup", setup)
     area("sale", sale)
@@ -126,30 +137,30 @@ def run():
     area("stock", stock)
     area("accounting", accounting)
     area("eo_bridge", eo_bridge)
+    counts()
 PY
 
-PYTHONPATH=/tmp bench --site "$SITE" execute fc.run 2>&1 | tee /tmp/fc.out
+bench --site "$SITE" execute frappe._fc.run 2>&1 | tee /tmp/fc.out
+grep -E "^AREA |^COUNTS " /tmp/fc.out
 
 echo "=== BACKUP + RESTORE ==="
 bench --site "$SITE" backup --with-files > /tmp/bk.log 2>&1
 echo "BACKUP_RC=$?"
 BK=$(ls -t "$B"/sites/$SITE/private/backups/*-database.sql.gz 2>/dev/null | head -1)
 echo "BACKUP_FILE=$BK"
+SRC_COUNTS=$(grep -E "^COUNTS " /tmp/fc.out | tail -1)
+echo "SOURCE_$SRC_COUNTS"
 if [ -n "$BK" ]; then
-  bench new-site restore.local --mariadb-root-password root --admin-password admin --no-mariadb-socket --force > /tmp/ns.log 2>&1
+  bench new-site restore.local --db-root-password "${DBPASS:-root}" --admin-password "${ADMINPASS:-admin}" --force > /tmp/ns.log 2>&1
   echo "NEWSITE_RC=$?"
-  bench --site restore.local restore "$BK" --mariadb-root-password root --yes > /tmp/rs.log 2>&1
+  bench --site restore.local restore "$BK" --db-root-password "${DBPASS:-root}" --yes > /tmp/rs.log 2>&1
   echo "RESTORE_RC=$?"
   tail -5 /tmp/rs.log
-  A=$(bench --site "$SITE" mariadb "select count(*) from \`tabSales Invoice\`;" 2>/dev/null | tail -1)
-  C=$(bench --site restore.local mariadb "select count(*) from \`tabSales Invoice\`;" 2>/dev/null | tail -1)
-  echo "AREA backup_restore: source_invoices=$A restored_invoices=$C"
+  bench --site restore.local execute frappe._fc.counts 2>&1 | grep -E "^COUNTS " | sed 's/^COUNTS /RESTORED_COUNTS /'
+  SRC_INV=$(printf '%s' "$SRC_COUNTS" | sed -n 's/.*invoices=\([0-9]*\).*/\1/p')
+  RST_INV=$(bench --site restore.local execute frappe._fc.counts 2>/dev/null | sed -n 's/^COUNTS invoices=\([0-9]*\).*/\1/p' | tail -1)
+  echo "AREA backup_restore: source_invoices=${SRC_INV:-?} restored_invoices=${RST_INV:-?}"
 else
   echo "AREA backup_restore: FAIL no backup file produced"
 fi
-{
-  echo '## functional checks'
-  echo '```'
-  grep -E "^AREA|^BACKUP_|^NEWSITE_RC|^RESTORE_RC|^===" /tmp/fc.out /tmp/bk.log /tmp/rs.log 2>/dev/null | head -60
-  echo '```'
-} >> "$GITHUB_STEP_SUMMARY"
+rm -f "$FC_FILE"
