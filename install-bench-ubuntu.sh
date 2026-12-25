@@ -7714,6 +7714,19 @@ PATH_LINE='export PATH="'$BENCH_BIN':$PATH"'
 if ! grep -Fqx "$PATH_LINE" "$HOME/.bashrc"; then
   printf '%s\n' "$PATH_LINE" >> "$HOME/.bashrc"
 fi
+# .profile كمان: أي شل لوجين (PuTTY بيفتح لوجين شل) بيقرا .profile. على أوبونتو
+# .profile بينادي .bashrc، بس مش كل التوزيعات، فبنكتب السطر في الاتنين.
+touch "$HOME/.profile"
+if ! grep -Fqx "$PATH_LINE" "$HOME/.profile"; then
+  printf '%s\n' "$PATH_LINE" >> "$HOME/.profile"
+fi
+# وأهم من الاتنين: سيملينك في /usr/local/bin — بيشتغل في أي شل ومن أي مستخدم،
+# ومن غير ما نعتمد على ملفات rc اتقرأت ولا لأ.
+if [ -x "$BENCH_BIN/bench" ] && [ -d /usr/local/bin ]; then
+  sudo ln -sf "$BENCH_BIN/bench" /usr/local/bin/bench 2>/dev/null \
+    && ok "bench متاح من أي شل: /usr/local/bin/bench" \
+    || warn "مقدرتش أعمل سيملينك لـbench في /usr/local/bin؛ استخدم $BENCH_BIN/bench"
+fi
 export PATH="$BENCH_BIN:$PATH"
 if command -v bench >/dev/null 2>&1; then
   ok "bench $(bench --version)"
@@ -8296,8 +8309,9 @@ else
 fi
 
 # ------------------------------------- ١١-ب) حالة الإعداد (قراءة فقط)
-# المثبت مش بيغيّر setup_complete ولا desktop:home_page — دي إعدادات بتتظبط من جوه التطبيق
-# نفسه، ومش من حق المثبت يقلبها. بنطبع الحالة بس.
+# بنطبع حالة الإعداد هنا (قراءة بس). ملاحظة: desktop:home_page المثبت بيظبطها في
+# آخر المحطة 12 على "desktop" عشان الدخول يفتح على الأيقونات، وsetup_complete
+# بيفضل زي ما التطبيق ظبطه — المثبت مش بيقلبه.
 STAGE="11-ب/$TOTAL  حالة الإعداد"
 say "11-ب/$TOTAL  حالة الإعداد"
 cd "$BENCH_DIR"
