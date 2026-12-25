@@ -42,8 +42,10 @@ def run(pw=None):
                 "Send to Subcontractor", "Disassemble"]:
         if not frappe.db.exists("Stock Entry Type", stt):
             try:
-                frappe.get_doc({"doctype": "Stock Entry Type",
-                                "stock_entry_type": stt, "purpose": stt}).insert(ignore_permissions=True)
+                d = frappe.new_doc("Stock Entry Type")
+                d.purpose = stt
+                d.is_standard = 1
+                d.insert(ignore_permissions=True, set_name=stt)
                 out.setdefault("stock_entry_types", []).append(stt)
             except Exception as e:
                 out.setdefault("stock_entry_type_errors", []).append("%s: %s" % (stt, str(e)[:120]))
@@ -90,6 +92,12 @@ def run(pw=None):
         frappe.db.set_single_value("System Settings", "country", "Egypt")
         frappe.db.set_single_value("System Settings", "time_zone", "Africa/Cairo")
         frappe.db.set_single_value("Global Defaults", "default_currency", cur)
+        try:
+            frappe.db.set_default("currency", cur)
+            frappe.defaults.set_user_default("currency", cur)
+            frappe.defaults.set_user_default("company", company) if company else None
+        except Exception as e:
+            out["user_default_error"] = str(e)[:160]
         if company:
             frappe.db.set_single_value("Global Defaults", "default_company", company)
         frappe.db.commit()

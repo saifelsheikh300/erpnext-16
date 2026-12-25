@@ -105,7 +105,8 @@ def sale():
                         "customer_type": "Individual", "customer_group": state["customer_group"],
                         "territory": state["territory"]}).insert(ignore_permissions=True)
     si = frappe.get_doc({"doctype": "Sales Invoice", "customer": "CI Customer",
-                         "company": state["company"], "update_stock": 1,
+                         "company": state["company"], "currency": frappe.db.get_value("Company", state["company"], "default_currency") or "EGP",
+                         "update_stock": 1,
                          "items": [{"item_code": state["item"], "qty": 2, "rate": 100,
                                     "warehouse": state["warehouse"]}]})
     si.insert(ignore_permissions=True)
@@ -122,7 +123,7 @@ def purchase():
         frappe.get_doc({"doctype": "Supplier", "supplier_name": "CI Supplier",
                         "supplier_group": state["supplier_group"]}).insert(ignore_permissions=True)
     pr = frappe.get_doc({"doctype": "Purchase Receipt", "supplier": "CI Supplier",
-                         "company": state["company"],
+                         "company": state["company"], "currency": frappe.db.get_value("Company", state["company"], "default_currency") or "EGP",
                          "items": [{"item_code": state["item"], "qty": 5, "rate": 80,
                                     "warehouse": state["warehouse"]}]})
     pr.insert(ignore_permissions=True)
