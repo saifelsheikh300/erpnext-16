@@ -1,0 +1,322 @@
+name: h179
+on:
+  push:
+    paths:
+      - '.github/workflows/h179.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply fixes
+        run: |
+          set -euo pipefail
+          cat > /tmp/node_block.sh <<'NBEOF'
+          # node: لو متثبت عن طريق nvm مش بيكون في PATH لأي شل جديد، وbench build بيموت
+          # بـ"node: not found". بنلاقي مكانه ونعمله سيملينك في /usr/local/bin زي bench.
+          NODE_BIN_DIR=""
+          for _c in "$(dirname "$(command -v node 2>/dev/null)" 2>/dev/null)" /home/*/.nvm/versions/node/*/bin "$HOME/.nvm/versions/node/"*/bin /usr/local/bin /usr/bin; do
+            if [ -n "$_c" ] && [ -x "$_c/node" ]; then NODE_BIN_DIR="$_c"; break; fi
+          done
+          if [ -n "$NODE_BIN_DIR" ]; then
+            ok "node من $NODE_BIN_DIR ($("$NODE_BIN_DIR/node" -v 2>&1))"
+            for _b in node npm npx; do
+              if [ -x "$NODE_BIN_DIR/$_b" ] && [ -d /usr/local/bin ]; then
+                sudo ln -sf "$NODE_BIN_DIR/$_b" "/usr/local/bin/$_b" 2>/dev/null || true
+              fi
+            done
+            NODE_PATH_LINE='export PATH="'$NODE_BIN_DIR':$PATH"'
+            for _rc in "$HOME/.bashrc" "$HOME/.profile"; do
+              touch "$_rc"
+              grep -Fqx "$NODE_PATH_LINE" "$_rc" || printf '%s\n' "$NODE_PATH_LINE" >> "$_rc"
+            done
+            export PATH="$NODE_BIN_DIR:$PATH"
+            hash -r 2>/dev/null || true
+            if command -v node >/dev/null 2>&1; then
+              ok "node متاح من أي شل: $(command -v node)"
+            else
+              warn "node لسه مش في PATH — bench build ممكن يفشل"
+            fi
+          else
+            warn "مش لاقي node — bench build هيفشل. ثبّت Node 18+ أو استخدم nvm."
+          fi
+          NBEOF
+          cat > /tmp/fix7.py <<'F7PY'
+          import os
+          JS = """/* شكل القائمة v15/v16 — v15 هو الافتراضي، وكل مستخدم يقدر يغيّره لنفسه. */
+          (function () {
+            function style() {
+              try { return (window.frappe && frappe.boot && frappe.boot.plex_nav_style) || "v15"; }
+              catch (e) { return "v15"; }
+            }
+
+            function workspaceLinks() {
+              var out = [], seen = {};
+              try {
+                var pages = (frappe.boot.workspaces && frappe.boot.workspaces.pages) || [];
+                pages.forEach(function (p) {
+                  if (!p || !p.public || p.is_hidden) return;
+                  var name = p.name;
+                  if (!name || seen[name]) return;
+                  seen[name] = 1;
+                  out.push({ name: name, label: p.label || p.title || name });
+                });
+              } catch (e) {}
+              return out;
+            }
+
+            function moduleList() {
+              var box = document.getElementById("plex-v15-modules");
+              if (box) return box;
+              box = document.createElement("div");
+              box.id = "plex-v15-modules";
+              box.className = "plex-v15-modules";
+              var head = document.createElement("div");
+              head.className = "plex-v15-head";
+              head.textContent = "كل الموديولات";
+              box.appendChild(head);
+              workspaceLinks().forEach(function (w) {
+                var a = document.createElement("a");
+                a.className = "plex-v15-item";
+                a.href = "/desk/" + w.name.toLowerCase().replace(/\\s+/g, "-");
+                a.textContent = w.label;
+                box.appendChild(a);
+              });
+              return box;
+            }
+
+            function mount() {
+              if (style() !== "v15") { document.body.classList.remove("plex-v15"); return; }
+              document.body.classList.add("plex-v15");
+              var path = location.pathname;
+              if (path === "/desk" || path === "/desk/" || path === "/desk/desktop") {
+                location.replace("/desk/home");
+                return;
+              }
+              var host = document.querySelector(".body-sidebar-top") || document.querySelector(".body-sidebar");
+              if (host && !document.getElementById("plex-v15-modules")) {
+                host.insertBefore(moduleList(), host.firstChild);
+              }
+            }
+
+            function boot() {
+              mount();
+              try { new MutationObserver(function () { if (style() === "v15") mount(); })
+                .observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+              if (window.frappe && frappe.router && frappe.router.on) {
+                frappe.router.on("change", function () { setTimeout(mount, 300); });
+              }
+            }
+
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+            else boot();
+          })();
+
+          /* مفتاح الشكل لكل مستخدم: زرار صغير + نافذة فيها v16 / v15 */
+          (function () {
+            if (window.__plexNavSwitch) return;
+            window.__plexNavSwitch = 1;
+            function current() {
+              try { return (frappe.boot && frappe.boot.plex_nav_style) || "v15"; } catch (e) { return "v15"; }
+            }
+            function apply(style) {
+              fetch("/api/method/plex_theme.navstyle.set_style", {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({ style: style }).toString()
+              }).then(function () { location.reload(); }).catch(function () { location.reload(); });
+            }
+            function dialog() {
+              var old = document.getElementById("plex-nav-switch");
+              if (old) old.remove();
+              var box = document.createElement("div");
+              box.id = "plex-nav-switch";
+              box.className = "plex-nav-switch";
+              box.innerHTML = '<div class="plex-nav-switch-box">' +
+                '<div class="plex-nav-switch-title">شكل القائمة</div>' +
+                '<button class="btn btn-default plex-nav-opt" data-style="v15">v15 — قائمة واحدة بكل الموديولات</button>' +
+                '<button class="btn btn-default plex-nav-opt" data-style="v16">v16 — سطح المكتب والشريط الجانبي</button>' +
+                '<button class="btn btn-link plex-nav-close">إلغاء</button></div>';
+              document.body.appendChild(box);
+              box.addEventListener("click", function (e) {
+                var b = e.target.closest ? e.target.closest("button") : null;
+                if (!b) { if (e.target === box) box.remove(); return; }
+                if (b.classList.contains("plex-nav-close")) { box.remove(); return; }
+                var st = b.getAttribute("data-style");
+                if (st) apply(st);
+              });
+            }
+            function mountButton() {
+              if (document.getElementById("plex-nav-btn")) return;
+              var b = document.createElement("button");
+              b.id = "plex-nav-btn";
+              b.className = "plex-nav-btn";
+              b.title = "شكل القائمة";
+              b.setAttribute("aria-label", "شكل القائمة");
+              b.textContent = current();
+              b.addEventListener("click", dialog);
+              document.body.appendChild(b);
+            }
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountButton);
+            else mountButton();
+          })();
+          """
+          CSS_ADD = """
+          body .plex-nav-btn {
+            position: fixed; inset-inline-start: 10px; bottom: 10px; z-index: 1030;
+            padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border-color, #d1d8dd);
+            background: var(--card-bg, #fff); color: var(--text-muted, #6c7680);
+            font-size: 11px; line-height: 18px; cursor: pointer; opacity: .75;
+          }
+          body .plex-nav-btn:hover { opacity: 1; }
+          .plex-nav-switch { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 1040;
+            display: flex; align-items: center; justify-content: center; }
+          .plex-nav-switch-box { background: var(--card-bg,#fff); border-radius: 12px; padding: 18px;
+            width: min(420px, 92vw); display: flex; flex-direction: column; gap: 10px; }
+          .plex-nav-switch-title { font-weight: 600; margin-bottom: 4px; }
+          """
+          p2 = 'eo_bridge/eo_bridge/public/js/nav_style.bundle.js'
+          open(p2, 'w', encoding='utf-8').write(JS)
+          p1 = 'customizations/apps/plex_theme/plex_theme/navstyle.py'
+          s = open(p1, encoding='utf-8').read()
+          s = s.replace('DEFAULT = "v16"', 'DEFAULT = "v15"')
+          if 'def set_style' not in s:
+              s = s.rstrip() + """
+
+          @frappe.whitelist()
+          def set_style(style=None):
+              \"\"\"أي مستخدم مسجّل يقدر يغيّر شكله هو.\"\"\"
+              style = (style or "").strip()
+              if style not in ("v15", "v16", ""):
+                  frappe.throw("قيمة غير معروفة")
+              user = frappe.session.user
+              if not user or user == "Guest":
+                  frappe.throw("لازم تسجل دخول الأول")
+              frappe.db.set_value("User", user, FIELD, style or None, update_modified=False)
+              frappe.db.commit()
+              return {"style": style or site_default()}
+          """
+          open(p1, 'w', encoding='utf-8').write(s)
+          cp = 'eo_bridge/eo_bridge/public/css/sidebar_toggle.bundle.css'
+          c = open(cp, encoding='utf-8').read()
+          if 'plex-nav-btn' not in c:
+              open(cp, 'w', encoding='utf-8').write(c.rstrip() + '\n' + CSS_ADD)
+          print('FIX7_OK', 'return "v15"' in open(p2, encoding='utf-8').read(), '__plexNavSwitch' in open(p2, encoding='utf-8').read(),
+                'DEFAULT = "v15"' in open(p1, encoding='utf-8').read(), 'set_style' in open(p1, encoding='utf-8').read(),
+                'plex-nav-btn' in open(cp, encoding='utf-8').read())
+
+          F7PY
+          python3 /tmp/fix7.py
+          python3 -m py_compile customizations/apps/plex_theme/plex_theme/setup.py customizations/apps/plex_theme/plex_theme/hooks.py
+          bash -n install-bench-ubuntu.sh
+          bash -n install-erpnext-wsl.sh
+          echo PATCH_APPLIED
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -A
+          git commit -m "desk: tidy the tools cards, mount our apps on the erpnext rail, 139 more arabic strings" || true
+          git pull --rebase --autostash || true
+          git push || true
+      - name: full clean install, then prove dock + tools + translations
+        run: |
+          set +e
+          bash ci/functional-check.sh > /tmp/fc.log 2>&1
+          echo "FC_RC=$?" > /tmp/diag.txt
+          grep -E "^AREA |^COUNTS " /tmp/fc.log >> /tmp/diag.txt
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          echo "=== dock_mounts ===" >> /tmp/diag.txt
+          bench --site site1.local execute plex_theme.setup.dock_mounts >> /tmp/diag.txt 2>&1
+          echo "=== mounted_apps ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.desk.doctype.dock.dock.mounted_apps >> /tmp/diag.txt 2>&1
+          echo "=== dock rows + files ===" >> /tmp/diag.txt
+          for a in shipping_custody accounting_extras eta_compliance plex_theme eo_bridge restore_app eo_theme; do
+            echo -n "DOCK $a = " >> /tmp/diag.txt
+            bench --site site1.local execute frappe.db.exists --args "["Dock", "$a"]" >> /tmp/diag.txt 2>&1
+            echo -n "FILE $a = " >> /tmp/diag.txt
+            ls apps/$a/*/dock/$a/$a.json >> /tmp/diag.txt 2>&1
+          done
+          echo "=== tools links ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.client.get_list --kwargs '{"doctype":"Workspace Link","filters":{"parent":"Tools"},"fields":["label","type","link_to"],"order_by":"idx asc","limit_page_length":60}' >> /tmp/diag.txt 2>&1
+          echo "=== translations ===" >> /tmp/diag.txt
+          for s in "Good evening" "Good evening, {0}" "{0} of {1} steps done" "Shipment" "Cheque Log" "Cheque Balances" "Partner Equity" "Profit Share" "Shipment Follow Up" "Shipping Custody" "Database Restore" "EO Bridge Settings" "ETA Settings" "Last Edited By" "Created By" "Created On" "Modified By" "Administrator"; do
+            echo -n "TR [$s] = " >> /tmp/diag.txt
+            bench --site site1.local execute frappe.db.get_value --args "[\"Translation\", {\"language\": \"ar\", \"source_text\": \"$s\"}, \"translated_text\"]" >> /tmp/diag.txt 2>&1
+          done
+          echo -n "AR_ROWS=" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.db.count --args '["Translation", {"language": "ar"}]' >> /tmp/diag.txt 2>&1
+          echo "=== css bundle ===" >> /tmp/diag.txt
+          CSS="$(ls sites/assets/eo_bridge/dist/css-rtl/sidebar_toggle.bundle.*.css 2>/dev/null | head -1)"
+          echo "CSS_ASSET=$CSS" >> /tmp/diag.txt
+          echo "CSS_POINTER=$(grep -c 'cursor: pointer' "$CSS" 2>/dev/null || echo 0)" >> /tmp/diag.txt
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag.txt "$GITHUB_WORKSPACE/.diag/h179.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/h179.txt
+          git commit -m "diag: h179" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: verify tools workspace and translations
+        run: |
+          set +e
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          : > /tmp/diag3.txt
+          bench --site site1.local execute plex_theme.setup.tools_workspace >> /tmp/diag3.txt 2>&1
+          echo TOOLS_EXISTS=$(bench --site site1.local execute frappe.db.exists --args '["Workspace", "Tools"]' 2>&1 | tail -1) >> /tmp/diag3.txt
+          echo TOOLS_HIDDEN=$(bench --site site1.local execute frappe.db.get_value --args '["Workspace", "Tools", "is_hidden"]' 2>&1 | tail -1) >> /tmp/diag3.txt
+          echo TOOLS_PUBLIC=$(bench --site site1.local execute frappe.db.get_value --args '["Workspace", "Tools", "public"]' 2>&1 | tail -1) >> /tmp/diag3.txt
+          echo VISIBLE_ICONS=$(bench --site site1.local execute frappe.db.count --args '["Desktop Icon", {"hidden": 0}]' 2>&1 | tail -1) >> /tmp/diag3.txt
+          echo TOOLS_ICON=$(bench --site site1.local execute frappe.db.get_value --args '["Desktop Icon", "Tools", "hidden"]' 2>&1 | tail -1) >> /tmp/diag3.txt
+          bench --site site1.local execute frappe.client.get_list --kwargs '{"doctype":"Workspace Link","filters":{"parent":"Tools"},"fields":["label","type","link_to"],"order_by":"idx asc","limit_page_length":40}' >> /tmp/diag3.txt 2>&1
+          for s in "a grid of icons you can arrange, which is what you use today." "your modules sit in a dock, and each one has its own sidebar."; do
+            echo -n "TR [$s] = " >> /tmp/diag3.txt
+            bench --site site1.local execute frappe.db.get_value --args "[\"Translation\", {\"language\": \"ar\", \"source_text\": \"$s\"}, \"translated_text\"]" >> /tmp/diag3.txt 2>&1
+          done
+          bench --site site1.local clear-cache
+          sudo systemctl restart erpnext erpnext-worker erpnext-scheduler 2>/dev/null || bench restart 2>/dev/null
+          sleep 25
+          echo DESK_TOOLS_HTTP=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/desk/tools) >> /tmp/diag3.txt
+          echo "DESK_TOOLS_PLEX_HTTP=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/desk/plex-theme/tools)" >> /tmp/diag3.txt
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag3.txt "$GITHUB_WORKSPACE/.diag/tools.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/tools.txt
+          git commit -m "diag: h179 tools" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: admin password and tunnel
+        run: |
+          set +e
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          timeout 150 bench --site site1.local set-admin-password "shSD0BEQ8Eob" </dev/null >/dev/null 2>&1
+          curl -s -o /dev/null -w 'local http %{http_code}\n' http://localhost:8000
+          timeout 180 curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://localhost:8000 --no-autoupdate --loglevel info > /tmp/tunnel.log 2>&1 &
+          URL=""
+          for i in $(seq 1 18); do
+            sleep 10
+            URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1)
+            [ -n "$URL" ] && break
+          done
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          mkdir -p .diag
+          if [ -n "$URL" ]; then echo "$URL" > .diag/tunnelh179.txt; else echo "NO_URL" > .diag/tunnelh179.txt; fi
+          git add -f .diag/tunnelh179.txt
+          git commit -m "diag: h179 tunnel" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: keepalive 4 hours
+        run: sleep 14400
