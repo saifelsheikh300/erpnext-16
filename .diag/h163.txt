@@ -1,0 +1,109 @@
+INSTALLER_SHA=c5b7f0d33dfde6816064c85a14a57ef5d17028fdb07d82ae6b281b2fd71eeb03
+DISK_BEFORE:
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   60G   85G  42% /
+FC_RC=0
+AREA setup: PASS company=شركة سيف للتجارة warehouse=Goods In Transit - SAIF customer_group=Government supplier_group=Local item_group=Consumable territory=Rest Of The World
+AREA sale: PASS ACC-SINV-2026-00001 docstatus=1 total=200.0 GL debit=360.0 credit=360.0
+AREA purchase: PASS MAT-PRE-2026-00001 docstatus=1 SLE qty=5.0
+AREA stock: PASS MAT-STE-2026-00002 qty 13.0 -> 12.0
+AREA accounting: PASS debit=1640.0 credit=1640.0 gl_rows=10
+AREA eo_bridge: PASS state=processed sales_order=SAL-ORD-2026-00001
+COUNTS invoices=1 debit=1640.0 credit=1640.0
+AREA setup: PASS company=شركة سيف للتجارة warehouse=Goods In Transit - SAIF customer_group=Government supplier_group=Local item_group=Consumable territory=Rest Of The World
+AREA sale: PASS ACC-SINV-2026-00001 docstatus=1 total=200.0 GL debit=360.0 credit=360.0
+AREA purchase: PASS MAT-PRE-2026-00001 docstatus=1 SLE qty=5.0
+AREA stock: PASS MAT-STE-2026-00002 qty 13.0 -> 12.0
+AREA accounting: PASS debit=1640.0 credit=1640.0 gl_rows=10
+AREA eo_bridge: PASS state=processed sales_order=SAL-ORD-2026-00001
+COUNTS invoices=1 debit=1640.0 credit=1640.0
+BACKUP_RC=0
+NEWSITE_RC=0
+RESTORE_RC=0
+AREA backup_restore: source_invoices=1 restored_invoices=1
+=== DISK_LV / DISK_DIAG lines ===
+=== failures ===
+=== disk after ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   67G   78G  47% /
+=== tail 80 of the install log ===
+  أول مرة بس: اقفل الجهاز وافتحه، واستنى دقيقتين، وبعدها افتح
+  http://localhost:8000 من متصفح ويندوز.
+
+  عايز تفتحه من موبايلك وإنت بره البيت؟ شوف README، المحطة 14.
+  عايز تعرف إزاي تشغّل/توقف/تشوف اللوج؟ شوف README، آخر قسم.
+
+  ✔ الفحص الذاتي: كل حاجة تمام.
+
+  ✔ كل الفحوصات عدّت (7 بند).
+
+  محتاج مراجعة — الأوامر الجاهزة:
+    - الوصول من بره: Tailscale مش متصل — سجّل الدخول وبعدها: sudo tailscale serve --bg 8000
+
++ B=/home/runner/frappe/frappe-bench
++ SITE=site1.local
++ cd /home/runner/frappe/frappe-bench
++ . /home/runner/erpnext-passwords.txt
++ FC_FILE=apps/frappe/frappe/_fc.py
++ cat
++ bench --site site1.local execute frappe._fc.run
++ tee /tmp/fc.out
+AREA setup: PASS company=شركة سيف للتجارة warehouse=Goods In Transit - SAIF customer_group=Government supplier_group=Local item_group=Consumable territory=Rest Of The World
+AREA sale: PASS ACC-SINV-2026-00001 docstatus=1 total=200.0 GL debit=360.0 credit=360.0
+AREA purchase: PASS MAT-PRE-2026-00001 docstatus=1 SLE qty=5.0
+AREA stock: PASS MAT-STE-2026-00002 qty 13.0 -> 12.0
+AREA accounting: PASS debit=1640.0 credit=1640.0 gl_rows=10
+AREA eo_bridge: PASS state=processed sales_order=SAL-ORD-2026-00001
+COUNTS invoices=1 debit=1640.0 credit=1640.0
++ grep -E '^AREA |^COUNTS ' /tmp/fc.out
+AREA setup: PASS company=شركة سيف للتجارة warehouse=Goods In Transit - SAIF customer_group=Government supplier_group=Local item_group=Consumable territory=Rest Of The World
+AREA sale: PASS ACC-SINV-2026-00001 docstatus=1 total=200.0 GL debit=360.0 credit=360.0
+AREA purchase: PASS MAT-PRE-2026-00001 docstatus=1 SLE qty=5.0
+AREA stock: PASS MAT-STE-2026-00002 qty 13.0 -> 12.0
+AREA accounting: PASS debit=1640.0 credit=1640.0 gl_rows=10
+AREA eo_bridge: PASS state=processed sales_order=SAL-ORD-2026-00001
+COUNTS invoices=1 debit=1640.0 credit=1640.0
++ echo '=== BACKUP + RESTORE ==='
+=== BACKUP + RESTORE ===
++ bench --site site1.local backup --with-files
++ echo BACKUP_RC=0
+BACKUP_RC=0
+++ ls -t /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_190655-site1_local-database.sql.gz
+++ head -1
++ BK=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_190655-site1_local-database.sql.gz
++ echo BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_190655-site1_local-database.sql.gz
+BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_190655-site1_local-database.sql.gz
+++ grep -E '^COUNTS ' /tmp/fc.out
+++ tail -1
++ SRC_COUNTS='COUNTS invoices=1 debit=1640.0 credit=1640.0'
++ echo 'SOURCE_COUNTS invoices=1 debit=1640.0 credit=1640.0'
+SOURCE_COUNTS invoices=1 debit=1640.0 credit=1640.0
++ '[' -n /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_190655-site1_local-database.sql.gz ']'
++ bench new-site restore.local --db-root-password Jux9prwEqPUMSCa --admin-password B13lstL5PP4 --force
++ NS_RC=0
++ echo NEWSITE_RC=0
+NEWSITE_RC=0
++ '[' 0 '!=' 0 ']'
++ bench --site restore.local restore /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_190655-site1_local-database.sql.gz --db-root-password Jux9prwEqPUMSCa
++ RS_RC=0
++ echo RESTORE_RC=0
+RESTORE_RC=0
++ '[' 0 '!=' 0 ']'
++ tail -5 /tmp/rs.log
+App frappe already installed
+*** Scheduler is disabled ***
+Site restore.local has been restored
++ bench --site restore.local execute frappe._fc.counts
++ grep -E '^COUNTS '
++ sed 's/^COUNTS /RESTORED_COUNTS /'
+RESTORED_COUNTS invoices=1 debit=1640.0 credit=1640.0
+++ printf %s 'COUNTS invoices=1 debit=1640.0 credit=1640.0'
+++ sed -n 's/.*invoices=\([0-9]*\).*/\1/p'
++ SRC_INV=1
+++ bench --site restore.local execute frappe._fc.counts
+++ sed -n 's/^COUNTS invoices=\([0-9]*\).*/\1/p'
+++ tail -1
++ RST_INV=1
++ echo 'AREA backup_restore: source_invoices=1 restored_invoices=1'
+AREA backup_restore: source_invoices=1 restored_invoices=1
++ rm -f apps/frappe/frappe/_fc.py
