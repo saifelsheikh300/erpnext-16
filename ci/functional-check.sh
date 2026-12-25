@@ -96,6 +96,18 @@ def setup():
                         "is_stock_item": 1, "custom_eo_sku": "CI-SKU-1"}).insert(ignore_permissions=True)
     frappe.db.commit()
     state["item"] = "CI-ITEM-1"
+    # seed stock so the sales invoice (update_stock=1) has something to move
+    have = frappe.db.sql("select coalesce(sum(actual_qty),0) from `tabBin` where item_code=%s and warehouse=%s",
+                         ("CI-ITEM-1", wh[0]))[0][0] or 0
+    if have < 5:
+        se = frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": "Material Receipt",
+                             "company": c,
+                             "items": [{"item_code": "CI-ITEM-1", "qty": 10, "basic_rate": 80,
+                                        "t_warehouse": wh[0]}]})
+        se.insert(ignore_permissions=True)
+        se.submit()
+        frappe.db.commit()
+        state["seed_stock"] = se.name
     return "company=%s warehouse=%s customer_group=%s supplier_group=%s item_group=%s territory=%s" % (c, wh[0], cg, sg, ig, tg)
 
 
