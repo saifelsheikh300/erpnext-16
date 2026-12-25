@@ -519,12 +519,14 @@ frappe/bench  →  الموقع (site)  →  erpnext  →  hrms  →  easyorders
 
 **وويندوز؟** bench مش بيشتغل على ويندوز نفسه. الطريق هو **WSL2 + أوبونتو**، وبعدها نفس أمر لينكس بالحرف (7.3).
 
+> **إصدار:** الريبو ده هو **v16** (`erpnext-16`) — بياخد فرع `version-16` من ERPNext وhrms، والتطبيق بقى اسمه `eo_bridge`. ريبو `erpnext` القديم (v15) اتقفل ومش بيتحدّث.
+
 ### 7.1 لينكس: أمر واحد
 
 ```bash
 cd ~
-git clone https://github.com/saifelsheikh300/erpnext.git
-cd erpnext
+git clone https://github.com/saifelsheikh300/erpnext-16.git
+cd erpnext-16
 DB_ROOT_PASSWORD='كلمة-سر-قوية' ADMIN_PASSWORD='كلمة-سر-الإدمن' bash install-bench-ubuntu.sh
 ```
 
@@ -547,8 +549,8 @@ DB_ROOT_PASSWORD='كلمة-سر-قوية' ADMIN_PASSWORD='كلمة-سر-الإد
 
 ```bash
 cd ~
-git clone https://github.com/saifelsheikh300/erpnext.git
-cd erpnext
+git clone https://github.com/saifelsheikh300/erpnext-16.git
+cd erpnext-16
 DB_ROOT_PASSWORD='كلمة-سر-قوية' ADMIN_PASSWORD='كلمة-سر-الإدمن' bash install-bench-macos.sh
 ```
 
@@ -586,8 +588,8 @@ wsl --install -d Ubuntu-24.04
 ```bash
 sudo apt-get update -y
 cd ~
-git clone https://github.com/saifelsheikh300/erpnext.git
-cd erpnext
+git clone https://github.com/saifelsheikh300/erpnext-16.git
+cd erpnext-16
 DB_ROOT_PASSWORD='كلمة-سر-قوية' ADMIN_PASSWORD='كلمة-سر-الإدمن' bash install-bench-ubuntu.sh
 ```
 
