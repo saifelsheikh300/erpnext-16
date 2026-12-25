@@ -73,6 +73,16 @@ def run(pw=None):
         out["company_error"] = str(e)[:300]
     frappe.db.commit()
 
+    # the setup wizard seeds Party Types, Stock Entry Types, UOMs, groups, price lists
+    # and modes of payment; without that call a headless site cannot post a GL entry.
+    try:
+        from erpnext.setup.setup_wizard.operations.install_fixtures import install as _install_fixtures
+        _install_fixtures(country="Egypt")
+        frappe.db.commit()
+        out["fixtures"] = "ok"
+    except Exception as e:
+        out["fixtures_error"] = str(e)[:300]
+
     try:
         if not frappe.get_all("Fiscal Year", limit=1):
             y = getdate(nowdate()).year

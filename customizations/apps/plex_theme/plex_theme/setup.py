@@ -561,6 +561,79 @@ def check():
     }
 
 
+# نصوص إنجليزي لسه بتظهر في واجهة v16 (مش موجودة في ar.po اللي جاي مع Frappe).
+# بنحطها كـTranslation في الداتابيز، فبتتترجم على طول من غير build.
+UI_STRINGS = {
+    "Add attachment": "إرفاق ملف",
+    "Additional Allowed MCP Roles": "أدوار MCP الإضافية المسموحة",
+    "Agent Instructions": "تعليمات الوكيل",
+    "All apps": "كل التطبيقات",
+    "Allowed Doctypes for Guest Uploads": "أنواع المستندات المسموح للزائر برفعها",
+    "A bill to a customer for what you sold.": "فاتورة للعميل عن اللي بعته.",
+    "Background Task": "مهمة في الخلفية",
+    "Background color": "لون الخلفية",
+    "Backup Guide": "دليل النسخ الاحتياطي",
+    "Breadcrumb": "مسار التنقل",
+    "Classic": "كلاسيكي",
+    "Clear Link": "مسح الربط",
+    "Clear all filters": "مسح كل الفلاتر",
+    "Clear the filters to see all records.": "امسح الفلاتر عشان تشوف كل السجلات.",
+    "Collapse sidebar": "طي القائمة الجانبية",
+    "Company Letterhead - Grey": "ترويسة الشركة - رمادي",
+    "Connect MCP clients to": "وصّل عملاء MCP بـ",
+    "Enable Combobox Fields (Beta)": "تفعيل حقول القوائم المنسدلة (تجريبي)",
+    "Enable MCP": "تفعيل MCP",
+    "Enable Snapshot Reports": "تفعيل تقارير اللقطات",
+    "Flow": "التدفق",
+    "Font size": "حجم الخط",
+    "Geo": "الموقع الجغرافي",
+    "Get Advances Received": "جلب الدفعات المقدمة المستلمة",
+    "Integration Guide": "دليل التكامل",
+    "Item": "صنف",
+    "Last Edited By You": "آخر تعديل بواسطتك",
+    "More Options": "خيارات أكثر",
+    "No New Notifications": "مفيش إشعارات جديدة",
+    "Not sent": "لم تُرسل",
+    "Notification categories": "أنواع الإشعارات",
+    "Quotation": "عرض سعر",
+    "Search": "بحث",
+    "Server Name": "اسم السيرفر",
+    "Sidebar Menu": "قائمة الشريط الجانبي",
+    "Snapshot Reports": "تقارير اللقطات",
+    "Sort": "ترتيب",
+    "Submission Queue Timeout": "مهلة طابور الإرسال",
+    "Sync Timeout (Seconds)": "مهلة المزامنة (ثانية)",
+    "Text color": "لون النص",
+    "Text style": "نمط النص",
+    "These roles can connect to MCP in addition to Desk User.": "الأدوار دي تقدر تتصل بـMCP بالإضافة لمستخدم سطح المكتب.",
+    "Today": "النهاردة",
+    "Update Auto Repeat Reference": "تحديث مرجع التكرار التلقائي",
+    "Use Classic Charts": "استخدم الرسوم الكلاسيكية",
+    "User": "مستخدم",
+    "View Documentation": "عرض التوثيق",
+    "You have no new notifications": "مفيش إشعارات جديدة عندك",
+}
+
+
+def ui_translations():
+    """ترجمة نصوص الواجهة اللي v16 سايبها إنجليزي."""
+    added = {}
+    try:
+        for src, ar in UI_STRINGS.items():
+            nm = frappe.db.get_value("Translation", {"language": "ar", "source_text": src})
+            if nm:
+                if frappe.db.get_value("Translation", nm, "translated_text") != ar:
+                    frappe.db.set_value("Translation", nm, "translated_text", ar, update_modified=False)
+            else:
+                frappe.get_doc({"doctype": "Translation", "language": "ar",
+                                "source_text": src, "translated_text": ar}).insert(ignore_permissions=True)
+            added[src] = ar
+        frappe.clear_cache()
+    except Exception as e:
+        return {"count": len(added), "error": str(e)}
+    return {"count": len(added)}
+
+
 def run(repo_dir=None):
     repo = repo_dir or os.environ.get("CUSTOMIZATIONS_DIR")
     if not repo or not os.path.isdir(repo):
@@ -576,7 +649,7 @@ def run(repo_dir=None):
             backup_guide = {"ok": False, "error": str(e)}
     except Exception as e:
         guide = {"ok": False, "error": str(e)}
-    out = {"fields": fields(), "scripts": scripts(repo), "groups": groups(), "workspaces": apply_workspaces(), "languages": languages(), "guide": guide, "backup_guide": backup_guide, "translations": translations(repo), "desktop": desktop()}
+    out = {"fields": fields(), "scripts": scripts(repo), "groups": groups(), "workspaces": apply_workspaces(), "languages": languages(), "guide": guide, "backup_guide": backup_guide, "translations": translations(repo), "desktop": desktop(), "ui_translations": ui_translations()}
     frappe.db.commit(); frappe.clear_cache(); print(out)
     return out
 

@@ -67,7 +67,9 @@
 .body-sidebar .header-title,
 .body-sidebar .sidebar-item-control,
 .body-sidebar .drop-icon {
-  transition: opacity .25s .1s, transform .35s ease;
+  /* the fade starts late and ends exactly when the width finishes (.4s), so no text
+     pixel shows before the panel has opened */
+  transition: opacity .15s .25s, transform .35s ease;
 }
 .body-sidebar-container.shrh-collapsed .body-sidebar .sidebar-item-label,
 .body-sidebar-container.shrh-collapsed .body-sidebar .header-title,
