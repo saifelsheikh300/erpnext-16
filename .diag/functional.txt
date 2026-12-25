@@ -1,78 +1,78 @@
 FUNCTIONAL_RC=0
 === AREA lines ===
-AREA setup: FAIL Could not find Warehouse Type: Transit
-AREA sale: FAIL Cannot select a Group type Customer Group. Please select a non-group Customer Group.
-AREA purchase: FAIL Could not find Supplier Group: All Supplier Groups
+AREA setup: FAIL Supplier Group Name is required
+AREA sale: FAIL 'customer_group'
+AREA purchase: FAIL 'supplier_group'
 AREA stock: FAIL 'item'
-AREA accounting: PASS debit=None credit=None gl_rows=0
-AREA eo_bridge: FAIL [EO Webhook Event, 284lop8f1i]: event_key
-AREA setup: FAIL Could not find Warehouse Type: Transit
-AREA sale: FAIL Cannot select a Group type Customer Group. Please select a non-group Customer Group.
-AREA purchase: FAIL Could not find Supplier Group: All Supplier Groups
+AREA accounting: FAIL no GL entries at all - accounting cannot be proven on an empty ledger
+AREA eo_bridge: FAIL Cannot select a Group type Customer Group. Please select a non-group Customer Group.
+AREA setup: FAIL Supplier Group Name is required
+AREA sale: FAIL 'customer_group'
+AREA purchase: FAIL 'supplier_group'
 AREA stock: FAIL 'item'
-AREA accounting: PASS debit=None credit=None gl_rows=0
-AREA eo_bridge: FAIL [EO Webhook Event, 284lop8f1i]: event_key
+AREA accounting: FAIL no GL entries at all - accounting cannot be proven on an empty ledger
+AREA eo_bridge: FAIL Cannot select a Group type Customer Group. Please select a non-group Customer Group.
 AREA backup_restore: source_invoices=0 restored_invoices=?
 === counts ===
 COUNTS invoices=0 debit=None credit=None
 COUNTS invoices=0 debit=None credit=None
 BACKUP_RC=0
-BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
+BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_155817-site1_local-database.sql.gz
 SOURCE_COUNTS invoices=0 debit=None credit=None
 NEWSITE_RC=0
 RESTORE_RC=2
 === failures (tracebacks) ===
-    )
-frappe.exceptions.MandatoryError: [EO Webhook Event, 284lop8f1i]: event_key
-AREA setup: FAIL Could not find Warehouse Type: Transit
-AREA sale: FAIL Cannot select a Group type Customer Group. Please select a non-group Customer Group.
-AREA purchase: FAIL Could not find Supplier Group: All Supplier Groups
+    raise exc
+frappe.exceptions.ValidationError: Cannot select a Group type Customer Group. Please select a non-group Customer Group.
+AREA setup: FAIL Supplier Group Name is required
+AREA sale: FAIL 'customer_group'
+AREA purchase: FAIL 'supplier_group'
 AREA stock: FAIL 'item'
-AREA accounting: PASS debit=None credit=None gl_rows=0
-AREA eo_bridge: FAIL [EO Webhook Event, 284lop8f1i]: event_key
+AREA accounting: FAIL no GL entries at all - accounting cannot be proven on an empty ledger
+AREA eo_bridge: FAIL Cannot select a Group type Customer Group. Please select a non-group Customer Group.
 COUNTS invoices=0 debit=None credit=None
 + grep -E '^AREA |^COUNTS ' /tmp/fc.out
-AREA setup: FAIL Could not find Warehouse Type: Transit
-AREA sale: FAIL Cannot select a Group type Customer Group. Please select a non-group Customer Group.
-AREA purchase: FAIL Could not find Supplier Group: All Supplier Groups
+AREA setup: FAIL Supplier Group Name is required
+AREA sale: FAIL 'customer_group'
+AREA purchase: FAIL 'supplier_group'
 AREA stock: FAIL 'item'
-AREA accounting: PASS debit=None credit=None gl_rows=0
-AREA eo_bridge: FAIL [EO Webhook Event, 284lop8f1i]: event_key
+AREA accounting: FAIL no GL entries at all - accounting cannot be proven on an empty ledger
+AREA eo_bridge: FAIL Cannot select a Group type Customer Group. Please select a non-group Customer Group.
 COUNTS invoices=0 debit=None credit=None
 + echo '=== BACKUP + RESTORE ==='
 === BACKUP + RESTORE ===
 + bench --site site1.local backup --with-files
 + echo BACKUP_RC=0
 BACKUP_RC=0
-++ ls -t /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153803-site1_local-database.sql.gz /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
+++ ls -t /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_155806-site1_local-database.sql.gz /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_155817-site1_local-database.sql.gz
 ++ head -1
-+ BK=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
-+ echo BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
-BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
++ BK=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_155817-site1_local-database.sql.gz
++ echo BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_155817-site1_local-database.sql.gz
+BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_155817-site1_local-database.sql.gz
 ++ grep -E '^COUNTS ' /tmp/fc.out
 === last 40 lines ===
-+ echo '=== BACKUP + RESTORE ==='
-=== BACKUP + RESTORE ===
-+ bench --site site1.local backup --with-files
-+ echo BACKUP_RC=0
-BACKUP_RC=0
-++ ls -t /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153803-site1_local-database.sql.gz /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
-++ head -1
-+ BK=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
-+ echo BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
-BACKUP_FILE=/home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz
-++ grep -E '^COUNTS ' /tmp/fc.out
 ++ tail -1
 + SRC_COUNTS='COUNTS invoices=0 debit=None credit=None'
 + echo 'SOURCE_COUNTS invoices=0 debit=None credit=None'
 SOURCE_COUNTS invoices=0 debit=None credit=None
-+ '[' -n /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz ']'
-+ bench new-site restore.local --db-root-password vyjxubQrpW2aPs --admin-password OsBNsayOjok --force
++ '[' -n /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_155817-site1_local-database.sql.gz ']'
++ bench new-site restore.local --db-root-password HAE70KPXIvet1EG0 --admin-password MTRf3Hg8AM0i --force
++ NS_RC=0
 + echo NEWSITE_RC=0
 NEWSITE_RC=0
-+ bench --site restore.local restore /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_153943-site1_local-database.sql.gz --db-root-password vyjxubQrpW2aPs --yes
++ '[' 0 '!=' 0 ']'
++ bench --site restore.local restore /home/runner/frappe/frappe-bench/sites/site1.local/private/backups/20261225_155817-site1_local-database.sql.gz --db-root-password HAE70KPXIvet1EG0 --yes
++ RS_RC=2
 + echo RESTORE_RC=2
 RESTORE_RC=2
++ '[' 2 '!=' 0 ']'
++ echo '--- restore failure ---'
+--- restore failure ---
++ tail -15 /tmp/rs.log
+Usage: bench  restore [OPTIONS] SQL_FILE_PATH
+Try 'bench  restore --help' for help.
+
+Error: No such option '--yes'.
 + tail -5 /tmp/rs.log
 Usage: bench  restore [OPTIONS] SQL_FILE_PATH
 Try 'bench  restore --help' for help.
