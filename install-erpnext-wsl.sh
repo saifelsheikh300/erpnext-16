@@ -8114,6 +8114,22 @@ configure_tailscale_funnel
 # doctor.sh بيفحص كل حاجة ويصلّحها لوحده؛ مش بنعلن نجاح غير لما يرجع بنجاح.
 STAGE="15/$TOTAL  الفحص الذاتي النهائي"
 say "15/$TOTAL  الفحص الذاتي النهائي"
+# ------------------------------------------------- 15.x) تهيئة الموقع الافتراضية
+# عملة الشركة، منطقة زمنية، قوائم أسعار، ومجموعات موردين/عملاء/مناطق/أصناف — من غيرها
+# أول فاتورة أو أمر شراء بيفشل على سايت جديد. كل خطوة idempotent.
+BOOTSTRAP_SRC="$SRC/$REPO_NAME-main/customizations/site_bootstrap.py"
+if [ -f "$BOOTSTRAP_SRC" ]; then
+  cd "$BENCH_DIR"
+  cp "$BOOTSTRAP_SRC" apps/frappe/frappe/_site_bootstrap.py
+  if bench --site "$SITE" execute frappe._site_bootstrap.run >> /tmp/bootstrap.log 2>&1; then
+    ok "تهيئة الموقع الافتراضية: عملة ومنطقة زمنية وقوائم أسعار ومجموعات جاهزة"
+  else
+    warn "تهيئة الموقع الافتراضية رجّعت خطأ؛ شوف /tmp/bootstrap.log"
+    tail -20 /tmp/bootstrap.log 2>/dev/null
+  fi
+  rm -f apps/frappe/frappe/_site_bootstrap.py
+fi
+
 DOCTOR_SH="$SRC/$REPO_NAME-main/customizations/doctor.sh"
 DOCTOR_OK=0
 if [ -f "$DOCTOR_SH" ]; then

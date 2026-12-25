@@ -122,9 +122,31 @@ cp "/mnt/c/Users/kanare/Downloads/install-erpnext-wsl.sh" ~
 bash ~/install-erpnext-wsl.sh
 ```
 
-**المفروض يحصل بعده:** بيطلب باسورد sudo مرة واحدة (باسورد يوزر أوبونتو)، وبعدها بيطبع 15 مرحلة، وفي الآخر ملخص فيه لينك النظام والمستخدم والباسورد.
+**المفروض يحصل بعده:** بيطلب باسورد sudo مرة واحدة (باسورد يوزر أوبونتو)، وبعدها بيطبع 16 مرحلة، وفي الآخر ملخص فيه لينك النظام والمستخدم والباسورد.
 
 **لو محصلش:** متشغّلوش تاني على طول، شوف [لو السكربت فشل](#لو-السكربت-فشل) تحت.
+
+### ٢.٣-أ التهيئة الافتراضية (بتحصل لوحدها في آخر التثبيت)
+
+المثبّت بيعمل خطوة زيادة بعد ما يركّب الموقع اسمها **تهيئة الموقع الافتراضية** (`customizations/site_bootstrap.py`). من غيرها السايت الجديد بيفضل على عملة Frappe الافتراضية (روبية) ومن غير قوائم أسعار ولا مجموعات، وأول فاتورة مبيعات أو أمر شراء بيرفضوا يتحفظوا.
+
+**اللي بتعمله:**
+
+1. عملة الشركة (جنيه مصري) في `System Settings` و`Global Defaults`.
+2. المنطقة الزمنية `Africa/Cairo` وبلد `Egypt` — مش بتفضل فاضية.
+3. قوائم الأسعار: `Standard Selling` و`Standard Buying` و`Standard`، ومربوطة في إعدادات البيع والشراء.
+4. مجموعات كاملة: عميل (`Individual`)، مورد (`Local`)، منطقة (`Egypt`)، أصناف (`Products`)، ونوع مخزن `Transit`، ووحدة `Nos`.
+5. شركة وفترة مالية لو مفيش، و`setup_complete=1`، والواجهة عربي.
+
+**المفروض تشوفه في آخر التثبيت:**
+
+```text
+✔ تهيئة الموقع الافتراضية: عملة ومنطقة زمنية وقوائم أسعار ومجموعات جاهزة
+```
+
+**لو شفت `⚠` بدالها:** شوف `/tmp/bootstrap.log`. الخطوة مش بتوقف التثبيت، بس معناها إن أول فاتورة ممكن ترفض — ابعت اللوج.
+
+**إزاي تتأكد بنفسك بعد الدخول:** جرّب تحفظ فاتورة مبيعات بأي عميل وصنف. لو اتحفظت من غير ما تفتح `System Settings` ولا تعمل قوائم أسعار، يبقى التهيئة تمام.
 
 ### ٢.٣-ب أوامر جاهزة (تركيب + إعادة + فحص)
 
@@ -133,7 +155,7 @@ bash ~/install-erpnext-wsl.sh
 **التركيب وبعده الفحص تلقائيًا:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-erpnext-wsl.sh -o ~/install-erpnext-wsl.sh && { bash ~/install-erpnext-wsl.sh; bash ~/src/erpnext-main/customizations/doctor.sh; }
+curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-erpnext-wsl.sh -o ~/install-erpnext-wsl.sh && { bash ~/install-erpnext-wsl.sh; bash ~/src/erpnext-16-main/customizations/doctor.sh; }
 ```
 
 الفاصلة المنقوطة (`;`) مقصودة: **الفحص بيشتغل حتى لو المثبّت رجع بخطأ**.
@@ -147,7 +169,7 @@ curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/ins
 **الفحص والإصلاح في أي وقت بعد كده** (مسار doctor على WSL مختلف عن أوبونتو العادي):
 
 ```bash
-bash ~/src/erpnext-main/customizations/doctor.sh
+bash ~/src/erpnext-16-main/customizations/doctor.sh
 ```
 
 ### ٢.٤ شوف الباسوردات
@@ -413,7 +435,7 @@ bench --site site1.local migrate
 
 ```bash
 cd ~/frappe/frappe-bench
-bench get-app --branch version-15 https://github.com/frappe/hrms
+bench get-app --branch version-16 https://github.com/frappe/hrms
 bench --site site1.local install-app hrms
 bench --site site1.local migrate
 ```
