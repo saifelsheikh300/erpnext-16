@@ -1,0 +1,54 @@
+name: h167
+on:
+  push:
+    paths:
+      - '.github/workflows/h167.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: desktop tiles always show a hand cursor
+        run: |
+          set -euo pipefail
+          base64 -d > /tmp/cursor.patch <<'B64PATCH'
+          ZGlmZiAtLWdpdCBhL2VvX2JyaWRnZS9lb19icmlkZ2UvcHVibGljL2Nzcy9zaWRlYmFyX3RvZ2dsZS5idW5kbGUuY3NzIGIvZW9fYnJpZGdlL2VvX2JyaWRnZS9wdWJsaWMvY3NzL3NpZGViYXJfdG9nZ2xlLmJ1bmRsZS5jc3MKaW5kZXggN2NiNDA0Ny4uZmY0NzVm
+          MiAxMDA2NDQKLS0tIGEvZW9fYnJpZGdlL2VvX2JyaWRnZS9wdWJsaWMvY3NzL3NpZGViYXJfdG9nZ2xlLmJ1bmRsZS5jc3MKKysrIGIvZW9fYnJpZGdlL2VvX2JyaWRnZS9wdWJsaWMvY3NzL3NpZGViYXJfdG9nZ2xlLmJ1bmRsZS5jc3MKQEAgLTE2Niw2ICsxNjYs
+          MTkgQEAKICAgbGluZS1oZWlnaHQ6IDEuMjUgIWltcG9ydGFudDsKIH0KIAorLyog2KfZhNmF2LHYqNi52KfYqiDZgdmKINi02KjZg9ipINiz2LfYrSDYp9mE2YXZg9iq2Kg6INin2YTZhdik2LTYsSDZhNin2LLZhSDZitio2YLZiSDYpdmK2K8gKHBvaW50ZXIpINi5
+          2YTZiSDYp9mE2YXYsdio2LkKKyAgINmI2LnZhNmJINin2LPZhdmH2Iwg2YjZhdmB2YrYtCDYqtit2K/ZitivINmG2LUg2YHZiNmCINin2YTYp9iz2YUgKNmD2KfZhiDYqNmK2LfZhNmR2Lkg2YXYpNi02LEg2YPYqtin2KjYqSDYudmE2Ykg2KjYudi2INin2YTYo9is
+          2YfYstipCisgICDZg9ij2YbZhyDZh9mK2KfYrtivINmD2KrYp9io2KkpLiDYqNmG2LrYt9mKINin2YTZhdix2KjYuSDYs9mI2KfYoSDZg9in2YYgPGE+INij2YggPGRpdj7YjCDZiNis2YjZkdmHINij2Ygg2KjYsdmHCisgICAuaWNvbnMtY29udGFpbmVy2Iwg2YjY
+          qNmG2YXZhti5INiq2K3Yr9mK2K8g2KfZhNmG2LUg2KfZhNmE2Yog2KjZitis2LHZkSDZhdi52KfZhyDZhdik2LTYsSBJLWJlYW0uICovCisuZGVza3RvcC1pY29uLAorLmRlc2t0b3AtaWNvbiAqLAorLmljb25zLWNvbnRhaW5lciAuZGVza3RvcC1pY29uLAorLmlj
+          b25zLWNvbnRhaW5lciAuZGVza3RvcC1pY29uICogeworICBjdXJzb3I6IHBvaW50ZXIgIWltcG9ydGFudDsKKyAgLXdlYmtpdC11c2VyLXNlbGVjdDogbm9uZSAhaW1wb3J0YW50OworICB1c2VyLXNlbGVjdDogbm9uZSAhaW1wb3J0YW50OworfQorCiAvKiBGYWxs
+          YmFjayDZgdmC2Lc6IEZyYXBwZSBDaGFydHMg2KjZitiz2YrYqCDYudmG2KfYtdixINmC2YrYp9izINmF2K7ZgdmK2Kkg2LnZhNmJIGxlZnQ6LTk5OTlweNiMINmI2YHZiiBSVEwKICAgINiv2Ycg2KjZitmF2K/ZkSDYudix2LYg2KfZhNi12YHYrdipINmE2YAxMSDY
+          o9mE2YEg2KjZg9iz2YQg2YjZiti32YTZkdi5INiz2YPYsdmI2YQg2KjYp9ixINij2YHZgtmKINiq2K3YqiDZg9mEINi12YHYrdipLgogICAg2KfZhNil2LXZhNin2K0g2KfZhNit2YLZitmC2Yog2YHZiiDYp9mE2YBKUyAo2KXYstin2YTYqSDYp9mE2LnZhtin2LXY
+          sSDYr9mKKdiMINmI2K/ZhyDYtNio2YPYqSDYo9mF2KfZhi4gKi8K
+          B64PATCH
+          git apply --whitespace=nowarn /tmp/cursor.patch
+          grep -c "cursor: pointer !important" eo_bridge/eo_bridge/public/css/sidebar_toggle.bundle.css
+          echo PATCH_APPLIED
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -A
+          git commit -m "ui: desktop tiles show a pointer cursor and never a text caret" || true
+          git pull --rebase --autostash || true
+          git push || true
+      - name: diag
+        run: |
+          set -euo pipefail
+          mkdir -p .diag
+          {
+            echo "H167_SHA=$(git rev-parse HEAD)"
+            sed -n '/المربعات في شبكة سطح المكتب/,+12p' eo_bridge/eo_bridge/public/css/sidebar_toggle.bundle.css
+            sha256sum eo_bridge/eo_bridge/public/css/sidebar_toggle.bundle.css
+          } > .diag/h167.txt
+          cat .diag/h167.txt
+          git add .diag/h167.txt
+          git commit -m "diag: h167" || true
+          git pull --rebase --autostash || true
+          git push || true
