@@ -1,0 +1,165 @@
+name: h171
+on:
+  push:
+    paths:
+      - '.github/workflows/h171.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools cards, dock mount, arabic strings
+        run: |
+          set -euo pipefail
+          base64 -d > /tmp/d3.patch.gz <<'B64PATCH'
+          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
+          B64PATCH
+          gunzip -c /tmp/d3.patch.gz > /tmp/d3.patch
+          git apply --whitespace=nowarn /tmp/d3.patch
+          grep -c "def dock_mounts" customizations/apps/plex_theme/plex_theme/setup.py
+          grep -c "TOOLS_CARDS" customizations/apps/plex_theme/plex_theme/setup.py
+          grep -c "UI_STRINGS.update" customizations/apps/plex_theme/plex_theme/setup.py
+          python3 - <<'PY'
+          import re
+          s = open('customizations/apps/plex_theme/plex_theme/setup.py', encoding='utf-8').read()
+          i = s.index('UI_STRINGS.update({')
+          j = s.index('\n})', i) + 3
+          block = s[i:j]
+          f = 'customizations/apply-arabic-fixes.py'
+          t = open(f, encoding='utf-8').read()
+          if 'UI_STRINGS.update(' not in t:
+              k = t.index('UI_STRINGS = {')
+              e = t.index('\n', k) + 1
+              t = t[:e] + '\n\n' + block + '\n' + t[e:]
+              open(f, 'w', encoding='utf-8').write(t)
+          print('synced lines', block.count('\n'))
+          PY
+          python3 -m py_compile customizations/apps/plex_theme/plex_theme/setup.py customizations/apply-arabic-fixes.py
+          echo PATCH_APPLIED
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -A
+          git commit -m "desk: tidy the tools cards, mount our apps on the erpnext rail, 139 more arabic strings" || true
+          git pull --rebase --autostash || true
+          git push || true
+      - name: full clean install, then prove dock + tools + translations
+        run: |
+          set +e
+          bash ci/functional-check.sh > /tmp/fc.log 2>&1
+          echo "FC_RC=$?" > /tmp/diag.txt
+          grep -E "^AREA |^COUNTS " /tmp/fc.log >> /tmp/diag.txt
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          echo "=== dock_mounts ===" >> /tmp/diag.txt
+          bench --site site1.local execute plex_theme.setup.dock_mounts >> /tmp/diag.txt 2>&1
+          echo "=== mounted_apps ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.desk.doctype.dock.dock.mounted_apps >> /tmp/diag.txt 2>&1
+          echo "=== dock rows + files ===" >> /tmp/diag.txt
+          for a in shipping_custody accounting_extras eta_compliance plex_theme eo_bridge restore_app eo_theme; do
+            echo -n "DOCK $a = " >> /tmp/diag.txt
+            bench --site site1.local execute frappe.db.exists --args "[\"Dock\", \"$a\"]" >> /tmp/diag.txt 2>&1
+            echo -n "FILE $a = " >> /tmp/diag.txt
+            ls apps/$a/*/dock/$a/$a.json >> /tmp/diag.txt 2>&1
+          done
+          echo "=== tools links ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.client.get_list --kwargs '{"doctype":"Workspace Link","filters":{"parent":"Tools"},"fields":["label","type","link_to"],"order_by":"idx asc","limit_page_length":60}' >> /tmp/diag.txt 2>&1
+          echo "=== translations ===" >> /tmp/diag.txt
+          for s in "Good evening" "Good evening, {0}" "{0} of {1} steps done" "Shipment" "Cheque Log" "Cheque Balances" "Partner Equity" "Profit Share" "Shipment Follow Up" "Shipping Custody" "Database Restore" "EO Bridge Settings" "ETA Settings" "Last Edited By" "Created By" "Created On" "Modified By" "Administrator"; do
+            echo -n "TR [$s] = " >> /tmp/diag.txt
+            bench --site site1.local execute frappe.db.get_value --args "[\"Translation\", {\"language\":\"ar\",\"source_text\":\"$s\"}, \"translated_text\"]" >> /tmp/diag.txt 2>&1
+          done
+          echo -n "AR_ROWS=" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.db.count --args '["Translation", {"language": "ar"}]' >> /tmp/diag.txt 2>&1
+          echo "=== css bundle ===" >> /tmp/diag.txt
+          CSS="$(ls sites/assets/eo_bridge/dist/css-rtl/sidebar_toggle.bundle.*.css 2>/dev/null | head -1)"
+          echo "CSS_ASSET=$CSS" >> /tmp/diag.txt
+          echo "CSS_POINTER=$(grep -c 'cursor: pointer' "$CSS" 2>/dev/null || echo 0)" >> /tmp/diag.txt
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag.txt "$GITHUB_WORKSPACE/.diag/h171.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/h171.txt
+          git commit -m "diag: h171" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: enable demo auto-login
+        run: |
+          set +e
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          bench --site site1.local set-config demo_auto_login 1
+          bench --site site1.local execute plex_theme.setup.demo_user >> /tmp/diag2.txt 2>&1
+          bench --site site1.local clear-cache
+          sudo systemctl restart erpnext erpnext-worker erpnext-scheduler 2>/dev/null || bench restart 2>/dev/null
+          sleep 25
+          rm -f /tmp/cj
+          echo "ROOT=$(curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}' http://localhost:8000/)" >> /tmp/diag2.txt
+          curl -s -c /tmp/cj -o /dev/null http://localhost:8000/desk
+          echo "WHO=$(curl -s -b /tmp/cj http://localhost:8000/api/method/frappe.auth.get_logged_user)" >> /tmp/diag2.txt
+          echo "DESK_AS_GUEST=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/desk)" >> /tmp/diag2.txt
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag2.txt "$GITHUB_WORKSPACE/.diag/demo.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/demo.txt
+          git commit -m "diag: h171 demo login" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: admin password and tunnel
+        run: |
+          set +e
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          timeout 150 bench --site site1.local set-admin-password "shSD0BEQ8Eob" </dev/null >/dev/null 2>&1
+          curl -s -o /dev/null -w 'local http %{http_code}\n' http://localhost:8000
+          timeout 180 curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://localhost:8000 --no-autoupdate --loglevel info > /tmp/tunnel.log 2>&1 &
+          URL=""
+          for i in $(seq 1 18); do
+            sleep 10
+            URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1)
+            [ -n "$URL" ] && break
+          done
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          mkdir -p .diag
+          if [ -n "$URL" ]; then echo "$URL" > .diag/tunnelh171.txt; else echo "NO_URL" > .diag/tunnelh171.txt; fi
+          git add -f .diag/tunnelh171.txt
+          git commit -m "diag: h171 tunnel" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: keepalive 4 hours
+        run: sleep 14400
