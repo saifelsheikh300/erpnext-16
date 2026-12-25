@@ -1,0 +1,41 @@
+name: h163
+on:
+  push:
+    paths:
+      - '.github/workflows/h163.yml'
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: full clean install with the current installer
+        run: |
+          set +e
+          {
+            echo "INSTALLER_SHA=$(sha256sum install-bench-ubuntu.sh | cut -d' ' -f1)"
+            echo "DISK_BEFORE:"
+            df -h /
+          } > /tmp/diag.txt
+          bash ci/functional-check.sh > /tmp/fc.log 2>&1
+          echo "FC_RC=$?" >> /tmp/diag.txt
+          grep -E "^AREA |^COUNTS |^RESTORE_RC|^NEWSITE_RC|^BACKUP_RC" /tmp/fc.log >> /tmp/diag.txt
+          echo "=== DISK_LV / DISK_DIAG lines ===" >> /tmp/diag.txt
+          grep -n "DISK_LV\|DISK_DIAG\|DISK_CACHE_TRIMMED" /tmp/fc.log >> /tmp/diag.txt
+          echo "=== failures ===" >> /tmp/diag.txt
+          grep -n "وقفت في المرحلة\|No space left\|unbound variable\|write error" /tmp/fc.log | head -20 >> /tmp/diag.txt
+          echo "=== disk after ===" >> /tmp/diag.txt
+          df -h / >> /tmp/diag.txt 2>&1
+          echo "=== tail 80 of the install log ===" >> /tmp/diag.txt
+          tail -80 /tmp/fc.log >> /tmp/diag.txt
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag.txt "$GITHUB_WORKSPACE/.diag/h163.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/h163.txt
+          git commit -m "diag: h163" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
