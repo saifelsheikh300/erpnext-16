@@ -1,0 +1,62 @@
+name: h168
+on:
+  push:
+    paths:
+      - '.github/workflows/h168.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: avatar gets a pointer cursor
+        run: |
+          set -euo pipefail
+          base64 -d > /tmp/avatar.patch <<'B64PATCH'
+          ZGlmZiAtLWdpdCBhL2VvX2JyaWRnZS9lb19icmlkZ2UvcHVibGljL2Nzcy9zaWRlYmFyX3RvZ2dsZS5idW5kbGUuY3NzIGIvZW9fYnJpZGdlL2VvX2JyaWRnZS9wdWJsaWMvY3NzL3NpZGViYXJfdG9nZ2xlLmJ1bmRsZS5jc3MKaW5kZXggZmY0NzVmMi4uNGM0Mjhi
+          NSAxMDA2NDQKLS0tIGEvZW9fYnJpZGdlL2VvX2JyaWRnZS9wdWJsaWMvY3NzL3NpZGViYXJfdG9nZ2xlLmJ1bmRsZS5jc3MKKysrIGIvZW9fYnJpZGdlL2VvX2JyaWRnZS9wdWJsaWMvY3NzL3NpZGViYXJfdG9nZ2xlLmJ1bmRsZS5jc3MKQEAgLTE2Niw2ICsxNjYs
+          MjIgQEAKICAgbGluZS1oZWlnaHQ6IDEuMjUgIWltcG9ydGFudDsKIH0KIAorLyog2KPZgdin2KrYp9ixINin2YTZhdiz2KrYrtiv2YUg2YHZiNmCICjYp9mE2K/Yp9im2LHYqSDYp9mE2YTZiiDZgdmK2YfYpyDYo9mI2YQg2K3YsdmBINmF2YYg2KfZhNin2LPZhSk6
+          INin2YTYrdin2YjZitipIGAuZGVza3RvcC1hdmF0YXJgCisgICDYudmG2K8gRnJhcHBlINio2YBjdXJzb3I6IGF1dG/YjCDZgdin2YTZhdik2LTYsSDZgdmI2YLZh9inINio2YrYt9mE2Lkg2LPZh9mFINij2YggSS1iZWFtINio2K/ZhCDYpdmK2K/YjCDZhdi5INil
+          2YbZh9inCisgICDYstix2KfYsSDYqNmK2YHYqtitINmC2KfYptmF2Kkg2KfZhNmF2LPYqtiu2K/ZhS4g2KjZhtiu2YTZitmH2KcgcG9pbnRlciDZiNmG2YXZhti5INiq2K3Yr9mK2K8g2KfZhNmG2LUg2KzZiNin2YfYpy4gKi8KKy5kZXNrdG9wLWF2YXRhciwKKy5k
+          ZXNrdG9wLWF2YXRhciAqLAorLm5hdmJhci11c2VyLW1lbnUsCisubmF2YmFyLXVzZXItbWVudSAqLAorLm5hdmJhciAuYXZhdGFyLAorLm5hdmJhciAuYXZhdGFyICosCisubmF2YmFyIC5hdmF0YXItZnJhbWUsCisubmF2YmFyIC5kcm9wZG93bi10b2dnbGUgewor
+          ICBjdXJzb3I6IHBvaW50ZXIgIWltcG9ydGFudDsKKyAgLXdlYmtpdC11c2VyLXNlbGVjdDogbm9uZSAhaW1wb3J0YW50OworICB1c2VyLXNlbGVjdDogbm9uZSAhaW1wb3J0YW50OworfQorCiAvKiDYp9mE2YXYsdio2LnYp9iqINmB2Yog2LTYqNmD2Kkg2LPYt9it
+          INin2YTZhdmD2KrYqDog2KfZhNmF2KTYtNixINmE2KfYstmFINmK2KjZgtmJINil2YrYryAocG9pbnRlcikg2LnZhNmJINin2YTZhdix2KjYuQogICAg2YjYudmE2Ykg2KfYs9mF2YfYjCDZiNmF2YHZiti0INiq2K3Yr9mK2K8g2YbYtSDZgdmI2YIg2KfZhNin2LPZ
+          hSAo2YPYp9mGINio2YrYt9mE2ZHYuSDZhdik2LTYsSDZg9iq2KfYqNipINi52YTZiSDYqNi52LYg2KfZhNij2KzZh9iy2KkKICAgINmD2KPZhtmHINmH2YrYp9iu2K8g2YPYqtin2KjYqSkuINio2YbYuti32Yog2KfZhNmF2LHYqNi5INiz2YjYp9ihINmD2KfZhiA8
+          YT4g2KPZiCA8ZGl2PtiMINmI2KzZiNmR2Ycg2KPZiCDYqNix2YcK
+          B64PATCH
+          git apply --whitespace=nowarn /tmp/avatar.patch
+          grep -c "cursor: pointer !important" eo_bridge/eo_bridge/public/css/sidebar_toggle.bundle.css
+          echo PATCH_APPLIED
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -A
+          git commit -m "ui: the navbar avatar shows a pointer cursor" || true
+          git pull --rebase --autostash || true
+          git push || true
+      - name: full clean install, then prove the rules reach the desk
+        run: |
+          set +e
+          bash ci/functional-check.sh > /tmp/fc.log 2>&1
+          echo "FC_RC=$?" > /tmp/diag.txt
+          grep -E "^AREA |^COUNTS " /tmp/fc.log >> /tmp/diag.txt
+          B="$HOME/frappe/frappe-bench"
+          cd "$B" || exit 0
+          CSS="$(ls sites/assets/eo_bridge/dist/css-rtl/sidebar_toggle.bundle.*.css 2>/dev/null | head -1)"
+          echo "CSS_ASSET=$CSS" >> /tmp/diag.txt
+          echo "CSS_HAS_DESKTOP_AVATAR=$(grep -c 'desktop-avatar' "$CSS" 2>/dev/null || echo 0)" >> /tmp/diag.txt
+          echo "CSS_HAS_DESKTOP_ICON_POINTER=$(grep -o 'desktop-icon[^}]*cursor:pointer' "$CSS" 2>/dev/null | head -1 | cut -c1-80)" >> /tmp/diag.txt
+          echo "DESK_HTML_REFS=$(curl -s http://localhost:8000/desk | grep -o 'sidebar_toggle.bundle[^\"'"'"']*css' | head -1)" >> /tmp/diag.txt
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag.txt "$GITHUB_WORKSPACE/.diag/h168.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/h168.txt
+          git commit -m "diag: h168" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
