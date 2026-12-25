@@ -109,9 +109,9 @@ TOOLS_CARDS = [
         ("إعدادات إيزي أوردرز", "EO Bridge Settings", "DocType", 0),
     ]),
     ("إعدادات النظام", [
-        ("إعدادات النظام", "System", "Workspace", 0),
-        ("التكاملات", "Integrations", "Workspace", 0),
-        ("المستخدمون", "Users", "Workspace", 0),
+        ("إعدادات النظام", "System Settings", "DocType", 0),
+        ("المستخدمون", "User", "DocType", 0),
+        ("الأدوار والصلاحيات", "Role", "DocType", 0),
     ]),
 ]
 

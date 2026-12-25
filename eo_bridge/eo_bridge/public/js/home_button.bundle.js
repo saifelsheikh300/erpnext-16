@@ -1,7 +1,7 @@
 /* زرار الرئيسية: لوجو ERPNext اللي فوق بيرجّع لسطح المكتب (/desk/desktop). */
 (function () {
   var TARGET = "/desk/desktop";
-  var SEL = ".navbar-home, #brand-logo, .navbar .app-logo, .navbar-brand, .navbar .navbar-brand";
+  var SEL = ".navbar-home, #brand-logo, .dock-logo, .sidebar-header .header-logo, .navbar .app-logo, .navbar-brand";
 
   function wire() {
     var nodes = document.querySelectorAll(SEL);
