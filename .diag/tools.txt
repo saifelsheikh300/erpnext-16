@@ -1,7 +1,7 @@
 Traceback (most recent call last):
   File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 310, in execute
     ret = frappe.get_attr(method)(*fn_args, **fn_kwargs)
-  File "/home/runner/frappe/frappe-bench/apps/plex_theme/plex_theme/setup.py", line 381, in tools_workspace
+  File "/home/runner/frappe/frappe-bench/apps/plex_theme/plex_theme/setup.py", line 382, in tools_workspace
     ws.save()
     ~~~~~~~^^
   File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 809, in save
