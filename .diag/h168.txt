@@ -1,0 +1,20 @@
+FC_RC=0
+AREA setup: PASS company=شركة سيف للتجارة warehouse=Goods In Transit - SAIF customer_group=Government supplier_group=Local item_group=Consumable territory=Rest Of The World
+AREA sale: PASS ACC-SINV-2026-00001 docstatus=1 total=200.0 GL debit=360.0 credit=360.0
+AREA purchase: PASS MAT-PRE-2026-00001 docstatus=1 SLE qty=5.0
+AREA stock: PASS MAT-STE-2026-00002 qty 13.0 -> 12.0
+AREA accounting: PASS debit=1640.0 credit=1640.0 gl_rows=10
+AREA eo_bridge: PASS state=processed sales_order=SAL-ORD-2026-00001
+COUNTS invoices=1 debit=1640.0 credit=1640.0
+AREA setup: PASS company=شركة سيف للتجارة warehouse=Goods In Transit - SAIF customer_group=Government supplier_group=Local item_group=Consumable territory=Rest Of The World
+AREA sale: PASS ACC-SINV-2026-00001 docstatus=1 total=200.0 GL debit=360.0 credit=360.0
+AREA purchase: PASS MAT-PRE-2026-00001 docstatus=1 SLE qty=5.0
+AREA stock: PASS MAT-STE-2026-00002 qty 13.0 -> 12.0
+AREA accounting: PASS debit=1640.0 credit=1640.0 gl_rows=10
+AREA eo_bridge: PASS state=processed sales_order=SAL-ORD-2026-00001
+COUNTS invoices=1 debit=1640.0 credit=1640.0
+AREA backup_restore: source_invoices=1 restored_invoices=1
+CSS_ASSET=sites/assets/eo_bridge/dist/css-rtl/sidebar_toggle.bundle.HI3HSR6F.css
+CSS_HAS_DESKTOP_AVATAR=1
+CSS_HAS_DESKTOP_ICON_POINTER=desktop-icon,.desktop-icon *,.icons-container .desktop-icon,.icons-container .de
+DESK_HTML_REFS=
