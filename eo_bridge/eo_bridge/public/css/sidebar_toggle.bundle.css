@@ -217,3 +217,15 @@ body.plex-v15 .plex-v15-item {
 }
 body.plex-v15 .plex-v15-item:hover { background: var(--fg-hover-color, #f3f3f3); }
 
+body .plex-nav-btn {
+  position: fixed; inset-inline-start: 10px; bottom: 10px; z-index: 1030;
+  padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border-color, #d1d8dd);
+  background: var(--card-bg, #fff); color: var(--text-muted, #6c7680);
+  font-size: 11px; line-height: 18px; cursor: pointer; opacity: .75;
+}
+body .plex-nav-btn:hover { opacity: 1; }
+.plex-nav-switch { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 1040;
+  display: flex; align-items: center; justify-content: center; }
+.plex-nav-switch-box { background: var(--card-bg,#fff); border-radius: 12px; padding: 18px;
+  width: min(420px, 92vw); display: flex; flex-direction: column; gap: 10px; }
+.plex-nav-switch-title { font-weight: 600; margin-bottom: 4px; }

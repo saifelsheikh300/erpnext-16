@@ -2,7 +2,7 @@
 import frappe
 
 FIELD = "plex_nav_style"
-DEFAULT = "v16"
+DEFAULT = "v15"
 
 
 def site_default():
