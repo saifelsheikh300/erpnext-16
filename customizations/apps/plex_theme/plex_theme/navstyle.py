@@ -29,6 +29,7 @@ def boot_session(bootinfo):
     except Exception:
         pass
 
+
 @frappe.whitelist()
 def set_style(style=None):
     """أي مستخدم مسجّل يقدر يغيّر شكله هو — مفيش صلاحيات مطلوبة غير إنه داخل."""
@@ -40,4 +41,9 @@ def set_style(style=None):
         frappe.throw("لازم تسجل دخول الأول")
     frappe.db.set_value("User", user, FIELD, style or None, update_modified=False)
     frappe.db.commit()
+    # الـ bootinfo متخزن في الكاش لكل مستخدم، فلازم يتمسح عشان الشكل الجديد يبان فورًا
+    try:
+        frappe.cache.hdel("bootinfo", user)
+    except Exception:
+        pass
     return {"style": style or site_default()}

@@ -78,7 +78,7 @@
     fetch("/api/method/plex_theme.navstyle.set_style", {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Frappe-CSRF-Token": (window.frappe && frappe.csrf_token) || "" },
       body: new URLSearchParams({ style: style }).toString()
     }).then(function () { location.reload(); }).catch(function () { location.reload(); });
   }
