@@ -1,0 +1,194 @@
+name: h170
+on:
+  push:
+    paths:
+      - '.github/workflows/h170.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools cards, dock mount, arabic strings
+        run: |
+          set -euo pipefail
+          base64 -d > /tmp/d2.patch.gz <<'B64PATCH'
+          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
+          fm0HjheVYSMqA1d0/g8Tuv+xc0QAAA==
+          B64PATCH
+          gunzip -c /tmp/d2.patch.gz > /tmp/d2.patch
+          git apply --whitespace=nowarn /tmp/d2.patch
+          grep -c "def dock_mounts" customizations/apps/plex_theme/plex_theme/setup.py
+          grep -c "TOOLS_CARDS" customizations/apps/plex_theme/plex_theme/setup.py
+          grep -c "UI_STRINGS.update" customizations/apps/plex_theme/plex_theme/setup.py
+          python3 - <<'PY'
+          import re
+          s = open('customizations/apps/plex_theme/plex_theme/setup.py', encoding='utf-8').read()
+          i = s.index('UI_STRINGS.update({')
+          j = s.index('\n})', i) + 3
+          block = s[i:j]
+          f = 'customizations/apply-arabic-fixes.py'
+          t = open(f, encoding='utf-8').read()
+          if 'UI_STRINGS.update(' not in t:
+              k = t.index('UI_STRINGS = {')
+              e = t.index('\n', k) + 1
+              t = t[:e] + '\n\n' + block + '\n' + t[e:]
+              open(f, 'w', encoding='utf-8').write(t)
+          print('synced lines', block.count('\n'))
+          PY
+          python3 -m py_compile customizations/apps/plex_theme/plex_theme/setup.py customizations/apply-arabic-fixes.py
+          echo PATCH_APPLIED
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -A
+          git commit -m "desk: tidy the tools cards, mount our apps on the erpnext rail, 139 more arabic strings" || true
+          git pull --rebase --autostash || true
+          git push || true
+      - name: full clean install, then prove dock + tools + translations
+        run: |
+          set +e
+          bash ci/functional-check.sh > /tmp/fc.log 2>&1
+          echo "FC_RC=$?" > /tmp/diag.txt
+          grep -E "^AREA |^COUNTS " /tmp/fc.log >> /tmp/diag.txt
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          echo "=== dock_mounts ===" >> /tmp/diag.txt
+          bench --site site1.local execute plex_theme.setup.dock_mounts >> /tmp/diag.txt 2>&1
+          echo "=== mounted_apps ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.desk.doctype.dock.dock.mounted_apps >> /tmp/diag.txt 2>&1
+          echo "=== dock rows + files ===" >> /tmp/diag.txt
+          for a in shipping_custody accounting_extras eta_compliance plex_theme eo_bridge restore_app eo_theme; do
+            echo -n "DOCK $a = " >> /tmp/diag.txt
+            bench --site site1.local execute frappe.db.exists --args "[\"Dock\", \"$a\"]" >> /tmp/diag.txt 2>&1
+            echo -n "FILE $a = " >> /tmp/diag.txt
+            ls apps/$a/*/dock/$a/$a.json >> /tmp/diag.txt 2>&1
+          done
+          echo "=== tools links ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.client.get_list --kwargs '{"doctype":"Workspace Link","filters":{"parent":"Tools"},"fields":["label","type","link_to"],"order_by":"idx asc","limit_page_length":60}' >> /tmp/diag.txt 2>&1
+          echo "=== translations ===" >> /tmp/diag.txt
+          for s in "Good evening" "Good evening, {0}" "{0} of {1} steps done" "Shipment" "Cheque Log" "Cheque Balances" "Partner Equity" "Profit Share" "Shipment Follow Up" "Shipping Custody" "Database Restore" "EO Bridge Settings" "ETA Settings" "Last Edited By" "Created By" "Created On" "Modified By" "Administrator"; do
+            echo -n "TR [$s] = " >> /tmp/diag.txt
+            bench --site site1.local execute frappe.db.get_value --args "[\"Translation\", {\"language\":\"ar\",\"source_text\":\"$s\"}, \"translated_text\"]" >> /tmp/diag.txt 2>&1
+          done
+          echo -n "AR_ROWS=" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.db.count --args '["Translation", {"language": "ar"}]' >> /tmp/diag.txt 2>&1
+          echo "=== css bundle ===" >> /tmp/diag.txt
+          CSS="$(ls sites/assets/eo_bridge/dist/css-rtl/sidebar_toggle.bundle.*.css 2>/dev/null | head -1)"
+          echo "CSS_ASSET=$CSS" >> /tmp/diag.txt
+          echo "CSS_POINTER=$(grep -c 'cursor: pointer' "$CSS" 2>/dev/null || echo 0)" >> /tmp/diag.txt
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag.txt "$GITHUB_WORKSPACE/.diag/h170.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/h170.txt
+          git commit -m "diag: h170" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: admin password and tunnel
+        run: |
+          set +e
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          timeout 150 bench --site site1.local set-admin-password "shSD0BEQ8Eob" </dev/null >/dev/null 2>&1
+          curl -s -o /dev/null -w 'local http %{http_code}\n' http://localhost:8000
+          timeout 180 curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://localhost:8000 --no-autoupdate --loglevel info > /tmp/tunnel.log 2>&1 &
+          URL=""
+          for i in $(seq 1 18); do
+            sleep 10
+            URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1)
+            [ -n "$URL" ] && break
+          done
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          mkdir -p .diag
+          if [ -n "$URL" ]; then echo "$URL" > .diag/tunnelh170.txt; else echo "NO_URL" > .diag/tunnelh170.txt; fi
+          git add -f .diag/tunnelh170.txt
+          git commit -m "diag: h170 tunnel" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: keepalive 4 hours
+        run: sleep 14400
