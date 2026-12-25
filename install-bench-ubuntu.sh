@@ -8349,6 +8349,18 @@ bench --site "$SITE" clear-cache
 bench --site "$SITE" enable-scheduler
 ok "migrate و clear-cache و scheduler خلصوا"
 
+# الديسكتوب لازم يفتح على الأيقونات (14 تايل) مش على شبكة التطبيقات، ولازم يكون
+# هو صفحة البداية. الإعدادين دول بيتمسحوا/يتغيّروا بسهولة (بطاقة «جرّب التنقل
+# الجديد» بتحوّل الوضع لـApps)، فبنأكدهم هنا في الآخر بعد كل حاجة.
+bench --site "$SITE" execute frappe.db.set_single_value \
+  --args '["Desktop Settings","desktop_page","Desktop Icons"]' \
+  || warn "مقدرتش أخلّي الديسكتوب على وضع الأيقونات؛ شغّل: bench --site $SITE execute frappe.db.set_single_value --args '[\"Desktop Settings\",\"desktop_page\",\"Desktop Icons\"]'"
+bench --site "$SITE" execute frappe.db.set_default \
+  --args '["desktop:home_page","desktop"]' \
+  || warn "مقدرتش أخلّي الديسكتوب صفحة البداية"
+bench --site "$SITE" clear-cache
+ok "الديسكتوب مظبوط: وضع الأيقونات + صفحة البداية"
+
 # إعادة ضبط الأداء بعد bench init: دلوقتي Procfile وإعدادات Redis بتاعة bench موجودة.
 if [ -f "$PERFORMANCE_SCRIPT" ]; then
   bash "$PERFORMANCE_SCRIPT" --bench "$BENCH_DIR" || warn "إعادة ضبط الأداء بعد bench init ما اكتملتش؛ هنكمل."
