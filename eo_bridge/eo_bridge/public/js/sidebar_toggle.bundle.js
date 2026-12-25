@@ -1,19 +1,18 @@
-/* SHRH: sidebar collapse toggle + soft submenu motion + coloured desktop tiles (v16 desk)
+/* SHRH: sidebar collapse toggle, reference grid-row submenu motion, one-blue tiles.
  *
- * 1. The toggle lives at the bottom of the sidebar, on its inner (left in RTL) edge,
- *    drawn with the desk's own .icon-btn language and the sprite's menu icon.
- * 2. Submenu groups open and close by animating grid-template-rows 0fr -> 1fr, which
- *    the compositor interpolates; nothing measures scrollHeight and nothing animates
- *    max-height, so the motion never snaps to a pixel value mid-flight.
- * 3. Frappe's desktop tile template only knows logo_url (an <img>) or a grey box with
- *    the label's first letter. Our tiles are workspace links with icon="landmark", so
- *    the tile is pointed at the sprite icon and given the colour treatment here.
+ * Toggle: a panel glyph in the sidebar foot, pushed to the inner edge (left in RTL)
+ * and pinned to that edge on desktop, per the ERP Pro dashboard source Saif sent.
+ * Collapse: width on the aside; labels fade with a slight delay so the width leads.
+ * Submenus: the row track is 0fr from the start and the transition is declared with
+ * it, so both endpoints are fr values and the browser interpolates the row. The
+ * padding lives on the inner wrapper, never on the animated track.
+ * Tiles: Frappe's desktop template only knows logo_url or a grey letter box, so the
+ * tile is pointed at the sprite icon and painted ERPNext's own blue here.
  */
 (function () {
   var KEY = "shrh_sidebar_collapsed";
   var BTN = "shrh-sidebar-toggle";
 
-  /* One brand colour for every tile: ERPNext's own blue token, white glyph. */
   function tileColor() {
     var v = getComputedStyle(document.documentElement).getPropertyValue("--blue-500").trim();
     return v || "#0d8ef8";
@@ -64,7 +63,11 @@
       btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn-reset " + BTN;
-      btn.innerHTML = '<svg class="icon icon-sm" aria-hidden="true"><use href="#icon-menu"></use></svg>';
+      btn.setAttribute("aria-label", "طي القائمة");
+      var hasSprite = !!document.getElementById("icon-panel-right-close");
+      btn.innerHTML = hasSprite
+        ? '<svg class="icon icon-sm" aria-hidden="true"><use href="#icon-panel-right-close"></use></svg>'
+        : '<svg class="icon icon-sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/><path d="m8 9 3 3-3 3"/></svg>';
       btn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
@@ -73,13 +76,19 @@
         setCollapsed(!c.classList.contains("shrh-collapsed"), true);
       });
     }
-    if (btn.parentElement !== sb) sb.appendChild(btn);
+    var foot = sb.querySelector(".shrh-sidebar-foot");
+    if (!foot) {
+      foot = document.createElement("div");
+      foot.className = "shrh-sidebar-foot";
+      sb.appendChild(foot);
+    }
+    if (btn.parentElement !== foot) foot.appendChild(btn);
     var saved = "0";
     try { saved = localStorage.getItem(KEY) || "0"; } catch (e) {}
     setCollapsed(saved === "1", false);
   }
 
-  /* One child wrapper per group so grid-template-rows has a single row to animate. */
+  /* One child wrapper per group: the animated grid track stays empty of padding. */
   function wrapGroups() {
     var groups = document.querySelectorAll(".body-sidebar .sidebar-child-item");
     for (var i = 0; i < groups.length; i++) {
@@ -92,42 +101,6 @@
     }
   }
 
-  /* Groups: drive the open/close with WAAPI on grid-template-rows.
-     A CSS transition between a resolved px row and 0fr does not interpolate, so the
-     motion is run explicitly from 0fr to 1fr and the class is toggled here. */
-  function animateGroup(el, open) {
-    if (window.__shrhGroupAnim) {
-      try { window.__shrhGroupAnim.cancel(); } catch (e) {}
-    }
-    el.style.gridTemplateRows = open ? "0fr" : "1fr";
-    void el.offsetHeight;
-    var a = el.animate(
-      [{ gridTemplateRows: open ? "0fr" : "1fr" }, { gridTemplateRows: open ? "1fr" : "0fr" }],
-      { duration: 240, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" }
-    );
-    a.onfinish = function () { el.style.gridTemplateRows = ""; };
-    window.__shrhGroupAnim = a;
-  }
-
-  function bindGroups() {
-    if (window.__shrhGroupsBound) return;
-    window.__shrhGroupsBound = true;
-    document.addEventListener("click", function (e) {
-      var row = e.target.closest && e.target.closest(".body-sidebar .sidebar-item-container.section-item > .standard-sidebar-item");
-      if (!row) return;
-      var cont = row.parentElement;
-      var group = cont && cont.nextElementSibling;
-      if (!group || !group.classList || !group.classList.contains("sidebar-child-item")) return;
-      e.preventDefault();
-      e.stopPropagation();
-      var willOpen = group.classList.contains("hidden");
-      if (willOpen) group.classList.remove("hidden");
-      else group.classList.add("hidden");
-      animateGroup(group, willOpen);
-    }, true);
-  }
-
-  /* Tiles: real sprite icon + ERPNext palette colour. */
   function fixTile(a) {
     var name = a.getAttribute("data-icon");
     if (name) {
@@ -165,7 +138,6 @@
   function boot() {
     mountToggle();
     wrapGroups();
-    bindGroups();
     scan();
     new MutationObserver(function () {
       if (!document.querySelector("." + BTN)) mountToggle();
