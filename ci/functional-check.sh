@@ -24,11 +24,34 @@ def area(name, fn):
 
 state = {}
 
+def _ensure(name, doctype):
+    if frappe.db.exists(doctype, name):
+        return name
+    frappe.get_doc({"doctype": doctype, "name": name}).insert(ignore_permissions=True)
+    frappe.db.commit()
+    return name
+
+
+def _leaf(doctype):
+    rows = frappe.get_all(doctype, filters={"is_group": 0}, pluck="name", limit=1)
+    return rows[0] if rows else None
+
+
 def setup():
+    # a clean v16 site has no Warehouse Type rows until a company is created through
+    # the wizard; creating the company headlessly needs "Transit" to exist first.
+    _ensure("Transit", "Warehouse Type")
+    if not frappe.get_all("Fiscal Year", limit=1):
+        from frappe.utils import nowdate, getdate
+        y = getdate(nowdate()).year
+        frappe.get_doc({"doctype": "Fiscal Year", "year": "FY %s" % y,
+                        "year_start_date": "%s-01-01" % y,
+                        "year_end_date": "%s-12-31" % y}).insert(ignore_permissions=True)
+        frappe.db.commit()
     comp = frappe.get_all("Company", pluck="name", limit=1)
     if not comp:
         d = frappe.get_doc({"doctype": "Company", "company_name": "CI Test Co",
-                            "country": "Egypt", "default_currency": "EGP",
+                            "abbr": "CITC", "country": "Egypt", "default_currency": "EGP",
                             "chart_of_accounts": "Standard"})
         d.insert(ignore_permissions=True)
         frappe.db.commit()
@@ -41,18 +64,23 @@ def setup():
     if not wh:
         raise Exception("no warehouse for company %s" % c)
     state["warehouse"] = wh[0]
+    cg = _leaf("Customer Group") or _ensure("CI Customer Group", "Customer Group")
+    sg = _leaf("Supplier Group") or _ensure("CI Supplier Group", "Supplier Group")
+    state["customer_group"] = cg
+    state["supplier_group"] = sg
     if not frappe.db.exists("Item", "CI-ITEM-1"):
         frappe.get_doc({"doctype": "Item", "item_code": "CI-ITEM-1", "item_name": "CI Item",
                         "item_group": "All Item Groups", "stock_uom": "Nos",
                         "is_stock_item": 1, "custom_eo_sku": "CI-SKU-1"}).insert(ignore_permissions=True)
     frappe.db.commit()
     state["item"] = "CI-ITEM-1"
-    return "company=%s warehouse=%s" % (c, state["warehouse"])
+    return "company=%s warehouse=%s customer_group=%s supplier_group=%s" % (c, wh[0], cg, sg)
+
 
 def sale():
     if not frappe.db.exists("Customer", "CI-Customer"):
         frappe.get_doc({"doctype": "Customer", "customer_name": "CI Customer",
-                        "customer_type": "Individual", "customer_group": "All Customer Groups",
+                        "customer_type": "Individual", "customer_group": state["customer_group"],
                         "territory": "All Territories"}).insert(ignore_permissions=True)
     si = frappe.get_doc({"doctype": "Sales Invoice", "customer": "CI-Customer",
                          "company": state["company"], "update_stock": 1,
@@ -70,7 +98,7 @@ def sale():
 def purchase():
     if not frappe.db.exists("Supplier", "CI-Supplier"):
         frappe.get_doc({"doctype": "Supplier", "supplier_name": "CI Supplier",
-                        "supplier_group": "All Supplier Groups"}).insert(ignore_permissions=True)
+                        "supplier_group": state["supplier_group"]}).insert(ignore_permissions=True)
     pr = frappe.get_doc({"doctype": "Purchase Receipt", "supplier": "CI-Supplier",
                          "company": state["company"],
                          "items": [{"item_code": state["item"], "qty": 5, "rate": 80,
@@ -101,6 +129,8 @@ def accounting():
     if abs((d or 0) - (c or 0)) > 0.01:
         raise Exception("GL not balanced: debit=%s credit=%s" % (d, c))
     n = frappe.db.sql("select count(*) from `tabGL Entry` where is_cancelled=0")[0][0]
+    if not n:
+        raise Exception("no GL entries at all - accounting cannot be proven on an empty ledger")
     state["gl_rows"] = n
     return "debit=%s credit=%s gl_rows=%s" % (d, c, n)
 
@@ -110,7 +140,8 @@ def eo_bridge():
                if not frappe.db.exists("DocType", x)]
     if missing:
         raise Exception("missing doctypes: %s" % missing)
-    ev = frappe.get_doc({"doctype": "EO Webhook Event", "event_type": "orders", "payload": "{}"})
+    ev = frappe.get_doc({"doctype": "EO Webhook Event", "event_type": "orders",
+                         "event_key": "CI-EVENT-1", "payload": "{}"})
     ev.insert(ignore_permissions=True)
     frappe.db.commit()
     payload = {"id": "CI-EO-1", "phone": "01000000000", "full_name": "CI EO Customer",
@@ -152,9 +183,19 @@ SRC_COUNTS=$(grep -E "^COUNTS " /tmp/fc.out | tail -1)
 echo "SOURCE_$SRC_COUNTS"
 if [ -n "$BK" ]; then
   bench new-site restore.local --db-root-password "${DBPASS:-root}" --admin-password "${ADMINPASS:-admin}" --force > /tmp/ns.log 2>&1
-  echo "NEWSITE_RC=$?"
+  NS_RC=$?
+  echo "NEWSITE_RC=$NS_RC"
+  if [ "$NS_RC" != "0" ]; then
+    echo "--- new-site failure ---"
+    tail -15 /tmp/ns.log
+  fi
   bench --site restore.local restore "$BK" --db-root-password "${DBPASS:-root}" --yes > /tmp/rs.log 2>&1
-  echo "RESTORE_RC=$?"
+  RS_RC=$?
+  echo "RESTORE_RC=$RS_RC"
+  if [ "$RS_RC" != "0" ]; then
+    echo "--- restore failure ---"
+    tail -15 /tmp/rs.log
+  fi
   tail -5 /tmp/rs.log
   bench --site restore.local execute frappe._fc.counts 2>&1 | grep -E "^COUNTS " | sed 's/^COUNTS /RESTORED_COUNTS /'
   SRC_INV=$(printf '%s' "$SRC_COUNTS" | sed -n 's/.*invoices=\([0-9]*\).*/\1/p')
