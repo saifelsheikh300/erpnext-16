@@ -1,4 +1,4 @@
-import importlib.util, os
+import importlib.util, json, os
 import frappe
 
 
@@ -612,8 +612,106 @@ UI_STRINGS = {
     "User": "مستخدم",
     "View Documentation": "عرض التوثيق",
     "You have no new notifications": "مفيش إشعارات جديدة عندك",
+    "Sales Invoiced": "فواتير المبيعات",
+    "Payments Received": "الدفعات المستلمة",
+    "Purchases Billed": "المشتريات المفوترة",
+    "Payments Made": "الدفعات المصروفة",
+    "Orders to Deliver": "أوامر بانتظار التسليم",
+    "Orders to Bill": "أوامر بانتظار الفوترة",
+    "Purchases to Receive": "مشتريات بانتظار الاستلام",
+    "Purchases to Bill": "مشتريات بانتظار الفوترة",
+    "Overdue Sales Invoices": "فواتير مبيعات متأخرة",
+    "Open ToDos": "مهام مفتوحة",
+    "Failed Scheduled Jobs": "وظائف مجدولة فاشلة",
+    "Total Outstanding Amount": "إجمالي المبلغ المستحق",
+    "Total Stock Value": "إجمالي قيمة المخزون",
+    "Customers": "العملاء",
+    "Suppliers": "الموردون",
+    "Active Customers": "عملاء نشطون",
+    "Active Suppliers": "موردون نشطون",
+    "Total Active Items": "إجمالي الأصناف النشطة",
+    "Your income and expenses over the year, and what's left as profit.": "إيراداتك ومصروفاتك على مدار السنة، والمتبقي كربح.",
+    "New Payment Entry": "قيد دفع جديد",
+    "New Journal Entry": "قيد يومية جديد",
+    "New Customer": "عميل جديد",
+    "New Item": "صنف جديد",
+    "View List": "عرض القائمة",
+    "Load more": "المزيد",
+    "Annual Sales": "المبيعات السنوية",
+    "Annual Purchase": "المشتريات السنوية",
+    "Total Sales Amount": "إجمالي المبيعات",
+    "Total Purchase Amount": "إجمالي المشتريات",
+    "Total Incoming Bills": "إجمالي فواتير الشراء",
+    "Total Outgoing Bills": "إجمالي فواتير البيع",
+    "Total Incoming Payment": "إجمالي الدفعات الواردة",
+    "Total Outgoing Payment": "إجمالي الدفعات الصادرة",
+    "Total Warehouses": "عدد المخازن",
+    "Total Assets": "إجمالي الأصول",
+    "Asset Value": "قيمة الأصول",
+    "New Assets (This Year)": "أصول جديدة (هذا العام)",
+    "Total System Users": "إجمالي مستخدمي النظام",
+    "Total Website Users": "إجمالي مستخدمي الموقع",
+    "Website Themes": "قوالب الموقع",
+    "Published Web Pages": "صفحات منشورة",
+    "Published Web Forms": "نماذج منشورة",
+    "Error Logs": "سجلات الأخطاء",
+    "Scheduled Jobs": "الوظائف المجدولة",
+    "Active RQ Worker": "عامل RQ نشط",
+    "Purchase Orders Count": "عدد أوامر الشراء",
+    "Sales Orders Count": "عدد أوامر البيع",
+    "Purchase Orders to Bill": "أوامر شراء بانتظار الفوترة",
+    "Purchase Orders to Receive": "أوامر شراء بانتظار الاستلام",
+    "Sales Orders to Bill": "أوامر بيع بانتظار الفوترة",
+    "Sales Orders to Deliver": "أوامر بيع بانتظار التسليم",
+    "Open Work Orders": "أوامر عمل مفتوحة",
+    "Open Projects": "مشاريع مفتوحة",
+    "Open Issues": "مشاكل مفتوحة",
+    "Overdue Issues": "مشاكل متأخرة",
+    "Non Completed Tasks": "مهام غير مكتملة",
+    "Active Employees": "موظفون نشطون",
+    "Employees Joining (This Quarter)": "موظفون يلتحقون (هذا الربع)",
+    "Employees Relieving (This Quarter)": "موظفون يتركون العمل (هذا الربع)",
+    "New Hires (This Year)": "تعيينات جديدة (هذا العام)",
+    "Job Openings": "وظائف شاغرة",
+    "Total Applicants (This Month)": "إجمالي المتقدمين (هذا الشهر)",
+    "Timesheet Working Hours": "ساعات العمل المسجلة",
+    "Holidays in this month": "أجازات هذا الشهر",
+    "Number of Employees on Leave (Today)": "الموظفون في أجازة (النهاردة)",
+    "Number of Employees on Leave (This Month)": "الموظفون في أجازة (هذا الشهر)",
+    "Total Present (This Month)": "الحضور (هذا الشهر)",
+    "Total Absent (This Month)": "الغياب (هذا الشهر)",
+    "Monthly Completed Work Orders": "أوامر عمل مكتملة (شهريًا)",
+    "Monthly Total Work Orders": "إجمالي أوامر العمل (شهريًا)",
+    "Manufactured Items Value": "قيمة الأصناف المصنّعة",
 }
 
+
+
+def fix_dashboard_filters():
+    """شارت «الرصيد المصرفي» فيه تعبير فلتر غلط على account بيرمي رسالة حمرا في
+    الرئيسية: Invalid expression set in filter account. بنشيل أي تعبير فيه locals[
+    لأنه بيتقيّم من غير مستند، وده مصدر الخطأ في ERPNext نفسه."""
+    fixed = {}
+    try:
+        for name in frappe.get_all("Dashboard Chart", pluck="name"):
+            doc = frappe.get_doc("Dashboard Chart", name)
+            raw = doc.get("dynamic_filters_json") or ""
+            if "locals[" not in raw:
+                continue
+            try:
+                dyn = json.loads(raw)
+            except Exception:
+                continue
+            keep = {k: v for k, v in dyn.items() if "locals[" not in str(v)}
+            if keep != dyn:
+                doc.dynamic_filters_json = json.dumps(keep)
+                doc.save(ignore_permissions=True)
+                fixed[name] = keep
+        frappe.db.commit()
+        frappe.clear_cache()
+    except Exception as e:
+        return {"fixed": fixed, "error": str(e)}
+    return {"fixed": fixed}
 
 def ui_translations():
     """ترجمة نصوص الواجهة اللي v16 سايبها إنجليزي."""
@@ -649,7 +747,7 @@ def run(repo_dir=None):
             backup_guide = {"ok": False, "error": str(e)}
     except Exception as e:
         guide = {"ok": False, "error": str(e)}
-    out = {"fields": fields(), "scripts": scripts(repo), "groups": groups(), "workspaces": apply_workspaces(), "languages": languages(), "guide": guide, "backup_guide": backup_guide, "translations": translations(repo), "desktop": desktop(), "ui_translations": ui_translations()}
+    out = {"fields": fields(), "scripts": scripts(repo), "groups": groups(), "workspaces": apply_workspaces(), "languages": languages(), "guide": guide, "backup_guide": backup_guide, "translations": translations(repo), "desktop": desktop(), "ui_translations": ui_translations(), "chart_filters": fix_dashboard_filters()}
     frappe.db.commit(); frappe.clear_cache(); print(out)
     return out
 
