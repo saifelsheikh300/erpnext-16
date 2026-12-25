@@ -1,78 +1,10 @@
-Traceback (most recent call last):
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 310, in execute
-    ret = frappe.get_attr(method)(*fn_args, **fn_kwargs)
-  File "/home/runner/frappe/frappe-bench/apps/plex_theme/plex_theme/setup.py", line 382, in tools_workspace
-    ws.save()
-    ~~~~~~~^^
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 809, in save
-    return self._save(*args, **kwargs)
-           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 831, in _save
-    return self.insert()
-           ~~~~~~~~~~~^^
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 740, in insert
-    self._validate()
-    ~~~~~~~~~~~~~~^^
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 1103, in _validate
-    d._validate_selects()
-    ~~~~~~~~~~~~~~~~~~~^^
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/model/document.py", line 3286, in _validate_selects
-    frappe.throw(
-    ~~~~~~~~~~~~^
-    	_('{0} {1} cannot be "{2}". It should be one of "{3}"').format(
-     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    		prefix, label, value, comma_options
-      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    	)
-     ^
-    )
-    ^
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/messages.py", line 160, in throw
-    msgprint(
-    ~~~~~~~~^
-    	msg,
-     ^^^^
-    ...<7 lines>...
-    	allow_dangerous_html=allow_dangerous_html,
-     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    )
-    ^
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/messages.py", line 119, in msgprint
-    _raise_exception()
-    ~~~~~~~~~~~~~~~~^^
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/messages.py", line 59, in _raise_exception
-    raise exc
-frappe.exceptions.ValidationError: Row #10: Link Type cannot be "Workspace". It should be one of "DocType", "Page", "Report"
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/utils/bench_helper.py", line 48, in invoke
-    return super().invoke(ctx)
-           ~~~~~~~~~~~~~~^^^^^
-  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1970, in invoke
-    return _process_result(sub_ctx.command.invoke(sub_ctx))
-                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
-  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 1353, in invoke
-    return ctx.invoke(self.callback, **ctx.params)
-           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/core.py", line 907, in invoke
-    return callback(*args, **kwargs)
-  File "/home/runner/frappe/frappe-bench/env/lib/python3.14/site-packages/click/decorators.py", line 34, in new_func
-    return f(get_current_context(), *args, **kwargs)
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/__init__.py", line 28, in _func
-    ret = f(ctx.obj, *args, **kwargs)
-  File "/home/runner/frappe/frappe-bench/apps/frappe/frappe/commands/utils.py", line 314, in execute
-    ret = eval(code, globals(), locals())  # nosemgrep
-  File "<bench execute>", line 1, in <module>
-NameError: name 'plex_theme' is not defined
-
-name 'plex_theme' is not defined
-TOOLS_EXISTS=unexpected character after line continuation character (<string>, line 1)
-TOOLS_HIDDEN=unexpected character after line continuation character (<string>, line 1)
-TOOLS_PUBLIC=unexpected character after line continuation character (<string>, line 1)
-VISIBLE_ICONS=unexpected character after line continuation character (<string>, line 1)
-TOOLS_ICON=unexpected character after line continuation character (<string>, line 1)
+{"translation": "\u0623\u062f\u0648\u0627\u062a", "cards": ["\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629", "\u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629 \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0629", "\u0627\u0644\u062a\u0643\u0627\u0645\u0644\u0627\u062a", "\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0646\u0638\u0627\u0645"], "hidden": ["\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629"], "added": ["\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629", "\u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629 \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0629", "\u0627\u0644\u062a\u0643\u0627\u0645\u0644\u0627\u062a", "\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0646\u0638\u0627\u0645"], "skipped": []}
+TOOLS_EXISTS=Tools
+TOOLS_HIDDEN=
+TOOLS_PUBLIC=1
+VISIBLE_ICONS=14
+TOOLS_ICON=
+[{"name": "9bfhf5r0g9"}, {"name": "9bfbk37h12"}, {"name": "9bfdalbkk8"}, {"name": "9bft85osrr"}, {"name": "9bf4e7j2af"}, {"name": "9bf9egoql3"}, {"name": "9bf9h5cv5m"}, {"name": "9bfu5qj8e3"}, {"name": "9bfdi911mo"}, {"name": "9bfqjvjbnn"}, {"name": "9bfiuf4kj2"}, {"name": "9bfv4r1mj5"}]
 TR [a grid of icons you can arrange, which is what you use today.] = \u0634\u0628\u0643\u0629 \u0623\u064a\u0642\u0648\u0646\u0627\u062a \u0628\u062a\u0638\u0628\u0637\u0647\u0627 \u0632\u064a \u0645\u0627 \u062a\u062d\u0628\u060c \u0648\u0647\u064a \u0627\u0644\u0644\u064a \u0628\u062a\u0633\u062a\u062e\u062f\u0645\u0647\u0627 \u0627\u0644\u0646\u0647\u0627\u0631\u062f\u0629.
 TR [your modules sit in a dock, and each one has its own sidebar.] = \u0627\u0644\u0645\u0648\u062f\u064a\u0648\u0644\u0627\u062a \u0628\u062a\u0627\u0639\u062a\u0643 \u0628\u062a\u0642\u0639\u062f \u0641\u064a \u0634\u0631\u064a\u0637 \u062c\u0627\u0646\u0628\u064a\u060c \u0648\u0643\u0644 \u0648\u0627\u062d\u062f \u0644\u064a\u0647 \u0642\u0627\u0626\u0645\u062a\u0647 \u0627\u0644\u062e\u0627\u0635\u0629.
 DESK_TOOLS_HTTP=301
