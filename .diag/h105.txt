@@ -1,0 +1,159 @@
+INSTALL_RC=0
+{'warehouse_types_added': ['Transit'], 'company': 'شركة سيف للتجارة', 'fiscal_year': 'FY 2026', 'defaults': {'company': 'شركة سيف للتجارة', 'fiscal_year': 'FY 2026'}, 'setup': 'ok', 'pw': 'Demo12345', 'companies': ['شركة سيف للتجارة'], 'fiscal_years': ['FY 2026'], 'warehouses': ['Goods In Transit - SAIF', 'Finished Goods - SAIF', 'Work In Progress - SAIF', 'Stores - SAIF'], 'setup_complete': 1, 'apps': ['plex_theme', 'hrms', 'eo_bridge', 'erpnext']}
+{"warehouse_types_added": ["Transit"], "company": "\u0634\u0631\u0643\u0629 \u0633\u064a\u0641 \u0644\u0644\u062a\u062c\u0627\u0631\u0629", "fiscal_year": "FY 2026", "defaults": {"company": "\u0634\u0631\u0643\u0629 \u0633\u064a\u0641 \u0644\u0644\u062a\u062c\u0627\u0631\u0629", "fiscal_year": "FY 2026"}, "setup": "ok", "pw": "Demo12345", "companies": ["\u0634\u0631\u0643\u0629 \u0633\u064a\u0641 \u0644\u0644\u062a\u062c\u0627\u0631\u0629"], "fiscal_years": ["FY 2026"], "warehouses": ["Goods In Transit - SAIF", "Finished Goods - SAIF", "Work In Progress - SAIF", "Stores - SAIF"], "setup_complete": 1, "apps": ["plex_theme", "hrms", "eo_bridge", "erpnext"]}
+HERE=/home/runner/work/erpnext-16/erpnext-16/customizations
+{'fields': 0, 'scripts': 3, 'groups': {'created': [], 'coded': [], 'same_code_left_alone': []}, 'workspaces': {'masters': {'created': [], 'existing': ['All Customer Groups', 'Individual', 'Commercial', 'All Territories', 'Egypt'], 'errors': [], 'uoms': {'created': [], 'existing': ['Nos', 'Unit', 'Kg', 'Meter', 'Box', 'Pair']}}, 'names': {'النسخ الاحتياطية': {'title': 'النسخ الاحتياطية', 'label': 'النسخ الاحتياطية'}}, 'translations': {'Integrations': 'التكاملات', 'Shipping Custody': 'الشحن والعهد', 'HR': 'الموارد البشرية', 'Payroll': 'الرواتب', 'Leaves': 'الإجازات', 'Expense Claims': 'مطالبات المصروفات', 'Performance': 'الأداء', 'Recruitment': 'التوظيف', 'Shift & Attendance': 'الورديات والحضور', 'Employee Lifecycle': 'دورة حياة الموظف', 'Salary Payout': 'صرف الرواتب', 'Tax & Benefits': 'الضرائب والمزايا'}, 'tools': {'translation': 'أدوات', 'hidden': ['النسخ الاحتياطية'], 'added': [], 'skipped': []}, 'accounting': {'added': []}}, 'languages': {'system_settings': 'ar', 'users': {'count': 1, 'sample': ['Administrator']}}, 'guide': {'ok': True, 'source': '/home/runner/work/erpnext-16/erpnext-16/integration-api.md', 'sha256': '953c431c8f91b4ffa42d099d0f02180aed15f242b445a9d56832da75cd52e818', 'bytes': 69257}, 'backup_guide': {'ok': True, 'source': '/home/runner/work/erpnext-16/erpnext-16/docs/BACKUP-RESTORE.md', 'sha256': '057db82ff4d894708e4049e7b578e99982a228e604458d169f27d91350cec406', 'bytes': 7633}, 'translations': {'rows': 178, 'labels': 0}, 'desktop': {'page': 'Desktop Icons', 'seeded': True, 'kept': ['Accounting', 'Buying', 'Selling', 'Stock', 'Shipping Custody', 'HR Setup', 'Manufacturing', 'Projects', 'Assets', 'Quality', 'Tools', 'System'], 'parent_fixed': ['System'], 'hidden': 35}}
+{"fields": 0, "scripts": 3, "groups": {"created": [], "coded": [], "same_code_left_alone": []}, "workspaces": {"masters": {"created": [], "existing": ["All Customer Groups", "Individual", "Commercial", "All Territories", "Egypt"], "errors": [], "uoms": {"created": [], "existing": ["Nos", "Unit", "Kg", "Meter", "Box", "Pair"]}}, "names": {"\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629": {"title": "\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629", "label": "\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629"}}, "translations": {"Integrations": "\u0627\u0644\u062a\u0643\u0627\u0645\u0644\u0627\u062a", "Shipping Custody": "\u0627\u0644\u0634\u062d\u0646 \u0648\u0627\u0644\u0639\u0647\u062f", "HR": "\u0627\u0644\u0645\u0648\u0627\u0631\u062f \u0627\u0644\u0628\u0634\u0631\u064a\u0629", "Payroll": "\u0627\u0644\u0631\u0648\u0627\u062a\u0628", "Leaves": "\u0627\u0644\u0625\u062c\u0627\u0632\u0627\u062a", "Expense Claims": "\u0645\u0637\u0627\u0644\u0628\u0627\u062a \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062a", "Performance": "\u0627\u0644\u0623\u062f\u0627\u0621", "Recruitment": "\u0627\u0644\u062a\u0648\u0638\u064a\u0641", "Shift & Attendance": "\u0627\u0644\u0648\u0631\u062f\u064a\u0627\u062a \u0648\u0627\u0644\u062d\u0636\u0648\u0631", "Employee Lifecycle": "\u062f\u0648\u0631\u0629 \u062d\u064a\u0627\u0629 \u0627\u0644\u0645\u0648\u0638\u0641", "Salary Payout": "\u0635\u0631\u0641 \u0627\u0644\u0631\u0648\u0627\u062a\u0628", "Tax & Benefits": "\u0627\u0644\u0636\u0631\u0627\u0626\u0628 \u0648\u0627\u0644\u0645\u0632\u0627\u064a\u0627"}, "tools": {"translation": "\u0623\u062f\u0648\u0627\u062a", "hidden": ["\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629"], "added": [], "skipped": []}, "accounting": {"added": []}}, "languages": {"system_settings": "ar", "users": {"count": 1, "sample": ["Administrator"]}}, "guide": {"ok": true, "source": "/home/runner/work/erpnext-16/erpnext-16/integration-api.md", "sha256": "953c431c8f91b4ffa42d099d0f02180aed15f242b445a9d56832da75cd52e818", "bytes": 69257}, "backup_guide": {"ok": true, "source": "/home/runner/work/erpnext-16/erpnext-16/docs/BACKUP-RESTORE.md", "sha256": "057db82ff4d894708e4049e7b578e99982a228e604458d169f27d91350cec406", "bytes": 7633}, "translations": {"rows": 178, "labels": 0}, "desktop": {"page": "Desktop Icons", "seeded": true, "kept": ["Accounting", "Buying", "Selling", "Stock", "Shipping Custody", "HR Setup", "Manufacturing", "Projects", "Assets", "Quality", "Tools", "System"], "parent_fixed": ["System"], "hidden": 35}}
+=== doctor (installer step 16) ===
+801-  ✔ cron شغال (systemd)
+802-
+803-==> فحص الذاكرة
+804-  ✔ الرام المتاحة: 15.6 جيجا (MemTotal 15983 MB)
+805-  ✔ البروفايل: افتراضي (الجهاز عنده رام كفاية)
+806-
+807-==> MariaDB
+808-  ⚙ MariaDB: buffer pool 3995M (إعداد متحفظ)
+809-
+810-==> Redis (الكاش والطابور)
+811-  • مجلد bench لسه مش موجود؛ إعداد Redis هيتطبق لما المثبت يشغّل السكربت تاني بعد bench init.
+812-
+813-==> bench (عمّال + scheduler)
+814-  • مجلد bench لسه مش موجود؛ إعداد bench هيتطبق لما المثبت يشغّل السكربت تاني بعد bench init.
+815-
+816-==> الملخص
+817-  البروفايل المطبّق: افتراضي
+818-    MariaDB: buffer pool 3995M
+819-    Redis و bench: زي إعدادهم الأصلي (مفيش تقليل قدرات على جهاز قوي)
+820-  ✔ إعداد أداء MariaDB اتظبط حسب ذاكرة الجهاز
+821-  ✔ Redis بيرد على 6379
+822-
+823-════════════════════════════════════════════════════════
+824-  3/16  الباسوردات
+825-════════════════════════════════════════════════════════
+826-  ✔ اتولّدوا باسوردين جداد في /home/runner/erpnext-passwords.txt
+827-  ✔ الباسوردات محمّلة
+828-
+829-════════════════════════════════════════════════════════
+830-  4/16  MariaDB
+831-════════════════════════════════════════════════════════
+832-  ✔ باسورد root اتظبط
+833-
+834-════════════════════════════════════════════════════════
+835-  5/16  node و yarn
+836-════════════════════════════════════════════════════════
+837-Downloading and installing node v24.24.0...
+838-Downloading https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz...
+--
+3733:  فحوصات (doctor.sh)
+3734-════════════════════════════════════════════════════════
+3735-  ✔ systemd
+3736-  ✔ خدمة ERPNext
+3737-  ✔ MariaDB و redis
+3738-  ✔ التطبيقات
+3739-  ✔ التشغيل التلقائي
+3740-  ✔ البايند على 8000
+3741-  ✔ أصول الواجهة (assets)
+3742-  ℹ إكمال الإعداد (setup_complete) — لسه (طبيعي)
+3743-  ○ الوصول من بره (Serve/Funnel) — اختياري (مش عطل)
+3744-════════════════════════════════════════════════════════
+3745-  محتاج مراجعة
+3746-════════════════════════════════════════════════════════
+3747-════════════════════════════════════════════════════════
+3748-  اختياري (مش مشكلة في التسطيب)
+3749-════════════════════════════════════════════════════════
+3750-  ○ الوصول من بره (Serve/Funnel)
+3751-     لو حبيت: Serve/Funnel مش مفعّل — لو محتاجه: فعّله من https://login.tailscale.com/admin/dns وبعدها: sudo tailscale serve --bg 8000 (أو funnel --bg 8000 للوصول العام)
+3752-════════════════════════════════════════════════════════
+3753-  كل حاجة تمام: الخدمة شغالة، الموقع بيرد 200، والتشغيل التلقائي متظبط.
+3754-════════════════════════════════════════════════════════
+3755-  ✔ الفحص الذاتي: كل حاجة تمام.
+3756-
+3757-  فحوصات:
+3758-    ✔ systemd
+3759-    ✔ خدمة ERPNext
+3760-    ✔ MariaDB و redis
+3761-    ✔ التطبيقات
+3762-    ✔ التشغيل التلقائي
+3763-    ✔ البايند على 8000
+3764-    ✔ أصول الواجهة (assets)
+3765-
+3766-  + المسار: /home/runner/frappe/frappe-bench
+3767-  ! محتاج صلاحيات root — هيطلب منك باسورد sudo مرة واحدة
+3768-  + المسار: /home/runner/frappe/frappe-bench
+3769-  + systemd شغال
+3770-  + mariadb مفعّل
+3771-  + erpnext-redis مفعّل
+3772-  + erpnext مفعّل
+3773-  + erpnext-worker مفعّل
+=== tail of install log ===
+accounting_extras 0.1.0   UNVERSIONED
+shipping_custody  0.1.0   UNVERSIONED
+eta_compliance    0.1.0   UNVERSIONED
+hrms              16.62.0 version-16
+restore_app       0.0.1   UNVERSIONED
+eo_theme          0.0.1   UNVERSIONED
+plex_theme        0.0.1   UNVERSIONED
+
+
+  فحص eo_bridge:
+EO Order Link
+
+  فحص التكويد التلقائي:
+  ✔ التكويد التلقائي مفعّل: الحقول والسكربتات موجودة ومجموعات الأصناف كلها متكوّدة.
+
+════════════════════════════════════════════════════════
+  لينك النظام:            http://localhost:8000
+  المستخدم:               Administrator
+  الباسورد:               a4b0MJFbL29
+  باسورد MariaDB:         VAVt3g0K9FaJDKK
+  (الاتنين محفوظين في:     /home/runner/erpnext-passwords.txt)
+  حالة الخدمة:            active
+  بناء الواجهة:           تم
+  الرام المتاحة:          15.6 جيجا
+  بروفايل الأداء:         افتراضي (الجهاز عنده رام كفاية)
+════════════════════════════════════════════════════════
+
+  أول مرة بس: اقفل الجهاز وافتحه، واستنى دقيقتين، وبعدها افتح
+  http://localhost:8000 من متصفح ويندوز.
+
+  عايز تفتحه من موبايلك وإنت بره البيت؟ شوف README، المحطة 14.
+  عايز تعرف إزاي تشغّل/توقف/تشوف اللوج؟ شوف README، آخر قسم.
+
+  ✔ الفحص الذاتي: كل حاجة تمام.
+
+  ✔ كل الفحوصات عدّت (7 بند).
+
+  محتاج مراجعة — الأوامر الجاهزة:
+    - الوصول من بره: Tailscale مش متصل — سجّل الدخول وبعدها: sudo tailscale serve --bg 8000
+
+=== installed apps ===
+
+frappe            16.68.0 version-16
+erpnext           16.64.1 version-16
+eo_bridge         0.1.0   UNVERSIONED
+accounting_extras 0.1.0   UNVERSIONED
+shipping_custody  0.1.0   UNVERSIONED
+eta_compliance    0.1.0   UNVERSIONED
+hrms              16.62.0 version-16
+restore_app       0.0.1   UNVERSIONED
+eo_theme          0.0.1   UNVERSIONED
+plex_theme        0.0.1   UNVERSIONED
+
+=== bundles ===
+13:app_include_js = ["sidebar_animation.bundle.js", "sidebar_toggle.bundle.js"]
+14:app_include_css = ["sidebar_animation.bundle.css", "sidebar_toggle.bundle.css"]
+apps/eo_bridge/eo_bridge/public/css/:
+total 8
+-rw-r--r-- 1 runner runner 1182 Dec 25 10:50 sidebar_animation.bundle.css
+-rw-r--r-- 1 runner runner 3743 Dec 25 10:50 sidebar_toggle.bundle.css
+
+apps/eo_bridge/eo_bridge/public/js/:
+total 16
+-rw-r--r-- 1 runner runner 1650 Dec 25 10:50 eo_bridge_settings.js
+-rw-r--r-- 1 runner runner 1595 Dec 25 10:50 sidebar_animation.bundle.js
+-rw-r--r-- 1 runner runner 6108 Dec 25 10:50 sidebar_toggle.bundle.js
+total 24
+-rw-r--r-- 1 runner runner   777 Dec 25 10:52 sidebar_animation.bundle.6BBBJVCT.js
+-rw-r--r-- 1 runner runner  2686 Dec 25 10:52 sidebar_animation.bundle.6BBBJVCT.js.map
+-rw-r--r-- 1 runner runner  3919 Dec 25 10:52 sidebar_toggle.bundle.QFA4LZSW.js
+-rw-r--r-- 1 runner runner 10332 Dec 25 10:52 sidebar_toggle.bundle.QFA4LZSW.js.map
