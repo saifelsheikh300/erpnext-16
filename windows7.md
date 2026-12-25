@@ -1,6 +1,13 @@
 **الريبو:** <https://github.com/saifelsheikh300/erpnext>
 
 # ويندوز ٧: تثبيت ERPNext في Ubuntu Server داخل VirtualBox
+**المساحة على القرص — مهم قبل التثبيت:** 40 جيجا الحد الأدنى، و60 المفضّل. وبعد ما أوبونتو يخلص تثبيت، اتأكد إن القسم بتاع `/` واخد الـvolume group كله. الأمرين دول، وبعدهم `df -h /` لازم يطلع حوالي **37G**:
+
+`sudo lvextend -l +100%FREE /dev/ubuntu-vg/ubuntu-lv`
+
+`sudo resize2fs /dev/ubuntu-vg/ubuntu-lv`
+
+لو `df -h /` طلع `19G`، يبقى فيه حوالي 19 جيجا في الـvolume group مش مستعملة، والتثبيت هيقف في المحطة 11 بـ`No space left on device`. الحل الكامل في العطل ٢١.
 
 
 > **فرق v16 عن v15 في التثبيت:** نفس الأمر، بس المثبت بيجيب **Node 24** و**Python 3.14** تلقائيًا
@@ -788,3 +795,21 @@ bash ~/src/erpnext-main/customizations/doctor.sh --no-repair
 - [Frappe Framework: التثبيت والمتطلبات](https://docs.frappe.io/framework/user/en/installation)
 
 <!-- Commit message: Add complete Windows 7 VirtualBox and Ubuntu Server ERPNext setup guide -->
+
+## لو القرص اتملى — No space left on device
+
+**الأعراض:** `Error: ENOSPC: no space left on device` أو `printf: write error: No space left on device` في نص التثبيت، غالبًا في المحطة 11.
+
+**السبب:** القسم بتاع `/` واخد نص المساحة بس. `lsblk` بيوريك `sda3` بحجم 38G و`ubuntu--vg-ubuntu--lv` بحوالي 19G، يعني فيه حوالي 19 جيجا في الـvolume group مش مستعملة.
+
+**الحل — أمرين، من غير إعادة تثبيت:**
+
+`sudo lvextend -l +100%FREE /dev/ubuntu-vg/ubuntu-lv`
+
+`sudo resize2fs /dev/ubuntu-vg/ubuntu-lv`
+
+`df -h /`
+
+`df -h /` لازم يوريك حوالي **37G**. بعدها شغّل نفس أمر التثبيت (خطوة ١٠)، وهو بيكمّل من المكان اللي وقف فيه.
+
+لو لسه المساحة مش كفاية بعد كده، يبقى القرص نفسه صغير: من VirtualBox، والجهاز مقفول، File → Virtual Media Manager → اختار القرص → Size → 60 GB → Apply، وبعدين كرّر أمرين `lvextend` و`resize2fs` فوق.
