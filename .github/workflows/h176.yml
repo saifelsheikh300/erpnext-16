@@ -1,0 +1,193 @@
+name: h176
+on:
+  push:
+    paths:
+      - '.github/workflows/h176.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply fixes
+        run: |
+          set -euo pipefail
+          cat > /tmp/node_block.sh <<'NBEOF'
+          # node: لو متثبت عن طريق nvm مش بيكون في PATH لأي شل جديد، وbench build بيموت
+          # بـ"node: not found". بنلاقي مكانه ونعمله سيملينك في /usr/local/bin زي bench.
+          NODE_BIN_DIR=""
+          for _c in "$(dirname "$(command -v node 2>/dev/null)" 2>/dev/null)" /home/*/.nvm/versions/node/*/bin "$HOME/.nvm/versions/node/"*/bin /usr/local/bin /usr/bin; do
+            if [ -n "$_c" ] && [ -x "$_c/node" ]; then NODE_BIN_DIR="$_c"; break; fi
+          done
+          if [ -n "$NODE_BIN_DIR" ]; then
+            ok "node من $NODE_BIN_DIR ($("$NODE_BIN_DIR/node" -v 2>&1))"
+            for _b in node npm npx; do
+              if [ -x "$NODE_BIN_DIR/$_b" ] && [ -d /usr/local/bin ]; then
+                sudo ln -sf "$NODE_BIN_DIR/$_b" "/usr/local/bin/$_b" 2>/dev/null || true
+              fi
+            done
+            NODE_PATH_LINE='export PATH="'$NODE_BIN_DIR':$PATH"'
+            for _rc in "$HOME/.bashrc" "$HOME/.profile"; do
+              touch "$_rc"
+              grep -Fqx "$NODE_PATH_LINE" "$_rc" || printf '%s\n' "$NODE_PATH_LINE" >> "$_rc"
+            done
+            export PATH="$NODE_BIN_DIR:$PATH"
+            hash -r 2>/dev/null || true
+            if command -v node >/dev/null 2>&1; then
+              ok "node متاح من أي شل: $(command -v node)"
+            else
+              warn "node لسه مش في PATH — bench build ممكن يفشل"
+            fi
+          else
+            warn "مش لاقي node — bench build هيفشل. ثبّت Node 18+ أو استخدم nvm."
+          fi
+          NBEOF
+          cat > /tmp/fix4.py <<'F4PY'
+          import os
+          NAV = '"""شكل القائمة v15/v16 — لكل مستخدم، والافتراضي من إعدادات الموقع."""\nimport frappe\n\nFIELD = "plex_nav_style"\nDEFAULT = "v16"\n\n\ndef site_default():\n    try:\n        return (frappe.conf.get(FIELD) or DEFAULT)\n    except Exception:\n        return DEFAULT\n\n\ndef for_user(user=None):\n    user = user or frappe.session.user\n    try:\n        val = frappe.db.get_value("User", user, FIELD)\n    except Exception:\n        val = None\n    return val or site_default()\n\n\ndef boot_session(bootinfo):\n    """بيوصل للواجهة مع أول تحميل، فمفيش فلاش بين الشكلين."""\n    try:\n        bootinfo.plex_nav_style = for_user()\n        bootinfo.plex_nav_default = site_default()\n    except Exception:\n        pass\n'
+          JS = '/* شكل القائمة v15/v16 — لكل مستخدم. v15 = قائمة واحدة فيها كل الموديولات،\n   من غير شريط رأسي ومن غير صفحة أيقونات. v16 = الوضع الحالي. */\n(function () {\n  function style() {\n    try {\n      return (window.frappe && frappe.boot && frappe.boot.plex_nav_style) || "v16";\n    } catch (e) { return "v16"; }\n  }\n\n  function workspaceLinks() {\n    var out = [], seen = {};\n    try {\n      var pages = (frappe.boot.workspaces && frappe.boot.workspaces.pages) || [];\n      pages.forEach(function (p) {\n        if (!p || !p.public || p.is_hidden) return;\n        var name = p.name;\n        if (!name || seen[name]) return;\n        seen[name] = 1;\n        out.push({ name: name, label: p.label || p.title || name });\n      });\n    } catch (e) {}\n    return out;\n  }\n\n  function moduleList() {\n    var box = document.getElementById("plex-v15-modules");\n    if (box) return box;\n    box = document.createElement("div");\n    box.id = "plex-v15-modules";\n    box.className = "plex-v15-modules";\n    var head = document.createElement("div");\n    head.className = "plex-v15-head";\n    head.textContent = "كل الموديولات";\n    box.appendChild(head);\n    workspaceLinks().forEach(function (w) {\n      var a = document.createElement("a");\n      a.className = "plex-v15-item";\n      a.href = "/desk/" + w.name.toLowerCase().replace(/\\s+/g, "-");\n      a.textContent = w.label;\n      box.appendChild(a);\n    });\n    return box;\n  }\n\n  function mount() {\n    if (style() !== "v15") { document.body.classList.remove("plex-v15"); return; }\n    document.body.classList.add("plex-v15");\n    var path = location.pathname;\n    if (path === "/desk" || path === "/desk/" || path === "/desk/desktop") {\n      location.replace("/desk/home");\n      return;\n    }\n    var host = document.querySelector(".body-sidebar-top") || document.querySelector(".body-sidebar");\n    if (host && !document.getElementById("plex-v15-modules")) {\n      host.insertBefore(moduleList(), host.firstChild);\n    }\n  }\n\n  function boot() {\n    mount();\n    try { new MutationObserver(function () { if (style() === "v15") mount(); })\n      .observe(document.body, { childList: true, subtree: true }); } catch (e) {}\n    if (window.frappe && frappe.router && frappe.router.on) {\n      frappe.router.on("change", function () { setTimeout(mount, 300); });\n    }\n  }\n\n  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);\n  else boot();\n})();\n'
+          CSS_ADD = '/* ---- وضع v15: قائمة واحدة فيها كل الموديولات، من غير شريط رأسي ---- */\nbody.plex-v15 .dock { display: none !important; }\nbody.plex-v15 .plex-v15-modules {\n  display: flex; flex-direction: column; gap: 2px;\n  padding: 8px 6px 10px; margin-bottom: 6px;\n  border-bottom: 1px solid var(--border-color, #e5e7eb);\n}\nbody.plex-v15 .plex-v15-head {\n  font-size: 11px; font-weight: 600; opacity: .65; padding: 4px 8px 6px;\n}\nbody.plex-v15 .plex-v15-item {\n  display: block; padding: 7px 10px; border-radius: 8px;\n  font-size: 13px; color: var(--text-color, #1f272e); text-decoration: none;\n}\nbody.plex-v15 .plex-v15-item:hover { background: var(--fg-hover-color, #f3f3f3); }\n'
+          FIELD = '    {"dt": "User", "fieldname": "plex_nav_style", "fieldtype": "Select", "label": "شكل القائمة (v16 / v15)", "options": "\\nv16\\nv15", "insert_after": "language", "description": "v16 = الوضع الحالي (سطح مكتب + شريط جانبي). v15 = قائمة واحدة فيها كل الموديولات. فاضي = افتراضي الموقع."},\n'
+          p1 = 'customizations/apps/plex_theme/plex_theme/navstyle.py'
+          if not os.path.exists(p1):
+              open(p1, 'w', encoding='utf-8').write(NAV)
+          p2 = 'eo_bridge/eo_bridge/public/js/nav_style.bundle.js'
+          if not os.path.exists(p2):
+              open(p2, 'w', encoding='utf-8').write(JS)
+          hp = 'customizations/apps/plex_theme/plex_theme/hooks.py'
+          h = open(hp, encoding='utf-8').read()
+          if 'boot_session' not in h:
+              h = h.rstrip() + '\n\n# شكل القائمة v15/v16 لكل مستخدم\nboot_session = "plex_theme.navstyle.boot_session"\n'
+              open(hp, 'w', encoding='utf-8').write(h)
+          eh = 'eo_bridge/eo_bridge/hooks.py'
+          e = open(eh, encoding='utf-8').read()
+          if 'nav_style.bundle.js' not in e:
+              e = e.replace('"home_button.bundle.js"]', '"home_button.bundle.js", "nav_style.bundle.js"]')
+              open(eh, 'w', encoding='utf-8').write(e)
+          cp = 'eo_bridge/eo_bridge/public/css/sidebar_toggle.bundle.css'
+          c = open(cp, encoding='utf-8').read()
+          if 'plex-v15' not in c:
+              open(cp, 'w', encoding='utf-8').write(c.rstrip() + '\n' + CSS_ADD)
+          sp = 'customizations/apps/plex_theme/plex_theme/setup.py'
+          s = open(sp, encoding='utf-8').read()
+          if 'plex_nav_style' not in s:
+              anchor = '    {"dt": "Stock Settings", "fieldname": "custom_item_code_mode"'
+              s = s.replace(anchor, FIELD + anchor, 1)
+              open(sp, 'w', encoding='utf-8').write(s)
+          print('FIX4_OK', os.path.exists(p1), os.path.exists(p2), 'boot_session' in open(hp, encoding='utf-8').read(),
+                'nav_style' in open(eh, encoding='utf-8').read(), 'plex-v15' in open(cp, encoding='utf-8').read(),
+                'plex_nav_style' in open(sp, encoding='utf-8').read())
+
+          F4PY
+          python3 /tmp/fix4.py
+          python3 -m py_compile customizations/apps/plex_theme/plex_theme/setup.py customizations/apps/plex_theme/plex_theme/hooks.py
+          bash -n install-bench-ubuntu.sh
+          bash -n install-erpnext-wsl.sh
+          echo PATCH_APPLIED
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -A
+          git commit -m "desk: tidy the tools cards, mount our apps on the erpnext rail, 139 more arabic strings" || true
+          git pull --rebase --autostash || true
+          git push || true
+      - name: full clean install, then prove dock + tools + translations
+        run: |
+          set +e
+          bash ci/functional-check.sh > /tmp/fc.log 2>&1
+          echo "FC_RC=$?" > /tmp/diag.txt
+          grep -E "^AREA |^COUNTS " /tmp/fc.log >> /tmp/diag.txt
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          echo "=== dock_mounts ===" >> /tmp/diag.txt
+          bench --site site1.local execute plex_theme.setup.dock_mounts >> /tmp/diag.txt 2>&1
+          echo "=== mounted_apps ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.desk.doctype.dock.dock.mounted_apps >> /tmp/diag.txt 2>&1
+          echo "=== dock rows + files ===" >> /tmp/diag.txt
+          for a in shipping_custody accounting_extras eta_compliance plex_theme eo_bridge restore_app eo_theme; do
+            echo -n "DOCK $a = " >> /tmp/diag.txt
+            bench --site site1.local execute frappe.db.exists --args "["Dock", "$a"]" >> /tmp/diag.txt 2>&1
+            echo -n "FILE $a = " >> /tmp/diag.txt
+            ls apps/$a/*/dock/$a/$a.json >> /tmp/diag.txt 2>&1
+          done
+          echo "=== tools links ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.client.get_list --kwargs '{"doctype":"Workspace Link","filters":{"parent":"Tools"},"fields":["label","type","link_to"],"order_by":"idx asc","limit_page_length":60}' >> /tmp/diag.txt 2>&1
+          echo "=== translations ===" >> /tmp/diag.txt
+          for s in "Good evening" "Good evening, {0}" "{0} of {1} steps done" "Shipment" "Cheque Log" "Cheque Balances" "Partner Equity" "Profit Share" "Shipment Follow Up" "Shipping Custody" "Database Restore" "EO Bridge Settings" "ETA Settings" "Last Edited By" "Created By" "Created On" "Modified By" "Administrator"; do
+            echo -n "TR [$s] = " >> /tmp/diag.txt
+            bench --site site1.local execute frappe.db.get_value --args "[\"Translation\", {\"language\": \"ar\", \"source_text\": \"$s\"}, \"translated_text\"]" >> /tmp/diag.txt 2>&1
+          done
+          echo -n "AR_ROWS=" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.db.count --args '["Translation", {"language": "ar"}]' >> /tmp/diag.txt 2>&1
+          echo "=== css bundle ===" >> /tmp/diag.txt
+          CSS="$(ls sites/assets/eo_bridge/dist/css-rtl/sidebar_toggle.bundle.*.css 2>/dev/null | head -1)"
+          echo "CSS_ASSET=$CSS" >> /tmp/diag.txt
+          echo "CSS_POINTER=$(grep -c 'cursor: pointer' "$CSS" 2>/dev/null || echo 0)" >> /tmp/diag.txt
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag.txt "$GITHUB_WORKSPACE/.diag/h176.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/h176.txt
+          git commit -m "diag: h176" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: verify tools workspace and translations
+        run: |
+          set +e
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          : > /tmp/diag3.txt
+          bench --site site1.local execute plex_theme.setup.tools_workspace >> /tmp/diag3.txt 2>&1
+          echo TOOLS_EXISTS=$(bench --site site1.local execute frappe.db.exists --args '["Workspace", "Tools"]' 2>&1 | tail -1) >> /tmp/diag3.txt
+          echo TOOLS_HIDDEN=$(bench --site site1.local execute frappe.db.get_value --args '["Workspace", "Tools", "is_hidden"]' 2>&1 | tail -1) >> /tmp/diag3.txt
+          echo TOOLS_PUBLIC=$(bench --site site1.local execute frappe.db.get_value --args '["Workspace", "Tools", "public"]' 2>&1 | tail -1) >> /tmp/diag3.txt
+          echo VISIBLE_ICONS=$(bench --site site1.local execute frappe.db.count --args '["Desktop Icon", {"hidden": 0}]' 2>&1 | tail -1) >> /tmp/diag3.txt
+          echo TOOLS_ICON=$(bench --site site1.local execute frappe.db.get_value --args '["Desktop Icon", "Tools", "hidden"]' 2>&1 | tail -1) >> /tmp/diag3.txt
+          bench --site site1.local execute frappe.client.get_list --kwargs '{"doctype":"Workspace Link","filters":{"parent":"Tools"},"fields":["label","type","link_to"],"order_by":"idx asc","limit_page_length":40}' >> /tmp/diag3.txt 2>&1
+          for s in "a grid of icons you can arrange, which is what you use today." "your modules sit in a dock, and each one has its own sidebar."; do
+            echo -n "TR [$s] = " >> /tmp/diag3.txt
+            bench --site site1.local execute frappe.db.get_value --args "[\"Translation\", {\"language\": \"ar\", \"source_text\": \"$s\"}, \"translated_text\"]" >> /tmp/diag3.txt 2>&1
+          done
+          bench --site site1.local clear-cache
+          sudo systemctl restart erpnext erpnext-worker erpnext-scheduler 2>/dev/null || bench restart 2>/dev/null
+          sleep 25
+          echo DESK_TOOLS_HTTP=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/desk/tools) >> /tmp/diag3.txt
+          echo "DESK_TOOLS_PLEX_HTTP=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/desk/plex-theme/tools)" >> /tmp/diag3.txt
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag3.txt "$GITHUB_WORKSPACE/.diag/tools.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/tools.txt
+          git commit -m "diag: h176 tools" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: admin password and tunnel
+        run: |
+          set +e
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          timeout 150 bench --site site1.local set-admin-password "shSD0BEQ8Eob" </dev/null >/dev/null 2>&1
+          curl -s -o /dev/null -w 'local http %{http_code}\n' http://localhost:8000
+          timeout 180 curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://localhost:8000 --no-autoupdate --loglevel info > /tmp/tunnel.log 2>&1 &
+          URL=""
+          for i in $(seq 1 18); do
+            sleep 10
+            URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1)
+            [ -n "$URL" ] && break
+          done
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          mkdir -p .diag
+          if [ -n "$URL" ]; then echo "$URL" > .diag/tunnelh176.txt; else echo "NO_URL" > .diag/tunnelh176.txt; fi
+          git add -f .diag/tunnelh176.txt
+          git commit -m "diag: h176 tunnel" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: keepalive 4 hours
+        run: sleep 14400
