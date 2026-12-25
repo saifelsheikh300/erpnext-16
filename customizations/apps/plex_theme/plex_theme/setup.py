@@ -612,6 +612,8 @@ UI_STRINGS = {
     "User": "مستخدم",
     "View Documentation": "عرض التوثيق",
     "You have no new notifications": "مفيش إشعارات جديدة عندك",
+    "Company": "الشركة",
+    "Access": "الوصول",
     "Sales Invoiced": "فواتير المبيعات",
     "Payments Received": "الدفعات المستلمة",
     "Purchases Billed": "المشتريات المفوترة",

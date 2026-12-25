@@ -114,3 +114,15 @@
   grid-template-rows: 0fr !important;
   visibility: hidden;
 }
+
+/* phones: ERPNext's desktop grid is a fixed 3 x 117px track, which clips the last
+   column's label under ~420px. Two fluid columns keep every label readable. */
+@media (max-width: 480px) {
+  .icons-container .icons {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .icons-container .desktop-icon {
+    width: auto !important;
+    max-width: 100% !important;
+  }
+}
