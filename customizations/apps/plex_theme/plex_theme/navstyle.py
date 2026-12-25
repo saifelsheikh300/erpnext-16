@@ -28,3 +28,16 @@ def boot_session(bootinfo):
         bootinfo.plex_nav_default = site_default()
     except Exception:
         pass
+
+@frappe.whitelist()
+def set_style(style=None):
+    """أي مستخدم مسجّل يقدر يغيّر شكله هو — مفيش صلاحيات مطلوبة غير إنه داخل."""
+    style = (style or "").strip()
+    if style not in ("v15", "v16", ""):
+        frappe.throw("قيمة غير معروفة")
+    user = frappe.session.user
+    if not user or user == "Guest":
+        frappe.throw("لازم تسجل دخول الأول")
+    frappe.db.set_value("User", user, FIELD, style or None, update_modified=False)
+    frappe.db.commit()
+    return {"style": style or site_default()}
