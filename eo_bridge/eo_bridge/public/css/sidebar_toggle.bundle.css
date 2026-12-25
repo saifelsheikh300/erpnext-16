@@ -126,3 +126,19 @@
     max-width: 100% !important;
   }
 }
+
+/* labels: a long Arabic name like «الورديات والحضور» was clipped with an
+   ellipsis on a 1280px desk. Let the title take two lines instead of cutting it,
+   and keep the icon block aligned across a row. */
+.icons-container .desktop-icon .icon-title,
+.icons-container .desktop-icon .desktop-icon-title,
+.icons-container .desktop-icon span {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.25 !important;
+  max-width: 100% !important;
+}
+.icons-container .desktop-icon {
+  align-items: flex-start;
+}
