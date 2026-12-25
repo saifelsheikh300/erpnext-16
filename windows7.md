@@ -12,7 +12,7 @@
 
 > **فرق v16 عن v15 في التثبيت:** نفس الأمر، بس المثبت بيجيب **Node 24** و**Python 3.14** تلقائيًا
 > (ERPNext v16 بيرفض Python أقل من 3.14). المتطلبات: أوبونتو 24.04، رام 8 جيجا (16 مريحة)،
-> 40 جيجا مساحة. لو عندك نسخة v15 شغالة، ده ريبو تاني (`erpnext-16`) ومش بيلمس بياناتها.
+> 40 جيجا مساحة كحد أدنى و**60 جيجا** المفضّل. لو عندك نسخة v15 شغالة، ده ريبو تاني (`erpnext-16`) ومش بيلمس بياناتها.
 ## الفهرس
 
 1. [**ابدأ من هنا — التركيب في خطوات**](#ابدأ-من-هنا--التركيب-في-خطوات) ← ده المسار اللي بتمشي عليه
@@ -51,7 +51,7 @@ https://releases.ubuntu.com/24.04/ubuntu-24.04.5-live-server-amd64.iso
 | Name | `ERPNext` |
 | Type / Version | **Linux** / **Ubuntu (64-bit)** |
 | Memory | **2560 MB** |
-| Hard disk | **Create a virtual hard disk now** → **VDI** → **Dynamically allocated** → **40.00 GB** |
+| Hard disk | **Create a virtual hard disk now** → **VDI** → **Dynamically allocated** → **60.00 GB** |
 
 بعد **Create**، من **Settings**:
 
@@ -72,7 +72,8 @@ https://releases.ubuntu.com/24.04/ubuntu-24.04.5-live-server-amd64.iso
 5. Network → سيب DHCP زي ما هي → **Done** (ولو ظهر **Continue** اضغطه).
 6. Proxy → سيبها فاضية → **Done**.
 7. Mirror → سيب الافتراضي → **Done**.
-8. Storage → **Use an entire disk** → القرص **40 جيجا** → سيب LVM معلّم والتشفير فاضي → **Done** → **Continue**.
+8. Storage → **Use an entire disk** → القرص **60 جيجا** → سيب LVM معلّم والتشفير فاضي → **Done** → **Continue**.
+   **لو قرص الجهاز 40 جيجا بس:** التثبيت هيقف في المحطة 11 بـ`No space left on device`، لأن أوبونتو بيسيب حوالي 19 جيجا بس للـ`/`. قبل أي حاجة كبّر القسم ياخد الـvolume group كله: `sudo lvextend -l +100%FREE /dev/ubuntu-vg/ubuntu-lv` وبعدها `sudo resize2fs /dev/ubuntu-vg/ubuntu-lv`، واتأكد `df -h /` بيطلع حوالي **37G** (التفاصيل في العطل ٢١).
 9. Profile → اسمك، **Your server's name** = `erpnext`، **Pick a username** = `<اسم-اليوزر-في-أوبونتو>`، والباسورد مرتين (مش بيظهر وانت بتكتب).
 10. SSH → علّم **Install OpenSSH server** بالمسافة → **Done**.
 11. Snaps → من غير أي اختيار → **Done**.
