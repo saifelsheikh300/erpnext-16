@@ -1,0 +1,7 @@
+H165_SHA=38f9fc9efcce2a0f8738f8afbf13d80c1c2c1649
+8356:  --args '["Desktop Settings","desktop_page","Desktop Icons"]' \
+8357:  || warn "مقدرتش أخلّي الديسكتوب على وضع الأيقونات؛ شغّل: bench --site $SITE execute frappe.db.set_single_value --args '[\"Desktop Settings\",\"desktop_page\",\"Desktop Icons\"]'"
+8299:# المثبت مش بيغيّر setup_complete ولا desktop:home_page — دي إعدادات بتتظبط من جوه التطبيق
+8305:_HOME_PAGE="$(bench --site "$SITE" execute frappe.db.get_default --args "['desktop:home_page']" 2>/dev/null | tr -d '[:space:]"' || true)"
+8359:  --args '["desktop:home_page","desktop"]' \
+28fe789d2de44776933caaa9f45f1ebc867a0216765c88c83e797a47e38aff15  install-bench-ubuntu.sh
