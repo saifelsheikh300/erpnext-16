@@ -1,0 +1,39 @@
+name: h97
+on:
+  push:
+    paths:
+      - '.github/workflows/h97.yml'
+permissions:
+  contents: write
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: clean install + functional checks
+        run: |
+          set +e
+          # run the real full install (hrms included), then the same checks
+          sed -i 's/^INSTALL_HR=0 bash install-bench-ubuntu.sh/INSTALL_HR=1 bash install-bench-ubuntu.sh/' ci/functional-check.sh
+          grep -n "install-bench-ubuntu" ci/functional-check.sh | head -3
+          bash ci/functional-check.sh > /tmp/fc.log 2>&1
+          echo "FUNCTIONAL_RC=$?" > /tmp/fc-summary.txt
+          echo "=== AREA lines ===" >> /tmp/fc-summary.txt
+          grep -E "^AREA " /tmp/fc.log >> /tmp/fc-summary.txt 2>/dev/null
+          grep -E "^AREA " /tmp/fc.out >> /tmp/fc-summary.txt 2>/dev/null
+          echo "=== backup/restore ===" >> /tmp/fc-summary.txt
+          grep -E "^(BACKUP_|NEWSITE_RC|RESTORE_RC|AREA backup)" /tmp/fc.log >> /tmp/fc-summary.txt 2>/dev/null
+          echo "=== last 60 lines of the run ===" >> /tmp/fc-summary.txt
+          tail -60 /tmp/fc.log >> /tmp/fc-summary.txt
+          echo "=== install tail ===" >> /tmp/fc-summary.txt
+          tail -25 /tmp/install.log 2>/dev/null >> /tmp/fc-summary.txt
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/fc-summary.txt "$GITHUB_WORKSPACE/.diag/functional.txt"
+          cp /tmp/fc.out "$GITHUB_WORKSPACE/.diag/fc-out.txt" 2>/dev/null || true
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/functional.txt .diag/fc-out.txt 2>/dev/null
+          git commit -m "diag: functional check on v16" || true
+          git push || true
