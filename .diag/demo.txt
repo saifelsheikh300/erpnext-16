@@ -1,0 +1,4 @@
+{"created": false, "user": "demo@example.com"}
+ROOT=200 -> 
+WHO={"exc_type":"PermissionError","_server_messages":"[\"{\\\"message\\\":\\\"<p>لا يُسمح لك بالوصول إلى هذا المورد. سجّل الدخول للوصول إليه.</p><div>الدالة <strong>frappe.auth.get_logged_user</strong> غير مدرجة في القائمة البيضاء.</div>\\\",\\\"as_table\\\":false,\\\"title\\\":\\\"الطريقة غير مسموح بها\\\",\\\"indicator\\\":\\\"red\\\",\\\"raise_exception\\\":1,\\\"__frappe_exc_id\\\":\\\"fb528b4eee6fb31218add7e645b69b59baebad6d73ed153d94c1e7af\\\"}\"]"}
+DESK_AS_GUEST=200
