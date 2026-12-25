@@ -55,6 +55,22 @@
     }
   }
 
+  /* شريط الفوتر كان بيطلع أغمق من السايدبار في السكرين شوت. الحل: نقيس لون
+   السايدبار الفعلي ونحطه على الفوتر نفسه، ونشيل أي border/shadow. */
+  function paintFoot(foot) {
+    if (!foot) return;
+    var sb = document.querySelector(".body-sidebar") ||
+             document.querySelector(".standard-sidebar") ||
+             document.querySelector(".body-sidebar-container");
+    if (!sb) return;
+    var col = getComputedStyle(sb).backgroundColor;
+    if (col && col !== "rgba(0, 0, 0, 0)" && col !== "transparent") {
+      foot.style.background = col;
+    }
+    foot.style.borderTop = "0";
+    foot.style.boxShadow = "none";
+  }
+
   function mountToggle() {
     var sb = sidebar();
     if (!sb) return;
@@ -82,6 +98,7 @@
       foot.className = "shrh-sidebar-foot";
       sb.appendChild(foot);
     }
+    paintFoot(foot);
     var line = foot.querySelector(".shrh-foot-line");
     if (!line) {
       line = document.createElement("div");
@@ -161,19 +178,30 @@
     });
   }
 
+  /* شريط التحجيم القابل للسحب في حرف السايدبار: بيتشال من الصفحة نهائيًا. */
+  function killResizeHandles() {
+    var sel = ".sidebar-edge, .sidebar-resize-handle, .list-resize-handle";
+    var els = document.querySelectorAll(sel);
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].parentElement) els[i].parentElement.removeChild(els[i]);
+    }
+  }
+
   function boot() {
+    killResizeHandles();
     navbarLogo();
     mountToggle();
     wrapGroups();
     scan();
     new MutationObserver(function () {
       if (!document.querySelector("." + BTN)) mountToggle();
+      killResizeHandles();
       navbarLogo();
       wrapGroups();
       scan();
     }).observe(document.body, { childList: true, subtree: true });
     if (window.frappe && frappe.router && frappe.router.on) {
-      frappe.router.on("change", function () { setTimeout(function () { navbarLogo(); mountToggle(); scan(); }, 350); });
+      frappe.router.on("change", function () { setTimeout(function () { killResizeHandles(); navbarLogo(); mountToggle(); scan(); var f = document.querySelector(".shrh-sidebar-foot"); if (f) paintFoot(f); }, 350); });
     }
   }
 

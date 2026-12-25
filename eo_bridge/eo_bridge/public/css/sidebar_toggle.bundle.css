@@ -10,8 +10,11 @@
   position: sticky;
   bottom: 0;
   z-index: 2;
-  background: inherit; /* the footer takes the sidebar's own colour, never a white band */
-  border-top: 1px solid var(--border-color, #e2e2e2);
+  /* مفيش شريط بلون تاني: الخلفية بتتظبط بالـJS على نفس لون السايدبار المقاس،
+     ومفيش border ولا shadow بيرسموا خط غامق تحت. */
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   padding: 6px 18px;
 }
 .shrh-sidebar-foot > .shrh-foot-line {
@@ -141,4 +144,13 @@
 }
 .icons-container .desktop-icon {
   align-items: flex-start;
+}
+
+/* مقبض تحجيم السايدبار (شريط 8px على الحرف، cursor w-resize): سيف مسكه ولقاه
+   بيتسحب مع الماوس من غير حد. بيتشال خالص — مفيش تحجيم يدوي للسايدبار. */
+.sidebar-edge,
+.sidebar-resize-handle,
+.list-resize-handle {
+  display: none !important;
+  pointer-events: none !important;
 }
