@@ -11,7 +11,6 @@
   padding: 6px 8px;
 }
 .shrh-sidebar-toggle {
-  margin-inline-start: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -31,16 +30,9 @@
 }
 .shrh-sidebar-toggle:focus-visible { outline: 2px solid var(--outline-blue-2, #7cb7ff); outline-offset: 1px; }
 
-@media (min-width: 768px) {
-  .shrh-sidebar-toggle {
-    position: absolute;
-    /* inner edge of the sidebar: physical left in RTL, which is what left:-4px
-       means in the reference's LTR source. Logical so the RTL build keeps it. */
-    inset-inline-end: -4px;
-    bottom: 6px;
-    margin-inline-start: 0;
-  }
-}
+/* position is set in JS with physical pixels (see placeToggle) so the RTL build
+   and the footer flex row cannot move it: left edge when open, centred in the rail. */
+.shrh-sidebar-toggle { margin: 0; }
 
 /* collapse: width on the aside, text fades slightly later than the width moves */
 .body-sidebar-container .body-sidebar {
