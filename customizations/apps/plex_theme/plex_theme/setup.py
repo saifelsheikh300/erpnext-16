@@ -373,10 +373,11 @@ def tools_workspace():
         ws.is_hidden = 0
         ws.module = "Plex Theme"
         ws.set("links", new_links)
-        ws.content = frappe.as_json([
-            {"id": "tls-" + str(i), "type": "card", "data": {"card_name": card, "col": 6}}
-            for i, card in enumerate(kept)
-        ])
+        blocks = [{"id": "tls-h", "type": "header",
+                   "data": {"col": 12, "text": '<span class="h4"><b>أدوات</b></span>'}}]
+        blocks += [{"id": "tls-" + str(i), "type": "card", "data": {"card_name": card, "col": 6}}
+                   for i, card in enumerate(kept)]
+        ws.content = frappe.as_json(blocks)
         ws.flags.ignore_permissions = True
         ws.save()
     out["cards"] = kept
