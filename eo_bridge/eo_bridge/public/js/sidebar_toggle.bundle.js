@@ -41,7 +41,7 @@
     btn.style.bottom = "6px";
     btn.style.right = "auto";
     btn.style.margin = "0";
-    btn.style.left = (collapsed ? Math.round((w - bw) / 2) : 2) + "px";
+    btn.style.left = (collapsed ? Math.round((w - bw) / 2) : 6) + "px";
   }
 
   function sync() {
