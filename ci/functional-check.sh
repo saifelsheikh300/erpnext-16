@@ -40,6 +40,7 @@ def _ensure_leaf(doctype, label):
         "Customer Group": ("customer_group_name", "parent_customer_group", "All Customer Groups"),
         "Supplier Group": ("supplier_group_name", "parent_supplier_group", "All Supplier Groups"),
         "Territory": ("territory_name", "parent_territory", "All Territories"),
+        "Item Group": ("item_group_name", "parent_item_group", "All Item Groups"),
     }[doctype]
     doc = {"doctype": doctype, fields[0]: label, "is_group": 0}
     if frappe.db.exists(doctype, fields[2]):
@@ -83,22 +84,26 @@ def setup():
     state["warehouse"] = wh[0]
     cg = _leaf("Customer Group") or _ensure_leaf("Customer Group", "CI Individual")
     sg = _leaf("Supplier Group") or _ensure_leaf("Supplier Group", "CI Local")
+    ig = _leaf("Item Group") or _ensure_leaf("Item Group", "CI Products")
+    tg = _leaf("Territory") or _ensure_leaf("Territory", "CI Egypt")
+    state["territory"] = tg
+    state["item_group"] = ig
     state["customer_group"] = cg
     state["supplier_group"] = sg
     if not frappe.db.exists("Item", "CI-ITEM-1"):
         frappe.get_doc({"doctype": "Item", "item_code": "CI-ITEM-1", "item_name": "CI Item",
-                        "item_group": "All Item Groups", "stock_uom": "Nos",
+                        "item_group": ig, "stock_uom": "Nos",
                         "is_stock_item": 1, "custom_eo_sku": "CI-SKU-1"}).insert(ignore_permissions=True)
     frappe.db.commit()
     state["item"] = "CI-ITEM-1"
-    return "company=%s warehouse=%s customer_group=%s supplier_group=%s" % (c, wh[0], cg, sg)
+    return "company=%s warehouse=%s customer_group=%s supplier_group=%s item_group=%s territory=%s" % (c, wh[0], cg, sg, ig, tg)
 
 
 def sale():
     if not frappe.db.exists("Customer", "CI-Customer"):
         frappe.get_doc({"doctype": "Customer", "customer_name": "CI Customer",
                         "customer_type": "Individual", "customer_group": state["customer_group"],
-                        "territory": "All Territories"}).insert(ignore_permissions=True)
+                        "territory": state["territory"]}).insert(ignore_permissions=True)
     si = frappe.get_doc({"doctype": "Sales Invoice", "customer": "CI-Customer",
                          "company": state["company"], "update_stock": 1,
                          "items": [{"item_code": state["item"], "qty": 2, "rate": 100,
@@ -206,7 +211,7 @@ if [ -n "$BK" ]; then
     echo "--- new-site failure ---"
     tail -15 /tmp/ns.log
   fi
-  bench --site restore.local restore "$BK" --db-root-password "${DBPASS:-root}" --yes > /tmp/rs.log 2>&1
+  bench --site restore.local restore "$BK" --db-root-password "${DBPASS:-root}" > /tmp/rs.log 2>&1
   RS_RC=$?
   echo "RESTORE_RC=$RS_RC"
   if [ "$RS_RC" != "0" ]; then
