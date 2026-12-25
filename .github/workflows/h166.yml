@@ -1,0 +1,60 @@
+name: h166
+on:
+  push:
+    paths:
+      - '.github/workflows/h166.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: put bench on PATH for every shell
+        run: |
+          set -euo pipefail
+          base64 -d > /tmp/path.patch <<'B64PATCH'
+          ZGlmZiAtLWdpdCBhL2luc3RhbGwtYmVuY2gtdWJ1bnR1LnNoIGIvaW5zdGFsbC1iZW5jaC11YnVudHUuc2gKaW5kZXggM2JkYmZkMi4uNWQzZWRmMCAxMDA2NDQKLS0tIGEvaW5zdGFsbC1iZW5jaC11YnVudHUuc2gKKysrIGIvaW5zdGFsbC1iZW5jaC11YnVudHUu
+          c2gKQEAgLTc3MTQsNiArNzcxNCwxOSBAQCBQQVRIX0xJTkU9J2V4cG9ydCBQQVRIPSInJEJFTkNIX0JJTic6JFBBVEgiJwogaWYgISBncmVwIC1GcXggIiRQQVRIX0xJTkUiICIkSE9NRS8uYmFzaHJjIjsgdGhlbgogICBwcmludGYgJyVzXG4nICIkUEFUSF9MSU5F
+          IiA+PiAiJEhPTUUvLmJhc2hyYyIKIGZpCisjIC5wcm9maWxlINmD2YXYp9mGOiDYo9mKINi02YQg2YTZiNis2YrZhiAoUHVUVFkg2KjZitmB2KrYrSDZhNmI2KzZitmGINi02YQpINio2YrZgtix2KcgLnByb2ZpbGUuINi52YTZiSDYo9mI2KjZiNmG2KrZiAorIyAu
+          cHJvZmlsZSDYqNmK2YbYp9iv2YogLmJhc2hyY9iMINio2LMg2YXYtCDZg9mEINin2YTYqtmI2LLZiti52KfYqtiMINmB2KjZhtmD2KrYqCDYp9mE2LPYt9ixINmB2Yog2KfZhNin2KrZhtmK2YYuCit0b3VjaCAiJEhPTUUvLnByb2ZpbGUiCitpZiAhIGdyZXAgLUZx
+          eCAiJFBBVEhfTElORSIgIiRIT01FLy5wcm9maWxlIjsgdGhlbgorICBwcmludGYgJyVzXG4nICIkUEFUSF9MSU5FIiA+PiAiJEhPTUUvLnByb2ZpbGUiCitmaQorIyDZiNij2YfZhSDZhdmGINin2YTYp9iq2YbZitmGOiDYs9mK2YXZhNmK2YbZgyDZgdmKIC91c3Iv
+          bG9jYWwvYmluIOKAlCDYqNmK2LTYqti62YQg2YHZiiDYo9mKINi02YQg2YjZhdmGINij2Yog2YXYs9iq2K7Yr9mF2IwKKyMg2YjZhdmGINi62YrYsSDZhdinINmG2LnYqtmF2K8g2LnZhNmJINmF2YTZgdin2KogcmMg2KfYqtmC2LHYo9iqINmI2YTYpyDZhNijLgor
+          aWYgWyAteCAiJEJFTkNIX0JJTi9iZW5jaCIgXSAmJiBbIC1kIC91c3IvbG9jYWwvYmluIF07IHRoZW4KKyAgc3VkbyBsbiAtc2YgIiRCRU5DSF9CSU4vYmVuY2giIC91c3IvbG9jYWwvYmluL2JlbmNoIDI+L2Rldi9udWxsIFwKKyAgICAmJiBvayAiYmVuY2gg2YXY
+          qtin2K0g2YXZhiDYo9mKINi02YQ6IC91c3IvbG9jYWwvYmluL2JlbmNoIiBcCisgICAgfHwgd2FybiAi2YXZgtiv2LHYqti0INij2LnZhdmEINiz2YrZhdmE2YrZhtmDINmE2YBiZW5jaCDZgdmKIC91c3IvbG9jYWwvYmlu2Jsg2KfYs9iq2K7Yr9mFICRCRU5DSF9C
+          SU4vYmVuY2giCitmaQogZXhwb3J0IFBBVEg9IiRCRU5DSF9CSU46JFBBVEgiCiBpZiBjb21tYW5kIC12IGJlbmNoID4vZGV2L251bGwgMj4mMTsgdGhlbgogICBvayAiYmVuY2ggJChiZW5jaCAtLXZlcnNpb24pIgpAQCAtODI5Niw4ICs4MzA5LDkgQEAgZWxzZQog
+          ZmkKIAogIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tINmh2aEt2KgpINit2KfZhNipINin2YTYpdi52K/Yp9ivICjZgtix2KfYodipINmB2YLYtykKLSMg2KfZhNmF2KvYqNiqINmF2LQg2KjZiti62YrZkdixIHNldHVwX2NvbXBsZXRlINmI
+          2YTYpyBkZXNrdG9wOmhvbWVfcGFnZSDigJQg2K/ZiiDYpdi52K/Yp9iv2KfYqiDYqNiq2KrYuNio2Lcg2YXZhiDYrNmI2Ycg2KfZhNiq2LfYqNmK2YIKLSMg2YbZgdiz2YfYjCDZiNmF2LQg2YXZhiDYrdmCINin2YTZhdir2KjYqiDZitmC2YTYqNmH2KcuINio2YbY
+          t9io2Lkg2KfZhNit2KfZhNipINio2LMuCisjINio2YbYt9io2Lkg2K3Yp9mE2Kkg2KfZhNil2LnYr9in2K8g2YfZhtinICjZgtix2KfYodipINio2LMpLiDZhdmE2KfYrdi42Kk6IGRlc2t0b3A6aG9tZV9wYWdlINin2YTZhdir2KjYqiDYqNmK2LjYqNi32YfYpyDZ
+          gdmKCisjINii2K7YsSDYp9mE2YXYrdi32KkgMTIg2LnZhNmJICJkZXNrdG9wIiDYudi02KfZhiDYp9mE2K/YrtmI2YQg2YrZgdiq2K0g2LnZhNmJINin2YTYo9mK2YLZiNmG2KfYqtiMINmIc2V0dXBfY29tcGxldGUKKyMg2KjZitmB2LbZhCDYstmKINmF2Kcg2KfZ
+          hNiq2LfYqNmK2YIg2LjYqNi32Ycg4oCUINin2YTZhdir2KjYqiDZhdi0INio2YrZgtmE2KjZhy4KIFNUQUdFPSIxMS3YqC8kVE9UQUwgINit2KfZhNipINin2YTYpdi52K/Yp9ivIgogc2F5ICIxMS3YqC8kVE9UQUwgINit2KfZhNipINin2YTYpdi52K/Yp9ivIgog
+          Y2QgIiRCRU5DSF9ESVIiCg==
+          B64PATCH
+          git apply --whitespace=nowarn /tmp/path.patch
+          bash -n install-bench-ubuntu.sh
+          echo PATCH_APPLIED
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -A
+          git commit -m "installer: put bench on PATH for every shell (profile + /usr/local/bin symlink)" || true
+          git pull --rebase --autostash || true
+          git push || true
+      - name: diag
+        run: |
+          set -euo pipefail
+          mkdir -p .diag
+          {
+            echo "H166_SHA=$(git rev-parse HEAD)"
+            grep -n "usr/local/bin/bench" install-bench-ubuntu.sh
+            grep -n "\.profile" install-bench-ubuntu.sh | head -5
+            sha256sum install-bench-ubuntu.sh
+          } > .diag/h166.txt
+          cat .diag/h166.txt
+          git add .diag/h166.txt
+          git commit -m "diag: h166" || true
+          git pull --rebase --autostash || true
+          git push || true
