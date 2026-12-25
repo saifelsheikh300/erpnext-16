@@ -13,6 +13,12 @@
 #  محتاج sudo للبنود اللي بتصلّح systemd/الخدمة؛ غير كده بيشتغل بأي مستخدم عادي.
 set -uo pipefail
 
+# HERE: مجلد السكربت نفسه. بيتستخدم في رسايل بتقول للمستخدم يشغّل setup-remote.sh
+# منه. لازم يتعرّف قبل أي استخدام، وإلا set -u بيقتل الطبيب نفسه برسالة
+# «HERE: unbound variable» بدل ما يطبع الفحص.
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)" || HERE=""
+: "${HERE:=$PWD}"
+
 PORT=8000
 SITE=""
 BENCH_DIR=""
