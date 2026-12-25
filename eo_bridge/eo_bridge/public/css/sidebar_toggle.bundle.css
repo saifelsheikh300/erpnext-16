@@ -34,7 +34,9 @@
 @media (min-width: 768px) {
   .shrh-sidebar-toggle {
     position: absolute;
-    left: -4px;
+    /* inner edge of the sidebar: physical left in RTL, which is what left:-4px
+       means in the reference's LTR source. Logical so the RTL build keeps it. */
+    inset-inline-end: -4px;
     bottom: 6px;
     margin-inline-start: 0;
   }
