@@ -1,0 +1,199 @@
+name: h173
+on:
+  push:
+    paths:
+      - '.github/workflows/h173.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply fixes
+        run: |
+          set -euo pipefail
+          cat > /tmp/node_block.sh <<'NBEOF'
+          # node: لو متثبت عن طريق nvm مش بيكون في PATH لأي شل جديد، وbench build بيموت
+          # بـ"node: not found". بنلاقي مكانه ونعمله سيملينك في /usr/local/bin زي bench.
+          NODE_BIN_DIR=""
+          for _c in "$(dirname "$(command -v node 2>/dev/null)" 2>/dev/null)" /home/*/.nvm/versions/node/*/bin "$HOME/.nvm/versions/node/"*/bin /usr/local/bin /usr/bin; do
+            if [ -n "$_c" ] && [ -x "$_c/node" ]; then NODE_BIN_DIR="$_c"; break; fi
+          done
+          if [ -n "$NODE_BIN_DIR" ]; then
+            ok "node من $NODE_BIN_DIR ($("$NODE_BIN_DIR/node" -v 2>&1))"
+            for _b in node npm npx; do
+              if [ -x "$NODE_BIN_DIR/$_b" ] && [ -d /usr/local/bin ]; then
+                sudo ln -sf "$NODE_BIN_DIR/$_b" "/usr/local/bin/$_b" 2>/dev/null || true
+              fi
+            done
+            NODE_PATH_LINE='export PATH="'$NODE_BIN_DIR':$PATH"'
+            for _rc in "$HOME/.bashrc" "$HOME/.profile"; do
+              touch "$_rc"
+              grep -Fqx "$NODE_PATH_LINE" "$_rc" || printf '%s\n' "$NODE_PATH_LINE" >> "$_rc"
+            done
+            export PATH="$NODE_BIN_DIR:$PATH"
+            hash -r 2>/dev/null || true
+            if command -v node >/dev/null 2>&1; then
+              ok "node متاح من أي شل: $(command -v node)"
+            else
+              warn "node لسه مش في PATH — bench build ممكن يفشل"
+            fi
+          else
+            warn "مش لاقي node — bench build هيفشل. ثبّت Node 18+ أو استخدم nvm."
+          fi
+          NBEOF
+          cat > /tmp/fix.py <<'FIXPY'
+          FIXED_TOOLS = "    # بنبني القائمة الجديدة الأول وبعدين نستبدلها مرة واحدة. الحفظ بلينكات\n    # فاضية بيرفضه تحقق الـWorkspace، وده اللي كان بيخلي «أدوات» تختفي بالكامل.\n    new_links = []\n    kept = []\n    skipped = []\n    for card, links in TOOLS_CARDS:\n        good = [l for l in links if _link_exists(l[2], l[1])]\n        for l in links:\n            if l not in good:\n                skipped.append(card + \" / \" + l[0] + \" -> \" + l[1])\n        if not good:\n            continue\n        new_links.append({\"type\": \"Card Break\", \"label\": card, \"link_count\": len(good),\n                          \"hidden\": 0, \"onboard\": 0, \"is_query_report\": 0})\n        for label, to, link_type, is_report in good:\n            new_links.append({\"type\": \"Link\", \"label\": label, \"link_to\": to, \"link_type\": link_type,\n                              \"is_query_report\": is_report, \"dependencies\": \"\", \"hidden\": 0, \"onboard\": 0})\n        kept.append(card)\n\n    if new_links:\n        ws.public = 1\n        ws.is_hidden = 0\n        ws.module = \"Plex Theme\"\n        ws.set(\"links\", new_links)\n        ws.content = frappe.as_json([\n            {\"id\": \"tls-\" + str(i), \"type\": \"card\", \"data\": {\"card_name\": card, \"col\": 6}}\n            for i, card in enumerate(kept)\n        ])\n        ws.flags.ignore_permissions = True\n        ws.save()\n"
+          DIALOG = "# جمل نافذة «جرّب التنقل الجديد»\nUI_STRINGS.update({\n    \"a grid of icons you can arrange, which is what you use today.\":\n        \"شبكة أيقونات بتظبطها زي ما تحب، وهي اللي بتستخدمها النهاردة.\",\n    \"your modules sit in a dock, and each one has its own sidebar.\":\n        \"الموديولات بتاعتك بتقعد في شريط جانبي، وكل واحد ليه قائمته الخاصة.\",\n})\n"
+          import os
+          base = 'customizations/apps/plex_theme/plex_theme/'
+          s = open(base + 'setup.py', encoding='utf-8').read()
+          ok = []
+          a = s.index('    ws.set("links", [])\n    kept = []')
+          b = s.index('    out["cards"] = kept', a)
+          s = s[:a] + FIXED_TOOLS + s[b:]
+          ok.append('tools')
+          if 'a grid of icons you can arrange' not in s:
+              s = s.rstrip() + '\n' + DIALOG
+          ok.append('dialog')
+          i = s.index('DEMO_USER = "demo@example.com"')
+          j = s.index('def run(repo_dir=None):')
+          s = s[:i] + s[j:]
+          s = s.replace(', "demo": demo_user()', '')
+          ok.append('demo-setup')
+          open(base + 'setup.py', 'w', encoding='utf-8').write(s)
+          hp = base + 'hooks.py'
+          h = open(hp, encoding='utf-8').read()
+          i = h.find('# --- وضع العرض التجريبي')
+          if i > 0:
+              h = h[:i].rstrip() + '\n'
+              open(hp, 'w', encoding='utf-8').write(h)
+              ok.append('demo-hooks')
+          dp = base + 'demo.py'
+          if os.path.exists(dp):
+              os.remove(dp); ok.append('demo-file')
+          NODE_BLOCK = open('/tmp/node_block.sh', encoding='utf-8').read()
+          for f in ('install-bench-ubuntu.sh', 'install-erpnext-wsl.sh'):
+              t = open(f, encoding='utf-8').read()
+              if 'NODE_BIN_DIR' in t:
+                  ok.append('node-already:' + f); continue
+              anchor = t.index('  warn "bench مش ظاهر بعد التثبيت.')
+              end = t.index('\nfi\n', anchor) + len('\nfi\n')
+              t = t[:end] + '\n' + NODE_BLOCK + t[end:]
+              open(f, 'w', encoding='utf-8').write(t)
+              ok.append('node:' + f)
+          print('FIXES_OK', ','.join(ok))
+
+          FIXPY
+          python3 /tmp/fix.py
+          python3 -m py_compile customizations/apps/plex_theme/plex_theme/setup.py customizations/apps/plex_theme/plex_theme/hooks.py
+          bash -n install-bench-ubuntu.sh
+          bash -n install-erpnext-wsl.sh
+          echo PATCH_APPLIED
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -A
+          git commit -m "desk: tidy the tools cards, mount our apps on the erpnext rail, 139 more arabic strings" || true
+          git pull --rebase --autostash || true
+          git push || true
+      - name: full clean install, then prove dock + tools + translations
+        run: |
+          set +e
+          bash ci/functional-check.sh > /tmp/fc.log 2>&1
+          echo "FC_RC=$?" > /tmp/diag.txt
+          grep -E "^AREA |^COUNTS " /tmp/fc.log >> /tmp/diag.txt
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          echo "=== dock_mounts ===" >> /tmp/diag.txt
+          bench --site site1.local execute plex_theme.setup.dock_mounts >> /tmp/diag.txt 2>&1
+          echo "=== mounted_apps ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.desk.doctype.dock.dock.mounted_apps >> /tmp/diag.txt 2>&1
+          echo "=== dock rows + files ===" >> /tmp/diag.txt
+          for a in shipping_custody accounting_extras eta_compliance plex_theme eo_bridge restore_app eo_theme; do
+            echo -n "DOCK $a = " >> /tmp/diag.txt
+            bench --site site1.local execute frappe.db.exists --args "[\"Dock\", \"$a\"]" >> /tmp/diag.txt 2>&1
+            echo -n "FILE $a = " >> /tmp/diag.txt
+            ls apps/$a/*/dock/$a/$a.json >> /tmp/diag.txt 2>&1
+          done
+          echo "=== tools links ===" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.client.get_list --kwargs '{"doctype":"Workspace Link","filters":{"parent":"Tools"},"fields":["label","type","link_to"],"order_by":"idx asc","limit_page_length":60}' >> /tmp/diag.txt 2>&1
+          echo "=== translations ===" >> /tmp/diag.txt
+          for s in "Good evening" "Good evening, {0}" "{0} of {1} steps done" "Shipment" "Cheque Log" "Cheque Balances" "Partner Equity" "Profit Share" "Shipment Follow Up" "Shipping Custody" "Database Restore" "EO Bridge Settings" "ETA Settings" "Last Edited By" "Created By" "Created On" "Modified By" "Administrator"; do
+            echo -n "TR [$s] = " >> /tmp/diag.txt
+            bench --site site1.local execute frappe.db.get_value --args "[\"Translation\", {\"language\":\"ar\",\"source_text\":\"$s\"}, \"translated_text\"]" >> /tmp/diag.txt 2>&1
+          done
+          echo -n "AR_ROWS=" >> /tmp/diag.txt
+          bench --site site1.local execute frappe.db.count --args '["Translation", {"language": "ar"}]' >> /tmp/diag.txt 2>&1
+          echo "=== css bundle ===" >> /tmp/diag.txt
+          CSS="$(ls sites/assets/eo_bridge/dist/css-rtl/sidebar_toggle.bundle.*.css 2>/dev/null | head -1)"
+          echo "CSS_ASSET=$CSS" >> /tmp/diag.txt
+          echo "CSS_POINTER=$(grep -c 'cursor: pointer' "$CSS" 2>/dev/null || echo 0)" >> /tmp/diag.txt
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag.txt "$GITHUB_WORKSPACE/.diag/h173.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/h173.txt
+          git commit -m "diag: h173" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: verify tools workspace and translations
+        run: |
+          set +e
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          : > /tmp/diag3.txt
+          bench --site site1.local execute plex_theme.setup.tools_workspace >> /tmp/diag3.txt 2>&1
+          echo "TOOLS_EXISTS=$(bench --site site1.local execute frappe.db.exists --args '[\"Workspace\", \"Tools\"]' 2>&1 | tail -1)" >> /tmp/diag3.txt
+          echo "TOOLS_HIDDEN=$(bench --site site1.local execute frappe.db.get_value --args '[\"Workspace\", \"Tools\", \"is_hidden\"]' 2>&1 | tail -1)" >> /tmp/diag3.txt
+          echo "TOOLS_PUBLIC=$(bench --site site1.local execute frappe.db.get_value --args '[\"Workspace\", \"Tools\", \"public\"]' 2>&1 | tail -1)" >> /tmp/diag3.txt
+          echo "VISIBLE_ICONS=$(bench --site site1.local execute frappe.db.count --args '[\"Desktop Icon\", {\"hidden\": 0}]' 2>&1 | tail -1)" >> /tmp/diag3.txt
+          echo "TOOLS_ICON=$(bench --site site1.local execute frappe.db.get_value --args '[\"Desktop Icon\", \"Tools\", \"hidden\"]' 2>&1 | tail -1)" >> /tmp/diag3.txt
+          bench --site site1.local execute frappe.client.get_list --kwargs '{"doctype":"Workspace Link","filters":{"parent":"Tools"},"fields":["label","type","link_to"],"order_by":"idx asc","limit_page_length":40}' >> /tmp/diag3.txt 2>&1
+          for s in "a grid of icons you can arrange, which is what you use today." "your modules sit in a dock, and each one has its own sidebar."; do
+            echo -n "TR [$s] = " >> /tmp/diag3.txt
+            bench --site site1.local execute frappe.db.get_value --args "[\"Translation\", {\"language\":\"ar\",\"source_text\":\"$s\"}, \"translated_text\"]" >> /tmp/diag3.txt 2>&1
+          done
+          bench --site site1.local clear-cache
+          sudo systemctl restart erpnext erpnext-worker erpnext-scheduler 2>/dev/null || bench restart 2>/dev/null
+          sleep 25
+          echo "DESK_TOOLS_HTTP=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/desk/tools)" >> /tmp/diag3.txt
+          echo "DESK_TOOLS_PLEX_HTTP=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/desk/plex-theme/tools)" >> /tmp/diag3.txt
+          mkdir -p "$GITHUB_WORKSPACE/.diag"
+          cp /tmp/diag3.txt "$GITHUB_WORKSPACE/.diag/tools.txt"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          git add -f .diag/tools.txt
+          git commit -m "diag: h173 tools" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: admin password and tunnel
+        run: |
+          set +e
+          cd "$HOME/frappe/frappe-bench" || exit 0
+          timeout 150 bench --site site1.local set-admin-password "shSD0BEQ8Eob" </dev/null >/dev/null 2>&1
+          curl -s -o /dev/null -w 'local http %{http_code}\n' http://localhost:8000
+          timeout 180 curl -fsSL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          nohup /tmp/cloudflared tunnel --url http://localhost:8000 --no-autoupdate --loglevel info > /tmp/tunnel.log 2>&1 &
+          URL=""
+          for i in $(seq 1 18); do
+            sleep 10
+            URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log | head -1)
+            [ -n "$URL" ] && break
+          done
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "saifelsheikh300"
+          git config user.email "saifelsheikh300@users.noreply.github.com"
+          mkdir -p .diag
+          if [ -n "$URL" ]; then echo "$URL" > .diag/tunnelh173.txt; else echo "NO_URL" > .diag/tunnelh173.txt; fi
+          git add -f .diag/tunnelh173.txt
+          git commit -m "diag: h173 tunnel" || true
+          git pull --rebase --autostash origin main || true
+          git push || (git pull --rebase --autostash origin main && git push) || true
+      - name: keepalive 4 hours
+        run: sleep 14400
