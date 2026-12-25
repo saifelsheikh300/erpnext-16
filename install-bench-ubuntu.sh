@@ -7101,27 +7101,32 @@ preseed_debconf
 # على الأجهزة اللي رامها أقل من 4 جيجا، البناء بيموت بـ OOM. فبنعمل swap 4 جيجا
 # هنا مرة واحدة، والسكربت بيكمّل عادي من غير ما المستخدم يكتب أي أمر.
 ensure_swap_4g() {
-  local active mem_kb swapfile
-  active=$(awk 'NR>1 && NF {c++} END {print c+0}' /proc/swaps 2>/dev/null || echo 0)
-  if [ "${active:-0}" -gt 0 ]; then
-    echo "swap موجود بالفعل"
-    return 0
-  fi
+  local cur_mb mem_kb swapfile free_gb want_mb target_mb
+  cur_mb=$(awk '/^SwapTotal:/ {print int($2/1024); exit}' /proc/meminfo 2>/dev/null || echo 0)
   mem_kb=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)
-  if [ "${mem_kb:-0}" -ge 4194304 ]; then
-    echo "الرام 4 جيجا أو أكتر، مش محتاج swap"
+  free_gb=$(df -BG --output=avail / 2>/dev/null | tail -1 | tr -dc '0-9')
+  if [ "${mem_kb:-0}" -ge 6291456 ]; then
+    echo "الرام 6 جيجا أو أكتر، مش محتاج swap زيادة"
     return 0
   fi
+  # 4 جيجا لو المساحة تسمح، وإلا 2 جيجا (قرص 40 جيجا بيطلع ١٩ جيجا للـ/ بس)
+  if [ "${free_gb:-0}" -ge 26 ]; then want_mb=4096; else want_mb=2048; fi
+  if [ "${cur_mb:-0}" -ge "$want_mb" ]; then
+    echo "swap كفاية (${cur_mb} ميجا)"
+    return 0
+  fi
+  target_mb=$(( want_mb - cur_mb ))
+  [ "$target_mb" -lt 1024 ] && target_mb=1024
   swapfile=/swapfile
-  echo "الرام أقل من 4 جيجا، بنعمل swap 4 جيجا..."
+  echo "الرام ${mem_kb} كيلو وswap الحالي ${cur_mb} ميجا، بنزوّد swap لـ${want_mb} ميجا..."
   if sudo test -f "$swapfile"; then
     sudo swapoff "$swapfile" >/dev/null 2>&1 || true
     sudo rm -f "$swapfile" >/dev/null 2>&1 || true
   fi
-  if ! sudo fallocate -l 4G "$swapfile" >/dev/null 2>&1; then
+  if ! sudo fallocate -l "${target_mb}M" "$swapfile" >/dev/null 2>&1; then
     sudo rm -f "$swapfile" >/dev/null 2>&1 || true
-    if ! sudo dd if=/dev/zero of="$swapfile" bs=1M count=4096 status=none 2>/dev/null; then
-      warn "معرفتش أخصص 4 جيجا لـswap. كمّل وشوف قسم OOM في الدليل لو البناء وقع."
+    if ! sudo dd if=/dev/zero of="$swapfile" bs=1M count="$target_mb" status=none 2>/dev/null; then
+      warn "معرفتش أخصص ${target_mb} ميجا لـswap. كمّل وشوف قسم OOM في الدليل لو البناء وقع."
       return 0
     fi
   fi
@@ -7137,7 +7142,7 @@ ensure_swap_4g() {
   if ! grep -qE "^[[:space:]]*$swapfile[[:space:]]" /etc/fstab 2>/dev/null; then
     echo "$swapfile none swap sw 0 0" | sudo tee -a /etc/fstab >/dev/null
   fi
-  echo "اتعمل swap 4 جيجا"
+  echo "اتعمل swap ${target_mb} ميجا (الإجمالي المتوقع ${want_mb} ميجا)"
   return 0
 }
 ensure_swap_4g
@@ -7931,11 +7936,17 @@ timeout --signal=TERM --kill-after=30 1200 bench --site "$SITE" migrate || { war
 bench --site "$SITE" execute plex_theme.setup.masters \
   || warn "إنشاء البيانات الأساسية (Customer Group / Territory / UOM) فشل؛ العملاء والأصناف الجديدة ممكن ترفض"
 BUILD_OK="تم"
-if ! timeout --signal=TERM --kill-after=30 1800 bench build; then
-  BUILD_OK="فشل"
-  warn "بناء الواجهة فشل أو عدّى 30 دقيقة، وغالبًا السبب نقص رام. كل حاجة تانية مركّبة."
-  warn "بعد ما تقفل برامج تانية:  cd $BENCH_DIR && bench build"
-  review_add "بناء الواجهة (bench build)"
+# على جهاز 2.5 جيجا البناء ممكن يعدّي نص ساعة، فبنديله 45 دقيقة ومحاولة تانية.
+_build_once() { timeout --signal=TERM --kill-after=30 2700 bench build; }
+if ! _build_once; then
+  warn "بناء الواجهة طال أو فشل؛ بحاول تاني بعد 10 ثواني."
+  sleep 10
+  if ! _build_once; then
+    BUILD_OK="فشل"
+    warn "بناء الواجهة فشل مرتين، وغالبًا السبب نقص رام. كل حاجة تانية مركّبة."
+    warn "بعد ما تقفل برامج تانية:  cd $BENCH_DIR && bench build"
+    review_add "بناء الواجهة (bench build)"
+  fi
 fi
 bench --site "$SITE" clear-cache
 bench --site "$SITE" enable-scheduler

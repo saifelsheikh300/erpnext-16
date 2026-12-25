@@ -103,7 +103,7 @@ https://the.earth.li/~sgtatham/putty/latest/w64/putty.exe
 ### ١٠) الأمر الواحد
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && { bash ~/install-bench-ubuntu.sh; bash ~/doctor.sh; }
+curl -fsSL https://github.com/saifelsheikh300/erpnext-16/releases/download/installer-latest/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && { bash ~/install-bench-ubuntu.sh; bash ~/doctor.sh; }
 ```
 
 هيسأل باسورد `sudo` **مرة واحدة**، وبعدها **١٦ محطة**، وبعد ما يخلص بيشغّل **`doctor.sh`** لوحده يصلّح أي حاجة عطلت (وممكن يستنى لحد ٥ دقايق لحد ما الخدمة تقوم). سيب PuTTY مفتوح وما تقفلش الجهاز — ممكن ياخد ساعة أو أكتر، ولو النت فصل شغّل نفس السطر تاني وهو بيكمّل من مكانه.
@@ -111,19 +111,13 @@ curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/ins
 للتأكد إن الملف نزل سليم قبل التشغيل: `sha256sum ~/install-bench-ubuntu.sh` ولازم يطلع:
 
 ```text
-1fb1f8563e8e8a053606110c5bfd1ea58e81f1de24c50cdefe94e81035464bdb
+12f9da6133fa040159811f372bc6caa205e480febfb4dc7d999a4d460e0de39b
 ```
-
-الرقم ده بيتغيّر مع كل تحديث للمثبّت. المهم إن الأمر اللي فوق رجّع **200** وإن حجم الملف حوالي **596 كيلوبايت** (`ls -l ~/install-bench-ubuntu.sh`).
-
-**خطوة التهيئة الافتراضية:** في آخر التثبيت المثبّت بيشغّل `customizations/site_bootstrap.py`، وبيظبط لوحده: عملة الشركة (جنيه مصري)، المنطقة الزمنية `Africa/Cairo`، قوائم الأسعار `Standard Selling` / `Standard Buying` / `Standard` ومربوطة في إعدادات البيع والشراء، ومجموعات عميل/مورد/منطقة/أصناف كاملة. من غيرها أول فاتورة مبيعات أو أمر شراء بيرفضوا يتحفظوا على السايت الجديد.
-
-**المفروض تشوفه:** سطر `✔ تهيئة الموقع الافتراضية: عملة ومنطقة زمنية وقوائم أسعار ومجموعات جاهزة`. لو طلع `⚠` شوف `/tmp/bootstrap.log` — التثبيت بيكمّل، بس قولّي على اللوج.
 
 **لو التركيب وقف في النص أو اتقطع** — الأمر ده بينزّل الملف تاني ويشغّل المثبّت لوحده (بيكمّل من المحطة اللي وقف عندها):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && bash ~/install-bench-ubuntu.sh
+curl -fsSL https://github.com/saifelsheikh300/erpnext-16/releases/download/installer-latest/install-bench-ubuntu.sh -o ~/install-bench-ubuntu.sh && bash ~/install-bench-ubuntu.sh
 ```
 
 **ولو عايز تشغّل الفحص والإصلاح في أي وقت بعد كده:**
@@ -152,7 +146,7 @@ http://localhost:8000
 أثناء التثبيت هيطلع سطر فيه لينك `https://login.tailscale.com/...` — **افتحه من متصفح ويندوز وسجّل دخول**. بعد التثبيت نفّذ:
 
 ```bash
-sudo bash ~/src/erpnext-16-main/customizations/setup-remote.sh 8000
+sudo bash ~/src/erpnext-main/customizations/setup-remote.sh 8000
 ```
 
 اللينك بيتكتب في `~/erpnext-links.txt`، وتفتحه من تطبيق Tailscale على الموبايل بنفس الحساب.
@@ -477,12 +471,12 @@ sudo usermod -aG vboxsf <اسم-اليوزر-في-أوبونتو>
 **الحل:** استخدم لينك الـ**Release asset** (بينزّل على طول، ومن غير تسجيل دخول):
 
 ```text
-https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-bench-ubuntu.sh
+https://github.com/saifelsheikh300/erpnext-16/releases/download/installer-latest/install-bench-ubuntu.sh
 ```
 
 أو الأفضل: متعملش تنزيل يدوي أصلًا — الأمر الواحد اللي في **خطوة ١٠** بينزّله ويشغّله جوه الأوبونتو.
 
-**أمر التحقق:** `curl -sIL -o /dev/null -w '%{http_code}' https://raw.githubusercontent.com/saifelsheikh300/erpnext-16/main/install-bench-ubuntu.sh` لازم يطلع `200`.
+**أمر التحقق:** `curl -sIL -o /dev/null -w '%{http_code}' https://github.com/saifelsheikh300/erpnext-16/releases/download/installer-latest/install-bench-ubuntu.sh` لازم يطلع `200`.
 
 ### ١٥) أي أمر فيه /home/saif أو id -u saif بيفشل عند إبراهيم
 **البيئات:** التلات بيئات
@@ -600,7 +594,7 @@ Windows 7 وVirtualBox 6.1.50 وكروم 109 مش مسار آمن ومدعوم �
 
 ### الـswap
 
-المثبّت بيعمل swap 4 جيجا لوحده لو الرام أقل من 4 جيجا، ومش محتاج تعمل حاجة. للتأكد بعد التثبيت: `free -h` و`swapon --show`.
+المثبّت بيظبط الـswap لوحده: لو الرام أقل من 6 جيجا بيوصل الـswap لـ**4 جيجا** لو فيه مساحة على القرص، أو **2 جيجا** لو المساحة ضيقة (وده اللي بيحصل على قرص 40 جيجا، لأن أوبنتو بيخصص حوالي 19 جيجا للـ`/`). ولو الجهاز عنده swap أصغر، بيزوّده بدل ما يسيبها زي ما هي. مش محتاج تعمل حاجة. للتأكد بعد التثبيت: `free -h` و`swapon --show`.
 
 ### دليل الرموز
 
@@ -629,7 +623,7 @@ Ubuntu Server 24.04 نفسه يقترح 3 جيجا رام أو أكثر، وال
 - اقفل البرامج والتبويبات غير الضرورية في ويندوز قبل تشغيل التثبيت أو بناء الواجهة.
 - خليك على 2560 MB للـVM، ولا تزودها على حساب ويندوز.
 - خلي مساحة القرص كافية. قرص الـVM ديناميكي لكنه ممكن يكبر لحد 40 جيجا.
-- لو فشل البناء بسبب نفاد الذاكرة، اترك الخطأ ظاهرًا، اقفل البرامج الأخرى، ثم شغّل المثبّت مرة أخرى؛ هو مصمم يكمل من المرحلة التي توقّف فيها.
+- بناء الواجهة (`bench build`) بياخد لحد 45 دقيقة على الجهاز ده، والسكريبت بيحاوله مرتين قبل ما يعتبره فشل. لو فشل فعلًا، اترك الخطأ ظاهرًا، اقفل البرامج الأخرى، ثم شغّل المثبّت مرة أخرى؛ هو مصمم يكمل من المرحلة التي توقّف فيها.
 
 ### لو الرام ضاقت أو البناء وقع (OOM)
 
@@ -707,7 +701,7 @@ Ubuntu Server 24.04 نفسه يقترح 3 جيجا رام أو أكثر، وال
 `~/doctor.sh` ملف صغير (wrapper) المثبّت بيعمله، ووظيفته إنه بينادي على السكريبت الأصلي:
 
 ```text
-~/src/erpnext-16-main/customizations/doctor.sh
+~/src/erpnext-main/customizations/doctor.sh
 ```
 
 يعني الاتنين بيشتغلوا، وأي خيارات بتكتبها على `~/doctor.sh` بتوصل للفحص الأصلي زي ما هي.
@@ -717,7 +711,7 @@ Ubuntu Server 24.04 نفسه يقترح 3 جيجا رام أو أكثر، وال
 لتشغيل الفحص والإصلاح التلقائي:
 
 ```bash
-bash ~/src/erpnext-16-main/customizations/doctor.sh \
+bash ~/src/erpnext-main/customizations/doctor.sh \
   --site site1.local \\
   --bench ~/frappe/frappe-bench \\
   --port 8000
@@ -726,7 +720,7 @@ bash ~/src/erpnext-16-main/customizations/doctor.sh \
 للفحص فقط من غير إصلاحات:
 
 ```bash
-bash ~/src/erpnext-16-main/customizations/doctor.sh --no-repair
+bash ~/src/erpnext-main/customizations/doctor.sh --no-repair
 ```
 
 قد ينتظر الفحص حتى 5 دقائق بعد إعادة التشغيل قبل ما يعتبر خدمة متأخرة فاشلة. اقرأ الرسائل التي يطبعها، واحتفظ بها عند طلب المساعدة. لا تشغّل أوامر حذف قواعد البيانات كحل لمشكلة بدء التشغيل.## روابط مرجعية
